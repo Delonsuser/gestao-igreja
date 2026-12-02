@@ -1,1 +1,6 @@
-data:image/svg+xml;utf8,%0A%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22512%22%20height%3D%22512%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%20%20%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22100%22%20fill%3D%22%23172554%22%3E%3C%2Frect%3E%0A%20%20%3Cpath%20d%3D%22M256%2090%20V390%20M170%20190%20H342%22%20stroke%3D%22white%22%20stroke-width%3D%2232%22%20stroke-linecap%3D%22round%22%3E%3C%2Fpath%3E%0A%20%20%3Cpath%20d%3D%22M120%20390%20H392%22%20stroke%3D%22%2360a5fa%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%3E%3C%2Fpath%3E%0A%3C%2Fsvg%3E%0A
+
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="100" fill="#172554"/>
+  <path d="M256 90 V390 M170 190 H342" stroke="white" stroke-width="32" stroke-linecap="round"/>
+  <path d="M120 390 H392" stroke="#60a5fa" stroke-width="24" stroke-linecap="round"/>
+</svg>
