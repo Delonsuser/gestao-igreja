@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -38,6 +37,13 @@ footer{text-align:center;padding:25px;color:#64748b;font-size:12px}
 .member-option small{display:block;color:#64748b;margin-top:3px}
 .member-list{max-height:250px;overflow-y:auto}
 @media(min-width:600px){.cards{grid-template-columns:repeat(4,1fr)}}
+
+.participant-dashboard{display:none;max-width:850px;margin:18px auto;padding:18px}
+.participant-hero{background:#172554;color:white;padding:22px;border-radius:16px}
+.participant-hero p{color:#cbd5e1;margin-bottom:0}
+.login-tabs{display:flex;gap:8px;margin:16px 0}
+.login-tabs button{flex:1}
+.login-tabs button.secondary{background:#e2e8f0;color:#1e293b}
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -328,7 +334,7 @@ async function carregarEscalas(){
  });
 
  const idsRemotos = new Set(remotas.map(e => e.supabaseId));
- escalas = [...remotas, ...locaisPendentes.filter(e => !e.supabaseId || !idsRemotas.has(e.supabaseId))];
+ escalas = [...remotas, ...locaisPendentes.filter(e => !e.supabaseId || !idsRemotos.has(e.supabaseId))];
  localStorage.setItem("escalas",JSON.stringify(escalas));
  await sincronizarPendentes();
  atualizar();
@@ -435,17 +441,39 @@ if ("serviceWorker" in navigator) {
 <div id="loginScreen" style="position:fixed;inset:0;background:#f1f5f9;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;">
  <div style="background:white;padding:25px;border-radius:14px;width:100%;max-width:380px;box-shadow:0 2px 12px #0002;">
   <h2 style="color:#172554;">Gestão Igreja</h2>
-  <p>Entre com seu acesso de administrador.</p>
-
-  <label for="loginEmail">E-mail</label>
-  <input id="loginEmail" type="email" placeholder="Seu e-mail">
-
-  <label for="loginPassword">Senha</label>
-  <input id="loginPassword" type="password" placeholder="Sua senha">
-
-  <button id="loginButton" style="width:100%;">Entrar</button>
-  <p id="loginStatus" style="font-size:13px;color:#dc2626;"></p>
+  <div class="login-tabs">
+   <button id="adminTab" type="button" onclick="mostrarFormularioLogin('admin')">Administrador</button>
+   <button id="participantTab" type="button" class="secondary" onclick="mostrarFormularioLogin('participant')">Participante</button>
+  </div>
+  <div id="adminLoginForm">
+   <p>Entre com seu acesso de administrador.</p>
+   <label for="loginEmail">E-mail</label><input id="loginEmail" type="email" placeholder="Seu e-mail">
+   <label for="loginPassword">Senha</label><input id="loginPassword" type="password" placeholder="Sua senha">
+   <button id="loginButton" style="width:100%;">Entrar</button>
+   <p id="loginStatus" style="font-size:13px;color:#dc2626;"></p>
+  </div>
+  <div id="participantLoginForm" style="display:none;">
+   <p>Digite o código de acesso fornecido pela administração.</p>
+   <label for="participantCode">Código de acesso</label><input id="participantCode" type="password" autocomplete="one-time-code" placeholder="Seu código de acesso">
+   <button id="participantLoginButton" style="width:100%;">Acessar minha área</button>
+   <p id="participantLoginStatus" style="font-size:13px;color:#dc2626;"></p>
+  </div>
  </div>
+</div>
+
+<div id="participantDashboard" class="participant-dashboard">
+ <div class="participant-hero">
+  <h2 id="participantWelcome">Olá!</h2>
+  <p>Estas são as suas próximas escalas.</p>
+ </div>
+ <section class="panel">
+  <h2>📅 Minhas escalas</h2>
+  <div id="participantSchedules" class="empty">Carregando suas escalas...</div>
+ </section>
+ <section class="panel">
+  <h2>🔔 Notificações</h2>
+  <p class="empty">Os lembretes automáticos de 7 e 4 dias serão ativados na próxima etapa.</p>
+ </section>
 </div>
 
 <button id="logoutButton" style="display:none;position:fixed;top:10px;right:10px;z-index:1000;background:#dc2626;" onclick="sair()">Sair</button>
@@ -640,6 +668,8 @@ async function mostrarAplicativo(){
 function mostrarLogin(){
  loginScreen.style.display = "flex";
  logoutButton.style.display = "none";
+ document.getElementById("participantDashboard").style.display = "none";
+ document.querySelector("main").style.display = "block";
 }
 
 loginButton.addEventListener("click",async function(){
@@ -667,7 +697,97 @@ loginButton.addEventListener("click",async function(){
  }
 
  loginStatus.textContent = "";
+ document.getElementById("participantDashboard").style.display = "none";
+ document.querySelector("main").style.display = "block";
  mostrarAplicativo();
+});
+
+function mostrarFormularioLogin(tipo){
+ const admin = tipo === "admin";
+ document.getElementById("adminLoginForm").style.display = admin ? "block" : "none";
+ document.getElementById("participantLoginForm").style.display = admin ? "none" : "block";
+ document.getElementById("adminTab").classList.toggle("secondary", !admin);
+ document.getElementById("participantTab").classList.toggle("secondary", admin);
+}
+
+async function entrarComoParticipante(){
+ const codigo=document.getElementById("participantCode").value.trim().toUpperCase();
+ const status=document.getElementById("participantLoginStatus");
+ const botao=document.getElementById("participantLoginButton");
+
+ if(!codigo){
+  status.textContent="Digite seu código de acesso.";
+  return;
+ }
+
+ botao.disabled=true;
+ status.textContent="Validando acesso...";
+
+ const {data,error}=await supabaseClient.rpc("participant_login",{
+  p_access_code:codigo
+ });
+
+ botao.disabled=false;
+
+ if(error){
+  console.error(error);
+  status.textContent="Falha ao validar. Confira se a função participant_login foi criada no Supabase.";
+  return;
+ }
+
+ if(!data || data.ok!==true){
+  status.textContent="Código inválido ou participante inativo.";
+  return;
+ }
+
+ status.textContent="";
+ loginScreen.style.display="none";
+ document.querySelector("main").style.display="none";
+ logoutButton.style.display="block";
+ document.getElementById("participantDashboard").style.display="block";
+
+ document.getElementById("participantWelcome").textContent="Olá, "+data.member.full_name+"!";
+
+ renderizarEscalasParticipante(data.schedules||[]);
+}
+
+function renderizarEscalasParticipante(items){
+ const area=document.getElementById("participantSchedules");
+
+ const equipes={
+  "ea418f09-2188-4d06-b867-f43699249e4b":"Crianças",
+  "6423e95c-2906-44ef-81f6-02d8218cd763":"Diaconia",
+  "774f6c6c-8207-4d79-9b55-71c6bf08f9fa":"Jovens",
+  "11ba5527-f9b2-4dc2-a6c1-cd4240fc85c3":"Louvor",
+  "66bf421d-b764-4db4-bebf-b82e60ce3b89":"Mídia",
+  "34d982e8-60ed-40e7-a528-8f65f05e544d":"Outro",
+  "6a606018-6d2c-404c-81bd-88e86b8f9bf2":"Recepção"
+ };
+
+ if(!items.length){
+  area.textContent="Você ainda não possui escalas futuras.";
+  return;
+ }
+
+ area.innerHTML=items.map(e=>{
+  const d=e.event_date?String(e.event_date).split("-").reverse().join("/"):"";
+  const h=e.event_time?String(e.event_time).slice(0,5):"";
+
+  return `
+   <div class="scale">
+    <strong>${escaparHTML(equipes[e.team_id]||"Equipe")}</strong>
+    <p>📅 ${escaparHTML(d)} às ${escaparHTML(h)}</p>
+    <p>🎯 Função: ${escaparHTML(e.role_name||"Integrante")}</p>
+    <p>${escaparHTML(e.description||"")}</p>
+   </div>
+  `;
+ }).join("");
+}
+
+document.getElementById("participantLoginButton").addEventListener("click",entrarComoParticipante);
+
+document.getElementById("participantCode").addEventListener("keydown",e=>{
+ if(e.key==="Enter")entrarComoParticipante();
 });
 
 async function sair(){
@@ -695,4 +815,3 @@ window.addEventListener("online", async () => {
 
 </body>
 </html>
-
