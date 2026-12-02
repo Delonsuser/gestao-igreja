@@ -178,5 +178,96 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
+
+ 
+<div id="loginScreen" style="position:fixed;inset:0;background:#f1f5f9;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:white;padding:25px;border-radius:14px;width:100%;max-width:380px;box-shadow:0 2px 12px #0002;">
+    <h2 style="color:#172554;">Gestão Igreja</h2>
+    <p>Entre com seu acesso de administrador.</p>
+
+    <label for="loginEmail">E-mail</label>
+    <input id="loginEmail" type="email" placeholder="Seu e-mail">
+
+    <label for="loginPassword">Senha</label>
+    <input id="loginPassword" type="password" placeholder="Sua senha">
+
+    <button id="loginButton" style="width:100%;">Entrar</button>
+    <p id="loginStatus" style="font-size:13px;color:#dc2626;"></p>
+  </div>
+</div>
+
+<button id="logoutButton" style="display:none;position:fixed;top:10px;right:10px;z-index:1000;background:#dc2626;" onclick="sair()">Sair</button>
+
+<script>
+const supabaseUrl = "https://gxamrhgjfrurntytxjbg.supabase.co";
+const supabaseKey = "sb_publishable_rzuQKql63GalcrYYQV0fmQ_WH9vWojr";
+
+const supabaseClient = window.supabase.createClient(
+  supabaseUrl,
+  supabaseKey
+);
+
+const loginScreen = document.getElementById("loginScreen");
+const loginStatus = document.getElementById("loginStatus");
+const loginButton = document.getElementById("loginButton");
+const logoutButton = document.getElementById("logoutButton");
+
+function mostrarAplicativo() {
+  loginScreen.style.display = "none";
+  logoutButton.style.display = "block";
+}
+
+function mostrarLogin() {
+  loginScreen.style.display = "flex";
+  logoutButton.style.display = "none";
+}
+
+loginButton.addEventListener("click", async function() {
+  const email = document.getElementById("loginEmail").value.trim();
+  const senha = document.getElementById("loginPassword").value;
+
+  if (!email || !senha) {
+    loginStatus.textContent = "Informe seu e-mail e sua senha.";
+    return;
+  }
+
+  loginButton.disabled = true;
+  loginStatus.textContent = "Verificando acesso...";
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email: email,
+    password: senha
+  });
+
+  loginButton.disabled = false;
+
+  if (error) {
+    loginStatus.textContent = "Não foi possível entrar. Confira seus dados.";
+    return;
+  }
+
+  loginStatus.textContent = "";
+  mostrarAplicativo();
+});
+
+async function sair() {
+  await supabaseClient.auth.signOut();
+  mostrarLogin();
+}
+
+async function verificarLogin() {
+  const { data, error } = await supabaseClient.auth.getSession();
+
+  if (!error && data.session) {
+    mostrarAplicativo();
+  } else {
+    mostrarLogin();
+  }
+}
+
+verificarLogin();
+</script>
+
+ 
 </body>
 </html>
