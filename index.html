@@ -1,7 +1,7 @@
 
+
 <!DOCTYPE html>
 <html lang="pt-BR">
- 
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -33,6 +33,11 @@ label{font-size:13px;font-weight:bold}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .empty{color:#64748b;font-size:14px}
 footer{text-align:center;padding:25px;color:#64748b;font-size:12px}
+.member-option{display:flex;align-items:center;gap:10px;padding:11px;border:1px solid #e2e8f0;border-radius:9px;margin:7px 0;cursor:pointer}
+.member-option input{width:18px;height:18px;margin:0;flex-shrink:0}
+.member-option span{font-size:14px}
+.member-option small{display:block;color:#64748b;margin-top:3px}
+.member-list{max-height:250px;overflow-y:auto}
 @media(min-width:600px){.cards{grid-template-columns:repeat(4,1fr)}}
 </style>
 
@@ -75,24 +80,22 @@ footer{text-align:center;padding:25px;color:#64748b;font-size:12px}
 <label>Horário</label>
 <input type="time" id="hora">
 
-<label>Responsável / Integrantes</label>
-<input id="pessoas" placeholder="Ex.: João, Maria e Pedro">
+<label>Participantes</label>
+<div id="memberSelection" class="member-list empty">
+Entre no aplicativo para carregar os participantes.
+</div>
 
 <label>Descrição / Funções</label>
 <textarea id="descricao" rows="2" placeholder="Ex.: Vocal, teclado e violão"></textarea>
 
 <label>Antecedência do lembrete</label>
 <select id="antecedencia">
-<option value="3">3 dias antes</option>
-<option value="2">2 dias antes</option>
-<option value="1">1 dia antes</option>
-<option value="0">No próprio dia</option>
+<option value="7">7 dias antes</option>
+<option value="4">4 dias antes</option>
 </select>
 
 <button onclick="salvar()">Salvar escala</button>
 </section>
-
-<!-- NOVA ÁREA: PARTICIPANTES -->
 
 <section class="panel">
 <h2>👥 Participantes</h2>
@@ -118,13 +121,10 @@ Cancelar
 <hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0">
 
 <h3>Participantes cadastrados</h3>
-
 <div id="memberList" class="empty">
 Entre no aplicativo para carregar os participantes.
 </div>
 </section>
-
-<!-- FIM DA ÁREA DE PARTICIPANTES -->
 
 <section class="panel">
 <h2>📅 Próximas escalas</h2>
@@ -138,27 +138,55 @@ Entre no aplicativo para carregar os participantes.
 <script>
 let escalas = JSON.parse(localStorage.getItem("escalas") || "[]");
 
+let participantesDisponiveis = JSON.parse(
+  localStorage.getItem("participantesCache") || "[]"
+);
+
 function salvar(){
  const equipe=document.getElementById("equipe").value;
  const data=document.getElementById("data").value;
  const hora=document.getElementById("hora").value;
- const pessoas=document.getElementById("pessoas").value.trim();
  const descricao=document.getElementById("descricao").value.trim();
  const antecedencia=document.getElementById("antecedencia").value;
 
- if(!data || !hora || !pessoas){
-  alert("Preencha a data, horário e integrantes.");
+ const selecionados = Array.from(
+   document.querySelectorAll(".member-check:checked")
+ );
+
+ const participantes = selecionados.map(c => {
+   return participantesDisponiveis.find(p => p.id === c.value);
+ }).filter(Boolean);
+
+ if(!data || !hora || participantes.length === 0){
+  alert("Preencha a data, horário e selecione pelo menos um participante.");
   return;
  }
 
+ const pessoas = participantes.map(p => p.full_name).join(", ");
+
  escalas.push({
-  id:Date.now(),equipe,data,hora,pessoas,descricao,antecedencia
+  id:Date.now(),
+  equipe,
+  data,
+  hora,
+  pessoas,
+  participantes: participantes.map(p => ({
+    id:p.id,
+    full_name:p.full_name,
+    phone:p.phone
+  })),
+  descricao,
+  antecedencia
  });
 
  localStorage.setItem("escalas",JSON.stringify(escalas));
 
- document.getElementById("pessoas").value="";
  document.getElementById("descricao").value="";
+
+ document.querySelectorAll(".member-check").forEach(c => {
+   c.checked = false;
+ });
+
  atualizar();
  alert("Escala salva com sucesso!");
 }
@@ -174,6 +202,7 @@ function enviar(id){
  const e=escalas.find(x=>x.id===id);
  const data=e.data.split("-").reverse().join("/");
  const mensagem=`Olá! Lembrete da sua escala na igreja!\n\nEquipe: ${e.equipe}\nData: ${data}\nHorário: ${e.hora}\nIntegrantes: ${e.pessoas}\nFunções: ${e.descricao || "Não informado"}\n\nContamos com você! Deus abençoe!`;
+
  window.open("https://wa.me/?text="+encodeURIComponent(mensagem),"_blank");
 }
 
@@ -198,6 +227,7 @@ function atualizar(){
  <p>📅 ${e.data.split("-").reverse().join("/")} às ${e.hora}</p>
  <p>👥 ${e.pessoas}</p>
  <p>${e.descricao || ""}</p>
+ <p>🔔 Lembrete: ${e.antecedencia} dias antes</p>
  <div class="actions">
  <button class="whatsapp" onclick="enviar(${e.id})">Enviar WhatsApp</button>
  <button class="secondary" onclick="excluir(${e.id})">Excluir</button>
@@ -205,33 +235,64 @@ function atualizar(){
  </div>`).join("");
 }
 
+function escaparHTML(valor) {
+ return String(valor || "").replace(/[&<>"']/g, function(c) {
+  return {
+   "&":"&amp;",
+   "<":"&lt;",
+   ">":"&gt;",
+   '"':"&quot;",
+   "'":"&#39;"
+  }[c];
+ });
+}
+
+function renderizarSelecaoParticipantes(){
+ const area = document.getElementById("memberSelection");
+
+ if(!participantesDisponiveis.length){
+  area.textContent = "Nenhum participante ativo cadastrado.";
+  return;
+ }
+
+ area.innerHTML = participantesDisponiveis.map(p => `
+  <label class="member-option">
+   <input type="checkbox" class="member-check" value="${escaparHTML(p.id)}">
+   <span>
+    ${escaparHTML(p.full_name)}
+    <small>${escaparHTML(p.phone || "Sem telefone")}</small>
+   </span>
+  </label>
+ `).join("");
+}
+
 atualizar();
 </script>
 
 <script>
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js")
-      .then(() => console.log("Gestão Igreja pronto para uso offline"))
-      .catch(error => console.error("Erro offline:", error));
-  });
+ window.addEventListener("load", () => {
+  navigator.serviceWorker.register("./sw.js")
+   .then(() => console.log("Gestão Igreja pronto para uso offline"))
+   .catch(error => console.error("Erro offline:", error));
+ });
 }
 </script>
 
 <div id="loginScreen" style="position:fixed;inset:0;background:#f1f5f9;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;">
-  <div style="background:white;padding:25px;border-radius:14px;width:100%;max-width:380px;box-shadow:0 2px 12px #0002;">
-    <h2 style="color:#172554;">Gestão Igreja</h2>
-    <p>Entre com seu acesso de administrador.</p>
+ <div style="background:white;padding:25px;border-radius:14px;width:100%;max-width:380px;box-shadow:0 2px 12px #0002;">
+  <h2 style="color:#172554;">Gestão Igreja</h2>
+  <p>Entre com seu acesso de administrador.</p>
 
-    <label for="loginEmail">E-mail</label>
-    <input id="loginEmail" type="email" placeholder="Seu e-mail">
+  <label for="loginEmail">E-mail</label>
+  <input id="loginEmail" type="email" placeholder="Seu e-mail">
 
-    <label for="loginPassword">Senha</label>
-    <input id="loginPassword" type="password" placeholder="Sua senha">
+  <label for="loginPassword">Senha</label>
+  <input id="loginPassword" type="password" placeholder="Sua senha">
 
-    <button id="loginButton" style="width:100%;">Entrar</button>
-    <p id="loginStatus" style="font-size:13px;color:#dc2626;"></p>
-  </div>
+  <button id="loginButton" style="width:100%;">Entrar</button>
+  <p id="loginStatus" style="font-size:13px;color:#dc2626;"></p>
+ </div>
 </div>
 
 <button id="logoutButton" style="display:none;position:fixed;top:10px;right:10px;z-index:1000;background:#dc2626;" onclick="sair()">Sair</button>
@@ -241,8 +302,8 @@ const supabaseUrl = "https://gxamrhgjfrurntytxjbg.supabase.co";
 const supabaseKey = "sb_publishable_rzuQKql63GalcrYYQV0fmQ_WH9vWojr";
 
 const supabaseClient = window.supabase.createClient(
-  supabaseUrl,
-  supabaseKey
+ supabaseUrl,
+ supabaseKey
 );
 
 const loginScreen = document.getElementById("loginScreen");
@@ -250,222 +311,224 @@ const loginStatus = document.getElementById("loginStatus");
 const loginButton = document.getElementById("loginButton");
 const logoutButton = document.getElementById("logoutButton");
 
-// NOVAS FUNÇÕES: CADASTRO DE PARTICIPANTES
-
 let participanteEditando = null;
 
-function escaparHTML(valor) {
-  return String(valor || "").replace(/[&<>"']/g, function(c) {
-    return {
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    }[c];
-  });
+async function carregarParticipantes(){
+ const lista = document.getElementById("memberList");
+
+ lista.textContent = "Carregando participantes...";
+
+ const {data,error} = await supabaseClient
+  .from("members")
+  .select("*")
+  .order("full_name");
+
+ if(error){
+  const cache = JSON.parse(
+   localStorage.getItem("participantesCache") || "[]"
+  );
+
+  participantesDisponiveis = cache;
+
+  renderizarSelecaoParticipantes();
+
+  lista.textContent = cache.length
+   ? "Exibindo participantes salvos neste dispositivo (offline)."
+   : "Erro ao carregar participantes: " + error.message;
+
+  return;
+ }
+
+ const ativos = data.filter(p => p.active === true);
+
+ participantesDisponiveis = ativos;
+
+ localStorage.setItem(
+  "participantesCache",
+  JSON.stringify(ativos)
+ );
+
+ renderizarSelecaoParticipantes();
+
+ if(!ativos.length){
+  lista.textContent = "Nenhum participante cadastrado.";
+  return;
+ }
+
+ lista.innerHTML = ativos.map(p => `
+  <div class="scale">
+   <strong>${escaparHTML(p.full_name)}</strong>
+   <p>📱 ${escaparHTML(p.phone || "Sem telefone")}</p>
+
+   <div class="actions">
+    <button class="secondary" onclick="editarParticipante('${p.id}')">
+     Editar
+    </button>
+
+    <button style="background:#dc2626" onclick="desativarParticipante('${p.id}')">
+     Desativar
+    </button>
+   </div>
+  </div>
+ `).join("");
 }
 
-async function carregarParticipantes() {
-  const lista = document.getElementById("memberList");
+async function salvarParticipante(){
+ const nome = document.getElementById("memberName").value.trim();
+ const telefone = document.getElementById("memberPhone").value.trim();
+ const status = document.getElementById("memberStatus");
+ const botao = document.getElementById("memberSaveButton");
 
-  lista.textContent = "Carregando participantes...";
+ if(!nome || !telefone){
+  status.textContent = "Preencha o nome e o telefone.";
+  return;
+ }
 
-  const { data, error } = await supabaseClient
-    .from("members")
-    .select("*")
-    .order("full_name");
+ botao.disabled = true;
+ status.textContent = "Salvando participante...";
 
-  if (error) {
-    lista.textContent = "Erro ao carregar participantes: " + error.message;
-    return;
-  }
+ let resultado;
 
-  const ativos = data.filter(p => p.active === true);
+ if(participanteEditando){
+  resultado = await supabaseClient
+   .from("members")
+   .update({
+    full_name:nome,
+    phone:telefone
+   })
+   .eq("id",participanteEditando);
+ }else{
+  resultado = await supabaseClient
+   .from("members")
+   .insert({
+    full_name:nome,
+    phone:telefone,
+    active:true
+   });
+ }
 
-  if (!ativos.length) {
-    lista.textContent = "Nenhum participante cadastrado.";
-    return;
-  }
+ botao.disabled = false;
 
-  lista.innerHTML = ativos.map(p => `
-    <div class="scale">
-      <strong>${escaparHTML(p.full_name)}</strong>
-      <p>📱 ${escaparHTML(p.phone || "Sem telefone")}</p>
+ if(resultado.error){
+  status.textContent = "Erro ao salvar: " + resultado.error.message;
+  return;
+ }
 
-      <div class="actions">
-        <button class="secondary" onclick="editarParticipante('${p.id}')">
-          Editar
-        </button>
+ cancelarEdicao();
+ status.textContent = "Participante salvo com sucesso!";
 
-        <button style="background:#dc2626" onclick="desativarParticipante('${p.id}')">
-          Desativar
-        </button>
-      </div>
-    </div>
-  `).join("");
+ await carregarParticipantes();
 }
 
-async function salvarParticipante() {
-  const nome = document.getElementById("memberName").value.trim();
-  const telefone = document.getElementById("memberPhone").value.trim();
-  const status = document.getElementById("memberStatus");
-  const botao = document.getElementById("memberSaveButton");
+async function editarParticipante(id){
+ const {data,error} = await supabaseClient
+  .from("members")
+  .select("*")
+  .eq("id",id)
+  .single();
 
-  if (!nome || !telefone) {
-    status.textContent = "Preencha o nome e o telefone.";
-    return;
-  }
+ if(error){
+  alert("Erro ao buscar participante: " + error.message);
+  return;
+ }
 
-  botao.disabled = true;
-  status.textContent = "Salvando participante...";
+ participanteEditando = id;
 
-  let resultado;
+ document.getElementById("memberName").value = data.full_name;
+ document.getElementById("memberPhone").value = data.phone || "";
 
-  if (participanteEditando) {
-    resultado = await supabaseClient
-      .from("members")
-      .update({
-        full_name: nome,
-        phone: telefone
-      })
-      .eq("id", participanteEditando);
-  } else {
-    resultado = await supabaseClient
-      .from("members")
-      .insert({
-        full_name: nome,
-        phone: telefone,
-        active: true
-      });
-  }
+ document.getElementById("memberSaveButton").textContent = "Salvar alterações";
+ document.getElementById("memberCancelButton").style.display = "inline-block";
+ document.getElementById("memberStatus").textContent = "Editando participante.";
 
-  botao.disabled = false;
-
-  if (resultado.error) {
-    status.textContent = "Erro ao salvar: " + resultado.error.message;
-    return;
-  }
-
-  cancelarEdicao();
-  status.textContent = "Participante salvo com sucesso!";
-
-  await carregarParticipantes();
+ document.getElementById("memberName").scrollIntoView({
+  behavior:"smooth",
+  block:"center"
+ });
 }
 
-async function editarParticipante(id) {
-  const { data, error } = await supabaseClient
-    .from("members")
-    .select("*")
-    .eq("id", id)
-    .single();
+function cancelarEdicao(){
+ participanteEditando = null;
 
-  if (error) {
-    alert("Erro ao buscar participante: " + error.message);
-    return;
-  }
+ document.getElementById("memberName").value = "";
+ document.getElementById("memberPhone").value = "";
 
-  participanteEditando = id;
-
-  document.getElementById("memberName").value = data.full_name;
-  document.getElementById("memberPhone").value = data.phone || "";
-
-  document.getElementById("memberSaveButton").textContent = "Salvar alterações";
-  document.getElementById("memberCancelButton").style.display = "inline-block";
-  document.getElementById("memberStatus").textContent = "Editando participante.";
-
-  document.getElementById("memberName").scrollIntoView({
-    behavior: "smooth",
-    block: "center"
-  });
+ document.getElementById("memberSaveButton").textContent = "Cadastrar participante";
+ document.getElementById("memberCancelButton").style.display = "none";
+ document.getElementById("memberStatus").textContent = "";
 }
 
-function cancelarEdicao() {
-  participanteEditando = null;
+async function desativarParticipante(id){
+ if(!confirm("Deseja realmente desativar este participante?"))return;
 
-  document.getElementById("memberName").value = "";
-  document.getElementById("memberPhone").value = "";
+ const {error} = await supabaseClient
+  .from("members")
+  .update({active:false})
+  .eq("id",id);
 
-  document.getElementById("memberSaveButton").textContent = "Cadastrar participante";
-  document.getElementById("memberCancelButton").style.display = "none";
-  document.getElementById("memberStatus").textContent = "";
+ if(error){
+  alert("Erro ao desativar participante: " + error.message);
+  return;
+ }
+
+ document.getElementById("memberStatus").textContent =
+  "Participante desativado com sucesso!";
+
+ await carregarParticipantes();
 }
 
-async function desativarParticipante(id) {
-  if (!confirm("Deseja realmente desativar este participante?")) {
-    return;
-  }
-
-  const { error } = await supabaseClient
-    .from("members")
-    .update({ active: false })
-    .eq("id", id);
-
-  if (error) {
-    alert("Erro ao desativar participante: " + error.message);
-    return;
-  }
-
-  document.getElementById("memberStatus").textContent =
-    "Participante desativado com sucesso!";
-
-  await carregarParticipantes();
+function mostrarAplicativo(){
+ loginScreen.style.display = "none";
+ logoutButton.style.display = "block";
+ carregarParticipantes();
 }
 
-// FIM DAS FUNÇÕES DE PARTICIPANTES
-
-function mostrarAplicativo() {
-  loginScreen.style.display = "none";
-  logoutButton.style.display = "block";
-  carregarParticipantes();
+function mostrarLogin(){
+ loginScreen.style.display = "flex";
+ logoutButton.style.display = "none";
 }
 
-function mostrarLogin() {
-  loginScreen.style.display = "flex";
-  logoutButton.style.display = "none";
-}
+loginButton.addEventListener("click",async function(){
+ const email = document.getElementById("loginEmail").value.trim();
+ const senha = document.getElementById("loginPassword").value;
 
-loginButton.addEventListener("click", async function() {
-  const email = document.getElementById("loginEmail").value.trim();
-  const senha = document.getElementById("loginPassword").value;
+ if(!email || !senha){
+  loginStatus.textContent = "Informe seu e-mail e sua senha.";
+  return;
+ }
 
-  if (!email || !senha) {
-    loginStatus.textContent = "Informe seu e-mail e sua senha.";
-    return;
-  }
+ loginButton.disabled = true;
+ loginStatus.textContent = "Verificando acesso...";
 
-  loginButton.disabled = true;
-  loginStatus.textContent = "Verificando acesso...";
+ const {data,error} = await supabaseClient.auth.signInWithPassword({
+  email:email,
+  password:senha
+ });
 
-  const { data, error } = await supabaseClient.auth.signInWithPassword({
-    email: email,
-    password: senha
-  });
+ loginButton.disabled = false;
 
-  loginButton.disabled = false;
+ if(error){
+  loginStatus.textContent = "Não foi possível entrar. Confira seus dados.";
+  return;
+ }
 
-  if (error) {
-    loginStatus.textContent = "Não foi possível entrar. Confira seus dados.";
-    return;
-  }
-
-  loginStatus.textContent = "";
-  mostrarAplicativo();
+ loginStatus.textContent = "";
+ mostrarAplicativo();
 });
 
-async function sair() {
-  await supabaseClient.auth.signOut();
-  mostrarLogin();
+async function sair(){
+ await supabaseClient.auth.signOut();
+ mostrarLogin();
 }
 
-async function verificarLogin() {
-  const { data, error } = await supabaseClient.auth.getSession();
+async function verificarLogin(){
+ const {data,error} = await supabaseClient.auth.getSession();
 
-  if (!error && data.session) {
-    mostrarAplicativo();
-  } else {
-    mostrarLogin();
-  }
+ if(!error && data.session){
+  mostrarAplicativo();
+ }else{
+  mostrarLogin();
+ }
 }
 
 verificarLogin();
@@ -473,4 +536,3 @@ verificarLogin();
 
 </body>
 </html>
-
