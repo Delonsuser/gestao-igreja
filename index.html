@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -88,10 +87,9 @@ Entre no aplicativo para carregar os participantes.
 <label>Descrição / Funções</label>
 <textarea id="descricao" rows="2" placeholder="Ex.: Vocal, teclado e violão"></textarea>
 
-<label>Antecedência do lembrete</label>
+<label>Antecedência dos lembretes</label>
 <select id="antecedencia">
-<option value="7">7 dias antes</option>
-<option value="4">4 dias antes</option>
+<option value="7">7 e 4 dias antes</option>
 </select>
 
 <button onclick="salvar()">Salvar escala</button>
@@ -142,12 +140,12 @@ let participantesDisponiveis = JSON.parse(
   localStorage.getItem("participantesCache") || "[]"
 );
 
-function salvar(){
+async function salvar(){
  const equipe=document.getElementById("equipe").value;
  const data=document.getElementById("data").value;
  const hora=document.getElementById("hora").value;
  const descricao=document.getElementById("descricao").value.trim();
- const antecedencia=document.getElementById("antecedencia").value;
+ const antecedencia="7 e 4";
 
  const selecionados = Array.from(
    document.querySelectorAll(".member-check:checked")
@@ -163,9 +161,10 @@ function salvar(){
  }
 
  const pessoas = participantes.map(p => p.full_name).join(", ");
-
- escalas.push({
+ const escala = {
   id:Date.now(),
+  supabaseId:null,
+  syncStatus:"pending",
   equipe,
   data,
   hora,
@@ -177,29 +176,182 @@ function salvar(){
   })),
   descricao,
   antecedencia
- });
+ };
 
+ escalas.push(escala);
  localStorage.setItem("escalas",JSON.stringify(escalas));
 
  document.getElementById("descricao").value="";
-
- document.querySelectorAll(".member-check").forEach(c => {
-   c.checked = false;
- });
-
+ document.querySelectorAll(".member-check").forEach(c => { c.checked = false; });
  atualizar();
- alert("Escala salva com sucesso!");
+
+ if(navigator.onLine && typeof supabaseClient !== "undefined"){
+  const resultado = await sincronizarEscala(escala);
+  if(resultado){
+   alert("Escala salva e sincronizada com sucesso!");
+  }else{
+   alert("Escala salva neste dispositivo. A sincronização será tentada quando a conexão estiver disponível.");
+  }
+ }else{
+  alert("Escala salva neste dispositivo. Será sincronizada quando a conexão voltar.");
+ }
 }
 
-function excluir(id){
+async function sincronizarEscala(e){
+ if(!navigator.onLine || !supabaseClient) return false;
+ const equipesIds = {
+  "Crianças":"ea418f09-2188-4d06-b867-f43699249e4b",
+  "Diaconia":"6423e95c-2906-44ef-81f6-02d8218cd763",
+  "Jovens":"774f6c6c-8207-4d79-9b55-71c6bf08f9fa",
+  "Louvor":"11ba5527-f9b2-4dc2-a6c1-cd4240fc85c3",
+  "Mídia":"66bf421d-b764-4db4-bebf-b82e60ce3b89",
+  "Outro":"34d982e8-60ed-40e7-a528-8f65f05e544d",
+  "Recepção":"6a606018-6d2c-404c-81bd-88e86b8f9bf2"
+ };
+ const teamId = equipesIds[e.equipe];
+ if(!teamId) return false;
+
+ if(!e.supabaseId){
+  const {data,error} = await supabaseClient
+   .from("schedules")
+   .insert({
+    team_id:teamId,
+    event_date:e.data,
+    event_time:e.hora,
+    participants:e.pessoas,
+    description:e.descricao || "",
+    reminder_days:7
+   })
+   .select("id")
+   .single();
+  if(error){
+   console.error("Erro ao sincronizar escala:",error.message);
+   return false;
+  }
+  e.supabaseId = data.id;
+  localStorage.setItem("escalas",JSON.stringify(escalas));
+ }
+
+ const {data:existentes,error:erroBusca} = await supabaseClient
+  .from("assignments")
+  .select("member_id")
+  .eq("schedule_id",e.supabaseId);
+ if(erroBusca){
+  console.error("Erro ao consultar integrantes da escala:",erroBusca.message);
+  return false;
+ }
+
+ const jaVinculados = new Set((existentes || []).map(a => a.member_id));
+ const novos = (e.participantes || [])
+  .filter(p => p.id && !jaVinculados.has(p.id))
+  .map(p => ({
+   schedule_id:e.supabaseId,
+   member_id:p.id,
+   role_name:e.descricao || "Integrante"
+  }));
+
+ if(novos.length){
+  const {error} = await supabaseClient.from("assignments").insert(novos);
+  if(error){
+   console.error("Erro ao vincular integrantes:",error.message);
+   return false;
+  }
+ }
+
+ e.syncStatus="synced";
+ localStorage.setItem("escalas",JSON.stringify(escalas));
+ return true;
+}
+
+async function sincronizarPendentes(){
+ if(!navigator.onLine || !supabaseClient) return;
+ for(const e of escalas){
+  if(e.syncStatus !== "synced" || !e.supabaseId){
+   await sincronizarEscala(e);
+  }
+ }
+ localStorage.setItem("escalas",JSON.stringify(escalas));
+ atualizar();
+}
+
+async function carregarEscalas(){
+ if(!navigator.onLine || !supabaseClient) return;
+ const {data:registros,error} = await supabaseClient
+  .from("schedules")
+  .select("*")
+  .order("event_date",{ascending:true});
+ if(error){
+  console.error("Erro ao carregar escalas:",error.message);
+  return;
+ }
+
+ const {data:vinculos,error:erroVinculos} = await supabaseClient
+  .from("assignments")
+  .select("schedule_id, member_id, role_name");
+ if(erroVinculos){
+  console.error("Erro ao carregar integrantes das escalas:",erroVinculos.message);
+  return;
+ }
+
+ const {data:membros} = await supabaseClient
+  .from("members")
+  .select("id, full_name, phone");
+ const mapaMembros = new Map((membros || []).map(m => [m.id,m]));
+ const equipesNomes = {
+  "ea418f09-2188-4d06-b867-f43699249e4b":"Crianças",
+  "6423e95c-2906-44ef-81f6-02d8218cd763":"Diaconia",
+  "774f6c6c-8207-4d79-9b55-71c6bf08f9fa":"Jovens",
+  "11ba5527-f9b2-4dc2-a6c1-cd4240fc85c3":"Louvor",
+  "66bf421d-b764-4db4-bebf-b82e60ce3b89":"Mídia",
+  "34d982e8-60ed-40e7-a528-8f65f05e544d":"Outro",
+  "6a606018-6d2c-404c-81bd-88e86b8f9bf2":"Recepção"
+ };
+
+ const locaisPendentes = escalas.filter(e => !e.supabaseId || e.syncStatus !== "synced");
+ const remotas = (registros || []).map(r => {
+  const pessoasEscala = (vinculos || [])
+   .filter(a => a.schedule_id === r.id)
+   .map(a => mapaMembros.get(a.member_id))
+   .filter(Boolean);
+  return {
+   id:r.id,
+   supabaseId:r.id,
+   syncStatus:"synced",
+   equipe:equipesNomes[r.team_id] || "Outro",
+   data:r.event_date,
+   hora:String(r.event_time || "").slice(0,5),
+   pessoas:r.participants || pessoasEscala.map(m => m.full_name).join(", "),
+   participantes:pessoasEscala.map(m => ({id:m.id,full_name:m.full_name,phone:m.phone})),
+   descricao:r.description || "",
+   antecedencia:"7 e 4"
+  };
+ });
+
+ const idsRemotos = new Set(remotas.map(e => e.supabaseId));
+ escalas = [...remotas, ...locaisPendentes.filter(e => !e.supabaseId || !idsRemotas.has(e.supabaseId))];
+ localStorage.setItem("escalas",JSON.stringify(escalas));
+ await sincronizarPendentes();
+ atualizar();
+}
+
+async function excluir(id){
  if(!confirm("Deseja excluir esta escala?"))return;
- escalas=escalas.filter(e=>e.id!==id);
+ const escala=escalas.find(e=>String(e.id)===String(id));
+ if(escala && escala.supabaseId && navigator.onLine){
+  const {error:erroVinculos} = await supabaseClient
+   .from("assignments").delete().eq("schedule_id",escala.supabaseId);
+  if(erroVinculos){alert("Não foi possível excluir os integrantes da escala: "+erroVinculos.message);return;}
+  const {error} = await supabaseClient
+   .from("schedules").delete().eq("id",escala.supabaseId);
+  if(error){alert("Não foi possível excluir a escala: "+error.message);return;}
+ }
+ escalas=escalas.filter(e=>String(e.id)!==String(id));
  localStorage.setItem("escalas",JSON.stringify(escalas));
  atualizar();
 }
 
 function enviar(id){
- const e=escalas.find(x=>x.id===id);
+ const e=escalas.find(x=>String(x.id)===String(id));
  const data=e.data.split("-").reverse().join("/");
  const mensagem=`Olá! Lembrete da sua escala na igreja!\n\nEquipe: ${e.equipe}\nData: ${data}\nHorário: ${e.hora}\nIntegrantes: ${e.pessoas}\nFunções: ${e.descricao || "Não informado"}\n\nContamos com você! Deus abençoe!`;
 
@@ -227,10 +379,11 @@ function atualizar(){
  <p>📅 ${e.data.split("-").reverse().join("/")} às ${e.hora}</p>
  <p>👥 ${e.pessoas}</p>
  <p>${e.descricao || ""}</p>
- <p>🔔 Lembrete: ${e.antecedencia} dias antes</p>
+ <p>🔔 Lembretes individuais: 7 e 4 dias antes</p>
+ <p>${e.syncStatus === "synced" || e.supabaseId ? "☁️ Sincronizada" : "📱 Aguardando sincronização"}</p>
  <div class="actions">
- <button class="whatsapp" onclick="enviar(${e.id})">Enviar WhatsApp</button>
- <button class="secondary" onclick="excluir(${e.id})">Excluir</button>
+ <button class="whatsapp" onclick="enviar('${e.id}')">Enviar WhatsApp</button>
+ <button class="secondary" onclick="excluir('${e.id}')">Excluir</button>
  </div>
  </div>`).join("");
 }
@@ -477,10 +630,11 @@ async function desativarParticipante(id){
  await carregarParticipantes();
 }
 
-function mostrarAplicativo(){
+async function mostrarAplicativo(){
  loginScreen.style.display = "none";
  logoutButton.style.display = "block";
- carregarParticipantes();
+ await carregarParticipantes();
+ await carregarEscalas();
 }
 
 function mostrarLogin(){
@@ -532,7 +686,13 @@ async function verificarLogin(){
 }
 
 verificarLogin();
+
+window.addEventListener("online", async () => {
+ await sincronizarPendentes();
+ await carregarEscalas();
+});
 </script>
 
 </body>
 </html>
+
