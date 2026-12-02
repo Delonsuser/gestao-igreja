@@ -5,6 +5,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#172554">
+ <link rel="manifest" href="./manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Gestão Igreja</title>
 <style>
 *{box-sizing:border-box}
@@ -162,6 +165,16 @@ function atualizar(){
 }
 
 atualizar();
+</script>
+ 
+ <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => console.log("Gestão Igreja pronto para uso offline"))
+      .catch(error => console.error("Erro offline:", error));
+  });
+}
 </script>
 </body>
 </html>
