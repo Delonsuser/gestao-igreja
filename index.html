@@ -735,15 +735,19 @@ async function carregarParticipantes(){
   return;
  }
 
- lista.innerHTML = ativos.map(p => `
+ 
+lista.innerHTML = ativos.map(p => `
  <div class="scale">
  <strong>${escaparHTML(p.full_name)}</strong>
  <p>📱 ${escaparHTML(p.phone || "Sem telefone")}</p>
+ <p>🔑 Código de acesso: <strong>${escaparHTML(p.access_code || "Não gerado")}</strong></p>
  <div class="actions">
  <button class="secondary" onclick="editarParticipante('${p.id}')">Editar</button>
+ <button onclick="gerarNovoCodigo('${p.id}')">Gerar novo código</button>
  <button style="background:#dc2626" onclick="desativarParticipante('${p.id}')">Desativar</button>
  </div>
  </div>`).join("");
+
 }
 
 async function salvarParticipante(){
