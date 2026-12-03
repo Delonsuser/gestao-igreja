@@ -25,7 +25,6 @@ h2{font-size:18px;margin-top:0}
 button{border:0;border-radius:9px;padding:12px 16px;background:#1d4ed8;color:white;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.6;cursor:not-allowed}
 button.secondary{background:#e2e8f0;color:#1e293b}
-button.whatsapp{background:#16a34a}
 input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;margin:7px 0 13px;font-size:15px}
 label{font-size:13px;font-weight:bold}
 .scale{border:1px solid #e2e8f0;padding:13px;border-radius:10px;margin:10px 0}
@@ -54,6 +53,44 @@ footer{text-align:center;padding:25px;color:#64748b;font-size:12px}
 .study-youth h3{color:#2563eb}
 .study-children h3{color:#16a34a}
 .study-note{font-size:13px;color:#64748b;line-height:1.5}
+
+/* Navegação por áreas */
+.module-nav{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:12px;
+ margin-top:18px;
+}
+.module-button{
+ min-height:115px;
+ padding:18px;
+ background:white;
+ color:#1e293b;
+ border:1px solid #e2e8f0;
+ border-radius:14px;
+ text-align:left;
+ box-shadow:0 2px 8px #0000000a;
+}
+.module-button span{
+ display:block;
+ font-size:28px;
+ margin-bottom:10px;
+}
+.module-button strong{
+ display:block;
+ font-size:16px;
+}
+.module-button small{
+ display:block;
+ margin-top:5px;
+ color:#64748b;
+ font-weight:normal;
+}
+.module-section{display:none}
+.module-back{margin-bottom:15px}
+@media(min-width:600px){
+ .module-nav{grid-template-columns:repeat(3,1fr)}
+}
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -68,25 +105,49 @@ footer{text-align:center;padding:25px;color:#64748b;font-size:12px}
 
 <main>
 
-<div class="cards">
+<div class="cards" id="resumoDashboard">
 <div class="card">🎵 Louvor<strong id="louvor">0</strong></div>
 <div class="card">👥 Equipes<strong id="equipes">0</strong></div>
 <div class="card">📅 Escalas<strong id="total">0</strong></div>
 <div class="card">📨 Lembretes<strong id="lembretes">0</strong></div>
 </div>
 
-<section class="panel">
+<!-- MENU PRINCIPAL -->
+<section id="menuModulos" class="panel">
+<h2>O que deseja organizar?</h2>
+
+<div class="module-nav">
+
+<button class="module-button" onclick="abrirModulo('louvor')">
+<span>🎵</span>
+<strong>Louvor</strong>
+<small>Escalas e participantes</small>
+</button>
+
+<button class="module-button" onclick="abrirModulo('estudos')">
+<span>📚</span>
+<strong>Estudos</strong>
+<small>Aulas de Jovens e Crianças</small>
+</button>
+
+<button class="module-button" onclick="abrirModulo('participantes')">
+<span>👥</span>
+<strong>Participantes</strong>
+<small>Cadastros e códigos de acesso</small>
+</button>
+
+</div>
+</section>
+
+<!-- NOVA ESCALA / LOUVOR -->
+<section class="panel module-section" data-modulo="louvor">
+<button class="secondary module-back" onclick="mostrarInicio()">← Voltar ao início</button>
+
 <h2>➕ Nova escala</h2>
 
 <label>Equipe</label>
 <select id="equipe">
 <option>Louvor</option>
-<option>Mídia</option>
-<option>Recepção</option>
-<option>Crianças</option>
-<option>Jovens</option>
-<option>Diaconia</option>
-<option>Outro</option>
 </select>
 
 <label>Data</label>
@@ -111,7 +172,10 @@ Entre no aplicativo para carregar os participantes.
 <button onclick="salvar()">Salvar escala</button>
 </section>
 
-<section class="panel">
+<!-- PARTICIPANTES -->
+<section class="panel module-section" data-modulo="participantes">
+<button class="secondary module-back" onclick="mostrarInicio()">← Voltar ao início</button>
+
 <h2>👥 Participantes</h2>
 
 <label>Nome completo</label>
@@ -139,13 +203,18 @@ Entre no aplicativo para carregar os participantes.
 </div>
 </section>
 
-<section class="panel">
+<!-- PRÓXIMAS ESCALAS / LOUVOR -->
+<section class="panel module-section" data-modulo="louvor">
+<button class="secondary module-back" onclick="mostrarInicio()">← Voltar ao início</button>
+
 <h2>📅 Próximas escalas</h2>
 <div id="lista" class="empty">Nenhuma escala cadastrada.</div>
 </section>
 
-<!-- NOVA ÁREA: ESTUDOS E AULAS -->
-<section class="panel">
+<!-- ESTUDOS E AULAS -->
+<section class="panel module-section" data-modulo="estudos">
+<button class="secondary module-back" onclick="mostrarInicio()">← Voltar ao início</button>
+
 <h2>📚 Estudos e Aulas</h2>
 
 <p class="study-note">
@@ -199,6 +268,7 @@ Cancelar edição
 
 <footer>Gestão Igreja • Organização e serviço</footer>
 
+<!-- LOGIN -->
 <div id="loginScreen" style="position:fixed;inset:0;background:#f1f5f9;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;">
 <div style="background:white;padding:25px;border-radius:14px;width:100%;max-width:380px;box-shadow:0 2px 12px #0002;">
 <h2 style="color:#172554;">Gestão Igreja</h2>
@@ -228,6 +298,7 @@ Cancelar edição
 </div>
 </div>
 
+<!-- ÁREA DO PARTICIPANTE -->
 <div id="participantDashboard" class="participant-dashboard">
 
 <div class="participant-hero">
@@ -744,15 +815,6 @@ async function excluir(id){
  atualizar();
 }
 
-function enviar(id){
- const e = escalas.find(x => String(x.id) === String(id));
- const data = e.data.split("-").reverse().join("/");
-
- const mensagem = `Olá! Lembrete da sua escala na igreja!\n\nEquipe: ${e.equipe}\nData: ${data}\nHorário: ${e.hora}\nIntegrantes: ${e.pessoas}\nFunções: ${e.descricao || "Não informado"}\n\nContamos com você! Deus abençoe!`;
-
- window.open("https://wa.me/?text=" + encodeURIComponent(mensagem),"_blank");
-}
-
 function atualizar(){
  const lista = document.getElementById("lista");
  const hoje = dataLocalISO();
@@ -780,7 +842,6 @@ function atualizar(){
  <p>🔔 Lembretes individuais: 7 e 4 dias antes</p>
  <p>${e.syncStatus === "synced" || e.supabaseId ? "☁️ Sincronizada" : "📱 Aguardando sincronização"}</p>
  <div class="actions">
- <button class="whatsapp" onclick="enviar('${e.id}')">Enviar WhatsApp</button>
  <button class="secondary" onclick="excluir('${e.id}')">Excluir</button>
  </div>
  </div>`).join("");
@@ -988,7 +1049,6 @@ function preencherProfessores(){
 
 async function carregarAulas(){
  const status = document.getElementById("studyStatus");
- const hoje = dataLocalISO();
 
  const limite = new Date();
  limite.setFullYear(limite.getFullYear() - 1);
@@ -1209,12 +1269,39 @@ async function excluirAula(id){
 }
 
 /* ==========================================
+   NAVEGAÇÃO ENTRE AS ÁREAS
+========================================== */
+
+function mostrarInicio(){
+ document.getElementById("menuModulos").style.display = "block";
+ document.getElementById("resumoDashboard").style.display = "grid";
+
+ document.querySelectorAll(".module-section").forEach(secao => {
+  secao.style.display = "none";
+ });
+}
+
+function abrirModulo(modulo){
+ document.getElementById("menuModulos").style.display = "none";
+ document.getElementById("resumoDashboard").style.display = "none";
+
+ document.querySelectorAll(".module-section").forEach(secao => {
+  secao.style.display =
+   secao.dataset.modulo === modulo ? "block" : "none";
+ });
+}
+
+/* ==========================================
    INICIALIZAÇÃO DO APLICATIVO
 ========================================== */
 
 async function mostrarAplicativo(){
  loginScreen.style.display = "none";
  logoutButton.style.display = "block";
+
+ document.querySelector("main").style.display = "block";
+
+ mostrarInicio();
 
  await carregarParticipantes();
  await carregarEscalas();
