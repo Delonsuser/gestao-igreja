@@ -823,17 +823,30 @@ function cancelarEdicao(){
  document.getElementById("memberStatus").textContent = "";
 }
 
-async function desativarParticipante(id){
- if(!confirm("Deseja realmente desativar este participante?")) return;
 
- const {error} = await supabaseClient
+async function gerarNovoCodigo(id){
+ if(!confirm("Deseja gerar um novo código? O código anterior deixará de funcionar.")) return;
+
+ const {data,error} = await supabaseClient
   .from("members")
-  .update({active:false})
-  .eq("id",id);
+  .update({access_code:null})
+  .eq("id",id)
+  .select("access_code")
+  .single();
 
  if(error){
-  alert("Erro ao desativar participante: " + error.message);
+  alert("Erro ao gerar novo código: " + error.message);
   return;
+ }
+
+ document.getElementById("memberStatus").textContent =
+  "Novo código gerado: " + data.access_code;
+
+ await carregarParticipantes();
+
+ alert("Novo código de acesso: " + data.access_code);
+}
+
  }
 
  document.getElementById("memberStatus").textContent = "Participante desativado com sucesso!";
