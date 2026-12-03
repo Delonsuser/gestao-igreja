@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -22,6 +23,7 @@ main{padding:18px;max-width:850px;margin:auto}
 .panel{margin-top:18px}
 h2{font-size:18px;margin-top:0}
 button{border:0;border-radius:9px;padding:12px 16px;background:#1d4ed8;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6;cursor:not-allowed}
 button.secondary{background:#e2e8f0;color:#1e293b}
 button.whatsapp{background:#16a34a}
 input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;margin:7px 0 13px;font-size:15px}
@@ -37,13 +39,14 @@ footer{text-align:center;padding:25px;color:#64748b;font-size:12px}
 .member-option small{display:block;color:#64748b;margin-top:3px}
 .member-list{max-height:250px;overflow-y:auto}
 @media(min-width:600px){.cards{grid-template-columns:repeat(4,1fr)}}
-
 .participant-dashboard{display:none;max-width:850px;margin:18px auto;padding:18px}
 .participant-hero{background:#172554;color:white;padding:22px;border-radius:16px}
 .participant-hero p{color:#cbd5e1;margin-bottom:0}
 .login-tabs{display:flex;gap:8px;margin:16px 0}
 .login-tabs button{flex:1}
 .login-tabs button.secondary{background:#e2e8f0;color:#1e293b}
+.notification-status{font-size:14px;line-height:1.5;margin-top:12px;color:#64748b}
+.notification-button{width:100%;background:#15803d;margin-top:8px}
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -114,7 +117,6 @@ Entre no aplicativo para carregar os participantes.
 <button onclick="salvarParticipante()" id="memberSaveButton">
 Cadastrar participante
 </button>
-
 <button class="secondary" onclick="cancelarEdicao()" id="memberCancelButton" style="display:none">
 Cancelar
 </button>
@@ -139,26 +141,265 @@ Entre no aplicativo para carregar os participantes.
 
 <footer>Gestão Igreja • Organização e serviço</footer>
 
+<div id="loginScreen" style="position:fixed;inset:0;background:#f1f5f9;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;">
+<div style="background:white;padding:25px;border-radius:14px;width:100%;max-width:380px;box-shadow:0 2px 12px #0002;">
+<h2 style="color:#172554;">Gestão Igreja</h2>
+
+<div class="login-tabs">
+<button id="adminTab" type="button" onclick="mostrarFormularioLogin('admin')">Administrador</button>
+<button id="participantTab" type="button" class="secondary" onclick="mostrarFormularioLogin('participant')">Participante</button>
+</div>
+
+<div id="adminLoginForm">
+<p>Entre com seu acesso de administrador.</p>
+<label for="loginEmail">E-mail</label>
+<input id="loginEmail" type="email" placeholder="Seu e-mail">
+<label for="loginPassword">Senha</label>
+<input id="loginPassword" type="password" placeholder="Sua senha">
+<button id="loginButton" style="width:100%;">Entrar</button>
+<p id="loginStatus" style="font-size:13px;color:#dc2626;"></p>
+</div>
+
+<div id="participantLoginForm" style="display:none;">
+<p>Digite o código de acesso fornecido pela administração.</p>
+<label for="participantCode">Código de acesso</label>
+<input id="participantCode" type="password" autocomplete="one-time-code" placeholder="Seu código de acesso">
+<button id="participantLoginButton" style="width:100%;">Acessar minha área</button>
+<p id="participantLoginStatus" style="font-size:13px;color:#dc2626;"></p>
+</div>
+</div>
+</div>
+
+<div id="participantDashboard" class="participant-dashboard">
+
+<div class="participant-hero">
+<h2 id="participantWelcome">Olá!</h2>
+<p>Estas são as suas próximas escalas.</p>
+</div>
+
+<section class="panel">
+<h2>📅 Minhas escalas</h2>
+<div id="participantSchedules" class="empty">Carregando suas escalas...</div>
+</section>
+
+<section class="panel">
+<h2>🔔 Notificações individuais</h2>
+<p>Ative as notificações para receber lembretes das suas escalas diretamente neste celular.</p>
+<button id="enableNotificationsButton" class="notification-button" onclick="ativarNotificacoes()">
+🔔 Ativar notificações
+</button>
+<p id="notificationStatus" class="notification-status">
+As notificações ainda não foram configuradas neste aparelho.
+</p>
+</section>
+
+</div>
+
+<button id="logoutButton" style="display:none;position:fixed;top:10px;right:10px;z-index:1000;background:#dc2626;" onclick="sair()">Sair</button>
+
 <script>
+const supabaseUrl = "https://gxamrhgjfrurntytxjbg.supabase.co";
+const supabaseKey = "sb_publishable_rzuQKql63GalcrYYQV0fmQ_WH9vWojr";
+
+const supabaseClient = window.supabase.createClient(
+ supabaseUrl,
+ supabaseKey
+);
+
+// Chave pública VAPID
+const VAPID_PUBLIC_KEY = "BAZIBuTcziJ1cYL90EuQ9qaEr3eW99buAoBdcMI9VeqJPOFB3R6jKRtf2A9RSlD8FYifBqrHco0wwL-8bbHqZ0o";
+
+let codigoParticipanteAtual = null;
+let participanteEditando = null;
+
 let escalas = JSON.parse(localStorage.getItem("escalas") || "[]");
 
 let participantesDisponiveis = JSON.parse(
-  localStorage.getItem("participantesCache") || "[]"
+ localStorage.getItem("participantesCache") || "[]"
 );
 
+const loginScreen = document.getElementById("loginScreen");
+const loginStatus = document.getElementById("loginStatus");
+const loginButton = document.getElementById("loginButton");
+const logoutButton = document.getElementById("logoutButton");
+
+function escaparHTML(valor){
+ return String(valor || "").replace(/[&<>"']/g,function(c){
+  return {
+   "&":"&amp;",
+   "<":"&lt;",
+   ">":"&gt;",
+   '"':"&quot;",
+   "'":"&#39;"
+  }[c];
+ });
+}
+
+function base64UrlParaUint8Array(base64String){
+ const padding = "=".repeat((4 - base64String.length % 4) % 4);
+ const base64 = (base64String + padding)
+  .replace(/-/g, "+")
+  .replace(/_/g, "/");
+
+ const rawData = window.atob(base64);
+ return Uint8Array.from(
+  [...rawData].map(char => char.charCodeAt(0))
+ );
+}
+
+async function registrarServiceWorker(){
+ if(!("serviceWorker" in navigator)){
+  console.error("Este navegador não oferece suporte a Service Worker.");
+  return null;
+ }
+
+ try{
+  await navigator.serviceWorker.register("./sw.js");
+  return await navigator.serviceWorker.ready;
+ }catch(error){
+  console.error("Erro ao registrar Service Worker:",error);
+  return null;
+ }
+}
+
+async function ativarNotificacoes(){
+ const status = document.getElementById("notificationStatus");
+ const botao = document.getElementById("enableNotificationsButton");
+
+ if(!codigoParticipanteAtual){
+  status.textContent = "Entre novamente com seu código de participante.";
+  return;
+ }
+
+ if(!("Notification" in window)){
+  status.textContent = "Este navegador não oferece suporte a notificações.";
+  return;
+ }
+
+ if(!("serviceWorker" in navigator) || !("PushManager" in window)){
+  status.textContent = "Este navegador não oferece suporte a notificações push.";
+  return;
+ }
+
+ if(!window.isSecureContext){
+  status.textContent = "As notificações precisam de uma conexão segura HTTPS.";
+  return;
+ }
+
+ if(Notification.permission === "denied"){
+  status.textContent = "As notificações estão bloqueadas nas configurações do navegador. Altere a permissão do site para permitir.";
+  return;
+ }
+
+ botao.disabled = true;
+ status.textContent = "Preparando notificações...";
+
+ try{
+  if(Notification.permission !== "granted"){
+   const permissao = await Notification.requestPermission();
+
+   if(permissao !== "granted"){
+    status.textContent = "A permissão para notificações não foi concedida.";
+    return;
+   }
+  }
+
+  const registration = await navigator.serviceWorker.ready;
+
+  if(!registration){
+   throw new Error("Não foi possível iniciar o Service Worker.");
+  }
+
+  let subscription = await registration.pushManager.getSubscription();
+
+  if(!subscription){
+   subscription = await registration.pushManager.subscribe({
+    userVisibleOnly:true,
+    applicationServerKey:base64UrlParaUint8Array(VAPID_PUBLIC_KEY)
+   });
+  }
+
+  const dados = subscription.toJSON();
+
+  if(!dados.keys || !dados.keys.p256dh || !dados.keys.auth){
+   throw new Error("O navegador não forneceu as chaves da inscrição.");
+  }
+
+  status.textContent = "Salvando inscrição no Supabase...";
+
+  const {data,error} = await supabaseClient.rpc(
+   "save_push_subscription",
+   {
+    p_access_code:codigoParticipanteAtual,
+    p_endpoint:subscription.endpoint,
+    p_p256dh:dados.keys.p256dh,
+    p_auth:dados.keys.auth
+   }
+  );
+
+  if(error){
+   console.error("Erro ao salvar inscrição:",error);
+   throw new Error(error.message);
+  }
+
+  if(!data || data.ok !== true){
+   throw new Error(data?.error || "Não foi possível vincular a inscrição ao participante.");
+  }
+
+  status.textContent = "✅ Notificações ativadas e vinculadas ao seu cadastro neste celular!";
+  botao.textContent = "✅ Notificações ativadas";
+
+ }catch(error){
+  console.error("Erro nas notificações:",error);
+  status.textContent = "Não foi possível ativar: " + (error.message || "Erro desconhecido.");
+ }finally{
+  botao.disabled = false;
+ }
+}
+
+async function verificarNotificacoes(){
+ const status = document.getElementById("notificationStatus");
+ const botao = document.getElementById("enableNotificationsButton");
+
+ if(!("Notification" in window)){
+  status.textContent = "Este navegador não oferece suporte a notificações.";
+  return;
+ }
+
+ if(Notification.permission === "denied"){
+  status.textContent = "As notificações estão bloqueadas nas configurações do navegador.";
+  return;
+ }
+
+ try{
+  const registration = await navigator.serviceWorker.ready;
+  const subscription = await registration.pushManager.getSubscription();
+
+  if(subscription){
+   status.textContent = "Este celular já possui uma inscrição de notificações. Toque no botão para confirmar o vínculo com seu cadastro.";
+   botao.textContent = "Confirmar notificações neste celular";
+  }else{
+   status.textContent = "Ative as notificações para receber seus lembretes individuais.";
+   botao.textContent = "🔔 Ativar notificações";
+  }
+ }catch(error){
+  console.error(error);
+  status.textContent = "Toque em ativar para configurar as notificações.";
+ }
+}
+
 async function salvar(){
- const equipe=document.getElementById("equipe").value;
- const data=document.getElementById("data").value;
- const hora=document.getElementById("hora").value;
- const descricao=document.getElementById("descricao").value.trim();
- const antecedencia="7 e 4";
+ const equipe = document.getElementById("equipe").value;
+ const data = document.getElementById("data").value;
+ const hora = document.getElementById("hora").value;
+ const descricao = document.getElementById("descricao").value.trim();
 
  const selecionados = Array.from(
-   document.querySelectorAll(".member-check:checked")
+  document.querySelectorAll(".member-check:checked")
  );
 
  const participantes = selecionados.map(c => {
-   return participantesDisponiveis.find(p => p.id === c.value);
+  return participantesDisponiveis.find(p => p.id === c.value);
  }).filter(Boolean);
 
  if(!data || !hora || participantes.length === 0){
@@ -167,6 +408,7 @@ async function salvar(){
  }
 
  const pessoas = participantes.map(p => p.full_name).join(", ");
+
  const escala = {
   id:Date.now(),
   supabaseId:null,
@@ -175,28 +417,30 @@ async function salvar(){
   data,
   hora,
   pessoas,
-  participantes: participantes.map(p => ({
-    id:p.id,
-    full_name:p.full_name,
-    phone:p.phone
+  participantes:participantes.map(p => ({
+   id:p.id,
+   full_name:p.full_name,
+   phone:p.phone
   })),
   descricao,
-  antecedencia
+  antecedencia:"7 e 4"
  };
 
  escalas.push(escala);
  localStorage.setItem("escalas",JSON.stringify(escalas));
 
- document.getElementById("descricao").value="";
- document.querySelectorAll(".member-check").forEach(c => { c.checked = false; });
+ document.getElementById("descricao").value = "";
+ document.querySelectorAll(".member-check").forEach(c => c.checked = false);
+
  atualizar();
 
- if(navigator.onLine && typeof supabaseClient !== "undefined"){
+ if(navigator.onLine){
   const resultado = await sincronizarEscala(escala);
+
   if(resultado){
    alert("Escala salva e sincronizada com sucesso!");
   }else{
-   alert("Escala salva neste dispositivo. A sincronização será tentada quando a conexão estiver disponível.");
+   alert("Escala salva neste dispositivo. A sincronização será tentada quando a conexão voltar.");
   }
  }else{
   alert("Escala salva neste dispositivo. Será sincronizada quando a conexão voltar.");
@@ -204,7 +448,8 @@ async function salvar(){
 }
 
 async function sincronizarEscala(e){
- if(!navigator.onLine || !supabaseClient) return false;
+ if(!navigator.onLine) return false;
+
  const equipesIds = {
   "Crianças":"ea418f09-2188-4d06-b867-f43699249e4b",
   "Diaconia":"6423e95c-2906-44ef-81f6-02d8218cd763",
@@ -214,6 +459,7 @@ async function sincronizarEscala(e){
   "Outro":"34d982e8-60ed-40e7-a528-8f65f05e544d",
   "Recepção":"6a606018-6d2c-404c-81bd-88e86b8f9bf2"
  };
+
  const teamId = equipesIds[e.equipe];
  if(!teamId) return false;
 
@@ -230,10 +476,12 @@ async function sincronizarEscala(e){
    })
    .select("id")
    .single();
+
   if(error){
    console.error("Erro ao sincronizar escala:",error.message);
    return false;
   }
+
   e.supabaseId = data.id;
   localStorage.setItem("escalas",JSON.stringify(escalas));
  }
@@ -242,12 +490,14 @@ async function sincronizarEscala(e){
   .from("assignments")
   .select("member_id")
   .eq("schedule_id",e.supabaseId);
+
  if(erroBusca){
   console.error("Erro ao consultar integrantes da escala:",erroBusca.message);
   return false;
  }
 
  const jaVinculados = new Set((existentes || []).map(a => a.member_id));
+
  const novos = (e.participantes || [])
   .filter(p => p.id && !jaVinculados.has(p.id))
   .map(p => ({
@@ -258,34 +508,40 @@ async function sincronizarEscala(e){
 
  if(novos.length){
   const {error} = await supabaseClient.from("assignments").insert(novos);
+
   if(error){
    console.error("Erro ao vincular integrantes:",error.message);
    return false;
   }
  }
 
- e.syncStatus="synced";
+ e.syncStatus = "synced";
  localStorage.setItem("escalas",JSON.stringify(escalas));
+
  return true;
 }
 
 async function sincronizarPendentes(){
- if(!navigator.onLine || !supabaseClient) return;
+ if(!navigator.onLine) return;
+
  for(const e of escalas){
   if(e.syncStatus !== "synced" || !e.supabaseId){
    await sincronizarEscala(e);
   }
  }
+
  localStorage.setItem("escalas",JSON.stringify(escalas));
  atualizar();
 }
 
 async function carregarEscalas(){
- if(!navigator.onLine || !supabaseClient) return;
+ if(!navigator.onLine) return;
+
  const {data:registros,error} = await supabaseClient
   .from("schedules")
   .select("*")
   .order("event_date",{ascending:true});
+
  if(error){
   console.error("Erro ao carregar escalas:",error.message);
   return;
@@ -294,6 +550,7 @@ async function carregarEscalas(){
  const {data:vinculos,error:erroVinculos} = await supabaseClient
   .from("assignments")
   .select("schedule_id, member_id, role_name");
+
  if(erroVinculos){
   console.error("Erro ao carregar integrantes das escalas:",erroVinculos.message);
   return;
@@ -302,7 +559,9 @@ async function carregarEscalas(){
  const {data:membros} = await supabaseClient
   .from("members")
   .select("id, full_name, phone");
+
  const mapaMembros = new Map((membros || []).map(m => [m.id,m]));
+
  const equipesNomes = {
   "ea418f09-2188-4d06-b867-f43699249e4b":"Crianças",
   "6423e95c-2906-44ef-81f6-02d8218cd763":"Diaconia",
@@ -314,11 +573,13 @@ async function carregarEscalas(){
  };
 
  const locaisPendentes = escalas.filter(e => !e.supabaseId || e.syncStatus !== "synced");
+
  const remotas = (registros || []).map(r => {
   const pessoasEscala = (vinculos || [])
    .filter(a => a.schedule_id === r.id)
    .map(a => mapaMembros.get(a.member_id))
    .filter(Boolean);
+
   return {
    id:r.id,
    supabaseId:r.id,
@@ -327,64 +588,94 @@ async function carregarEscalas(){
    data:r.event_date,
    hora:String(r.event_time || "").slice(0,5),
    pessoas:r.participants || pessoasEscala.map(m => m.full_name).join(", "),
-   participantes:pessoasEscala.map(m => ({id:m.id,full_name:m.full_name,phone:m.phone})),
+   participantes:pessoasEscala.map(m => ({
+    id:m.id,
+    full_name:m.full_name,
+    phone:m.phone
+   })),
    descricao:r.description || "",
    antecedencia:"7 e 4"
   };
  });
 
  const idsRemotos = new Set(remotas.map(e => e.supabaseId));
- escalas = [...remotas, ...locaisPendentes.filter(e => !e.supabaseId || !idsRemotos.has(e.supabaseId))];
+
+ escalas = [
+  ...remotas,
+  ...locaisPendentes.filter(e => !e.supabaseId || !idsRemotos.has(e.supabaseId))
+ ];
+
  localStorage.setItem("escalas",JSON.stringify(escalas));
+
  await sincronizarPendentes();
  atualizar();
 }
 
 async function excluir(id){
- if(!confirm("Deseja excluir esta escala?"))return;
- const escala=escalas.find(e=>String(e.id)===String(id));
+ if(!confirm("Deseja excluir esta escala?")) return;
+
+ const escala = escalas.find(e => String(e.id) === String(id));
+
  if(escala && escala.supabaseId && navigator.onLine){
   const {error:erroVinculos} = await supabaseClient
-   .from("assignments").delete().eq("schedule_id",escala.supabaseId);
-  if(erroVinculos){alert("Não foi possível excluir os integrantes da escala: "+erroVinculos.message);return;}
+   .from("assignments")
+   .delete()
+   .eq("schedule_id",escala.supabaseId);
+
+  if(erroVinculos){
+   alert("Não foi possível excluir os integrantes da escala: " + erroVinculos.message);
+   return;
+  }
+
   const {error} = await supabaseClient
-   .from("schedules").delete().eq("id",escala.supabaseId);
-  if(error){alert("Não foi possível excluir a escala: "+error.message);return;}
+   .from("schedules")
+   .delete()
+   .eq("id",escala.supabaseId);
+
+  if(error){
+   alert("Não foi possível excluir a escala: " + error.message);
+   return;
+  }
  }
- escalas=escalas.filter(e=>String(e.id)!==String(id));
+
+ escalas = escalas.filter(e => String(e.id) !== String(id));
  localStorage.setItem("escalas",JSON.stringify(escalas));
  atualizar();
 }
 
 function enviar(id){
- const e=escalas.find(x=>String(x.id)===String(id));
- const data=e.data.split("-").reverse().join("/");
- const mensagem=`Olá! Lembrete da sua escala na igreja!\n\nEquipe: ${e.equipe}\nData: ${data}\nHorário: ${e.hora}\nIntegrantes: ${e.pessoas}\nFunções: ${e.descricao || "Não informado"}\n\nContamos com você! Deus abençoe!`;
+ const e = escalas.find(x => String(x.id) === String(id));
+ const data = e.data.split("-").reverse().join("/");
 
- window.open("https://wa.me/?text="+encodeURIComponent(mensagem),"_blank");
+ const mensagem = `Olá! Lembrete da sua escala na igreja!\n\nEquipe: ${e.equipe}\nData: ${data}\nHorário: ${e.hora}\nIntegrantes: ${e.pessoas}\nFunções: ${e.descricao || "Não informado"}\n\nContamos com você! Deus abençoe!`;
+
+ window.open("https://wa.me/?text=" + encodeURIComponent(mensagem),"_blank");
 }
 
 function atualizar(){
- const lista=document.getElementById("lista");
- const hoje=new Date().toISOString().slice(0,10);
- const futuras=escalas.filter(e=>e.data>=hoje).sort((a,b)=>a.data.localeCompare(b.data));
+ const lista = document.getElementById("lista");
+ const hoje = new Date().toISOString().slice(0,10);
 
- document.getElementById("total").textContent=escalas.length;
- document.getElementById("louvor").textContent=escalas.filter(e=>e.equipe==="Louvor").length;
- document.getElementById("equipes").textContent=new Set(escalas.map(e=>e.equipe)).size;
- document.getElementById("lembretes").textContent=futuras.length;
+ const futuras = escalas
+  .filter(e => e.data >= hoje)
+  .sort((a,b) => a.data.localeCompare(b.data));
+
+ document.getElementById("total").textContent = escalas.length;
+ document.getElementById("louvor").textContent = escalas.filter(e => e.equipe === "Louvor").length;
+ document.getElementById("equipes").textContent = new Set(escalas.map(e => e.equipe)).size;
+ document.getElementById("lembretes").textContent = futuras.length;
 
  if(!futuras.length){
-  lista.innerHTML="Nenhuma escala futura cadastrada.";
+  lista.innerHTML = "Nenhuma escala futura cadastrada.";
   return;
  }
 
- lista.innerHTML=futuras.map(e=>`
+ lista.innerHTML = futuras.map(e => `
  <div class="scale">
- <strong>${e.equipe}</strong>
- <p>📅 ${e.data.split("-").reverse().join("/")} às ${e.hora}</p>
- <p>👥 ${e.pessoas}</p>
- <p>${e.descricao || ""}</p>
+ <strong>${escaparHTML(e.equipe)}</strong>
+ <p>📅 ${escaparHTML(e.data.split("-").reverse().join("/"))} às ${escaparHTML(e.hora)}</p>
+ <p>👥 ${escaparHTML(e.pessoas)}</p>
+ <p>${escaparHTML(e.descricao || "")}</p>
  <p>🔔 Lembretes individuais: 7 e 4 dias antes</p>
  <p>${e.syncStatus === "synced" || e.supabaseId ? "☁️ Sincronizada" : "📱 Aguardando sincronização"}</p>
  <div class="actions">
@@ -392,18 +683,6 @@ function atualizar(){
  <button class="secondary" onclick="excluir('${e.id}')">Excluir</button>
  </div>
  </div>`).join("");
-}
-
-function escaparHTML(valor) {
- return String(valor || "").replace(/[&<>"']/g, function(c) {
-  return {
-   "&":"&amp;",
-   "<":"&lt;",
-   ">":"&gt;",
-   '"':"&quot;",
-   "'":"&#39;"
-  }[c];
- });
 }
 
 function renderizarSelecaoParticipantes(){
@@ -415,88 +694,17 @@ function renderizarSelecaoParticipantes(){
  }
 
  area.innerHTML = participantesDisponiveis.map(p => `
-  <label class="member-option">
-   <input type="checkbox" class="member-check" value="${escaparHTML(p.id)}">
-   <span>
-    ${escaparHTML(p.full_name)}
-    <small>${escaparHTML(p.phone || "Sem telefone")}</small>
-   </span>
-  </label>
- `).join("");
+ <label class="member-option">
+ <input type="checkbox" class="member-check" value="${escaparHTML(p.id)}">
+ <span>
+ ${escaparHTML(p.full_name)}
+ <small>${escaparHTML(p.phone || "Sem telefone")}</small>
+ </span>
+ </label>`).join("");
 }
-
-atualizar();
-</script>
-
-<script>
-if ("serviceWorker" in navigator) {
- window.addEventListener("load", () => {
-  navigator.serviceWorker.register("./sw.js")
-   .then(() => console.log("Gestão Igreja pronto para uso offline"))
-   .catch(error => console.error("Erro offline:", error));
- });
-}
-</script>
-
-<div id="loginScreen" style="position:fixed;inset:0;background:#f1f5f9;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;">
- <div style="background:white;padding:25px;border-radius:14px;width:100%;max-width:380px;box-shadow:0 2px 12px #0002;">
-  <h2 style="color:#172554;">Gestão Igreja</h2>
-  <div class="login-tabs">
-   <button id="adminTab" type="button" onclick="mostrarFormularioLogin('admin')">Administrador</button>
-   <button id="participantTab" type="button" class="secondary" onclick="mostrarFormularioLogin('participant')">Participante</button>
-  </div>
-  <div id="adminLoginForm">
-   <p>Entre com seu acesso de administrador.</p>
-   <label for="loginEmail">E-mail</label><input id="loginEmail" type="email" placeholder="Seu e-mail">
-   <label for="loginPassword">Senha</label><input id="loginPassword" type="password" placeholder="Sua senha">
-   <button id="loginButton" style="width:100%;">Entrar</button>
-   <p id="loginStatus" style="font-size:13px;color:#dc2626;"></p>
-  </div>
-  <div id="participantLoginForm" style="display:none;">
-   <p>Digite o código de acesso fornecido pela administração.</p>
-   <label for="participantCode">Código de acesso</label><input id="participantCode" type="password" autocomplete="one-time-code" placeholder="Seu código de acesso">
-   <button id="participantLoginButton" style="width:100%;">Acessar minha área</button>
-   <p id="participantLoginStatus" style="font-size:13px;color:#dc2626;"></p>
-  </div>
- </div>
-</div>
-
-<div id="participantDashboard" class="participant-dashboard">
- <div class="participant-hero">
-  <h2 id="participantWelcome">Olá!</h2>
-  <p>Estas são as suas próximas escalas.</p>
- </div>
- <section class="panel">
-  <h2>📅 Minhas escalas</h2>
-  <div id="participantSchedules" class="empty">Carregando suas escalas...</div>
- </section>
- <section class="panel">
-  <h2>🔔 Notificações</h2>
-  <p class="empty">Os lembretes automáticos de 7 e 4 dias serão ativados na próxima etapa.</p>
- </section>
-</div>
-
-<button id="logoutButton" style="display:none;position:fixed;top:10px;right:10px;z-index:1000;background:#dc2626;" onclick="sair()">Sair</button>
-
-<script>
-const supabaseUrl = "https://gxamrhgjfrurntytxjbg.supabase.co";
-const supabaseKey = "sb_publishable_rzuQKql63GalcrYYQV0fmQ_WH9vWojr";
-
-const supabaseClient = window.supabase.createClient(
- supabaseUrl,
- supabaseKey
-);
-
-const loginScreen = document.getElementById("loginScreen");
-const loginStatus = document.getElementById("loginStatus");
-const loginButton = document.getElementById("loginButton");
-const logoutButton = document.getElementById("logoutButton");
-
-let participanteEditando = null;
 
 async function carregarParticipantes(){
  const lista = document.getElementById("memberList");
-
  lista.textContent = "Carregando participantes...";
 
  const {data,error} = await supabaseClient
@@ -505,12 +713,8 @@ async function carregarParticipantes(){
   .order("full_name");
 
  if(error){
-  const cache = JSON.parse(
-   localStorage.getItem("participantesCache") || "[]"
-  );
-
+  const cache = JSON.parse(localStorage.getItem("participantesCache") || "[]");
   participantesDisponiveis = cache;
-
   renderizarSelecaoParticipantes();
 
   lista.textContent = cache.length
@@ -521,14 +725,9 @@ async function carregarParticipantes(){
  }
 
  const ativos = data.filter(p => p.active === true);
-
  participantesDisponiveis = ativos;
 
- localStorage.setItem(
-  "participantesCache",
-  JSON.stringify(ativos)
- );
-
+ localStorage.setItem("participantesCache",JSON.stringify(ativos));
  renderizarSelecaoParticipantes();
 
  if(!ativos.length){
@@ -537,21 +736,14 @@ async function carregarParticipantes(){
  }
 
  lista.innerHTML = ativos.map(p => `
-  <div class="scale">
-   <strong>${escaparHTML(p.full_name)}</strong>
-   <p>📱 ${escaparHTML(p.phone || "Sem telefone")}</p>
-
-   <div class="actions">
-    <button class="secondary" onclick="editarParticipante('${p.id}')">
-     Editar
-    </button>
-
-    <button style="background:#dc2626" onclick="desativarParticipante('${p.id}')">
-     Desativar
-    </button>
-   </div>
-  </div>
- `).join("");
+ <div class="scale">
+ <strong>${escaparHTML(p.full_name)}</strong>
+ <p>📱 ${escaparHTML(p.phone || "Sem telefone")}</p>
+ <div class="actions">
+ <button class="secondary" onclick="editarParticipante('${p.id}')">Editar</button>
+ <button style="background:#dc2626" onclick="desativarParticipante('${p.id}')">Desativar</button>
+ </div>
+ </div>`).join("");
 }
 
 async function salvarParticipante(){
@@ -573,19 +765,12 @@ async function salvarParticipante(){
  if(participanteEditando){
   resultado = await supabaseClient
    .from("members")
-   .update({
-    full_name:nome,
-    phone:telefone
-   })
+   .update({full_name:nome,phone:telefone})
    .eq("id",participanteEditando);
  }else{
   resultado = await supabaseClient
    .from("members")
-   .insert({
-    full_name:nome,
-    phone:telefone,
-    active:true
-   });
+   .insert({full_name:nome,phone:telefone,active:true});
  }
 
  botao.disabled = false;
@@ -597,7 +782,6 @@ async function salvarParticipante(){
 
  cancelarEdicao();
  status.textContent = "Participante salvo com sucesso!";
-
  await carregarParticipantes();
 }
 
@@ -614,10 +798,8 @@ async function editarParticipante(id){
  }
 
  participanteEditando = id;
-
  document.getElementById("memberName").value = data.full_name;
  document.getElementById("memberPhone").value = data.phone || "";
-
  document.getElementById("memberSaveButton").textContent = "Salvar alterações";
  document.getElementById("memberCancelButton").style.display = "inline-block";
  document.getElementById("memberStatus").textContent = "Editando participante.";
@@ -630,17 +812,15 @@ async function editarParticipante(id){
 
 function cancelarEdicao(){
  participanteEditando = null;
-
  document.getElementById("memberName").value = "";
  document.getElementById("memberPhone").value = "";
-
  document.getElementById("memberSaveButton").textContent = "Cadastrar participante";
  document.getElementById("memberCancelButton").style.display = "none";
  document.getElementById("memberStatus").textContent = "";
 }
 
 async function desativarParticipante(id){
- if(!confirm("Deseja realmente desativar este participante?"))return;
+ if(!confirm("Deseja realmente desativar este participante?")) return;
 
  const {error} = await supabaseClient
   .from("members")
@@ -652,9 +832,7 @@ async function desativarParticipante(id){
   return;
  }
 
- document.getElementById("memberStatus").textContent =
-  "Participante desativado com sucesso!";
-
+ document.getElementById("memberStatus").textContent = "Participante desativado com sucesso!";
  await carregarParticipantes();
 }
 
@@ -666,6 +844,7 @@ async function mostrarAplicativo(){
 }
 
 function mostrarLogin(){
+ codigoParticipanteAtual = null;
  loginScreen.style.display = "flex";
  logoutButton.style.display = "none";
  document.getElementById("participantDashboard").style.display = "none";
@@ -699,64 +878,69 @@ loginButton.addEventListener("click",async function(){
  loginStatus.textContent = "";
  document.getElementById("participantDashboard").style.display = "none";
  document.querySelector("main").style.display = "block";
- mostrarAplicativo();
+ await mostrarAplicativo();
 });
 
 function mostrarFormularioLogin(tipo){
  const admin = tipo === "admin";
+
  document.getElementById("adminLoginForm").style.display = admin ? "block" : "none";
  document.getElementById("participantLoginForm").style.display = admin ? "none" : "block";
- document.getElementById("adminTab").classList.toggle("secondary", !admin);
- document.getElementById("participantTab").classList.toggle("secondary", admin);
+
+ document.getElementById("adminTab").classList.toggle("secondary",!admin);
+ document.getElementById("participantTab").classList.toggle("secondary",admin);
 }
 
 async function entrarComoParticipante(){
- const codigo=document.getElementById("participantCode").value.trim().toUpperCase();
- const status=document.getElementById("participantLoginStatus");
- const botao=document.getElementById("participantLoginButton");
+ const codigo = document.getElementById("participantCode").value.trim().toUpperCase();
+ const status = document.getElementById("participantLoginStatus");
+ const botao = document.getElementById("participantLoginButton");
 
  if(!codigo){
-  status.textContent="Digite seu código de acesso.";
+  status.textContent = "Digite seu código de acesso.";
   return;
  }
 
- botao.disabled=true;
- status.textContent="Validando acesso...";
+ botao.disabled = true;
+ status.textContent = "Validando acesso...";
 
- const {data,error}=await supabaseClient.rpc("participant_login",{
+ const {data,error} = await supabaseClient.rpc("participant_login",{
   p_access_code:codigo
  });
 
- botao.disabled=false;
+ botao.disabled = false;
 
  if(error){
   console.error(error);
-  status.textContent="Falha ao validar. Confira se a função participant_login foi criada no Supabase.";
+  status.textContent = "Falha ao validar. Confira a função participant_login no Supabase.";
   return;
  }
 
- if(!data || data.ok!==true){
-  status.textContent="Código inválido ou participante inativo.";
+ if(!data || data.ok !== true){
+  status.textContent = "Código inválido ou participante inativo.";
   return;
  }
 
- status.textContent="";
- loginScreen.style.display="none";
- document.querySelector("main").style.display="none";
- logoutButton.style.display="block";
- document.getElementById("participantDashboard").style.display="block";
+ codigoParticipanteAtual = codigo;
 
- document.getElementById("participantWelcome").textContent="Olá, "+data.member.full_name+"!";
+ status.textContent = "";
+ loginScreen.style.display = "none";
+ document.querySelector("main").style.display = "none";
+ logoutButton.style.display = "block";
+ document.getElementById("participantDashboard").style.display = "block";
 
- renderizarEscalasParticipante(data.schedules||[]);
+ document.getElementById("participantWelcome").textContent = "Olá, " + data.member.full_name + "!";
+
+ renderizarEscalasParticipante(data.schedules || []);
+ await verificarNotificacoes();
 }
 
 function renderizarEscalasParticipante(items){
- const area=document.getElementById("participantSchedules");
+ const area = document.getElementById("participantSchedules");
 
- const equipes={
+ const equipes = {
   "ea418f09-2188-4d06-b867-f43699249e4b":"Crianças",
-  "6423e95c-2906-44ef-81f6-02d8218cd763":"Diaconia",
+  "6423e95c-2906-44ef-81bd-88e86b8f9bf2":"Diaconia",
   "774f6c6c-8207-4d79-9b55-71c6bf08f9fa":"Jovens",
   "11ba5527-f9b2-4dc2-a6c1-cd4240fc85c3":"Louvor",
   "66bf421d-b764-4db4-bebf-b82e60ce3b89":"Mídia",
@@ -765,29 +949,28 @@ function renderizarEscalasParticipante(items){
  };
 
  if(!items.length){
-  area.textContent="Você ainda não possui escalas futuras.";
+  area.textContent = "Você ainda não possui escalas futuras.";
   return;
  }
 
- area.innerHTML=items.map(e=>{
-  const d=e.event_date?String(e.event_date).split("-").reverse().join("/"):"";
-  const h=e.event_time?String(e.event_time).slice(0,5):"";
+ area.innerHTML = items.map(e => {
+  const d = e.event_date ? String(e.event_date).split("-").reverse().join("/") : "";
+  const h = e.event_time ? String(e.event_time).slice(0,5) : "";
 
   return `
-   <div class="scale">
-    <strong>${escaparHTML(equipes[e.team_id]||"Equipe")}</strong>
-    <p>📅 ${escaparHTML(d)} às ${escaparHTML(h)}</p>
-    <p>🎯 Função: ${escaparHTML(e.role_name||"Integrante")}</p>
-    <p>${escaparHTML(e.description||"")}</p>
-   </div>
-  `;
+  <div class="scale">
+  <strong>${escaparHTML(equipes[e.team_id] || "Equipe")}</strong>
+  <p>📅 ${escaparHTML(d)} às ${escaparHTML(h)}</p>
+  <p>🎯 Função: ${escaparHTML(e.role_name || "Integrante")}</p>
+  <p>${escaparHTML(e.description || "")}</p>
+  </div>`;
  }).join("");
 }
 
 document.getElementById("participantLoginButton").addEventListener("click",entrarComoParticipante);
 
-document.getElementById("participantCode").addEventListener("keydown",e=>{
- if(e.key==="Enter")entrarComoParticipante();
+document.getElementById("participantCode").addEventListener("keydown",e => {
+ if(e.key === "Enter") entrarComoParticipante();
 });
 
 async function sair(){
@@ -799,18 +982,21 @@ async function verificarLogin(){
  const {data,error} = await supabaseClient.auth.getSession();
 
  if(!error && data.session){
-  mostrarAplicativo();
+  await mostrarAplicativo();
  }else{
   mostrarLogin();
  }
 }
 
-verificarLogin();
-
-window.addEventListener("online", async () => {
+window.addEventListener("online",async () => {
  await sincronizarPendentes();
  await carregarEscalas();
 });
+
+atualizar();
+
+registrarServiceWorker();
+verificarLogin();
 </script>
 
 </body>
