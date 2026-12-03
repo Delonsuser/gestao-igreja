@@ -163,7 +163,7 @@ Entre no aplicativo para carregar os participantes.
 <div id="participantLoginForm" style="display:none;">
 <p>Digite o código de acesso fornecido pela administração.</p>
 <label for="participantCode">Código de acesso</label>
-<input id="participantCode" type="password" autocomplete="one-time-code" placeholder="Seu código de acesso">
+<input id="participantCode" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="one-time-code" placeholder="Digite os 4 números">
 <button id="participantLoginButton" style="width:100%;">Acessar minha área</button>
 <p id="participantLoginStatus" style="font-size:13px;color:#dc2626;"></p>
 </div>
@@ -735,8 +735,7 @@ async function carregarParticipantes(){
   return;
  }
 
- 
-lista.innerHTML = ativos.map(p => `
+ lista.innerHTML = ativos.map(p => `
  <div class="scale">
  <strong>${escaparHTML(p.full_name)}</strong>
  <p>📱 ${escaparHTML(p.phone || "Sem telefone")}</p>
@@ -747,7 +746,6 @@ lista.innerHTML = ativos.map(p => `
  <button style="background:#dc2626" onclick="desativarParticipante('${p.id}')">Desativar</button>
  </div>
  </div>`).join("");
-
 }
 
 async function salvarParticipante(){
@@ -823,7 +821,6 @@ function cancelarEdicao(){
  document.getElementById("memberStatus").textContent = "";
 }
 
-
 async function gerarNovoCodigo(id){
  if(!confirm("Deseja gerar um novo código? O código anterior deixará de funcionar.")) return;
 
@@ -839,14 +836,25 @@ async function gerarNovoCodigo(id){
   return;
  }
 
+ await carregarParticipantes();
+
  document.getElementById("memberStatus").textContent =
   "Novo código gerado: " + data.access_code;
-
- await carregarParticipantes();
 
  alert("Novo código de acesso: " + data.access_code);
 }
 
+async function desativarParticipante(id){
+ if(!confirm("Deseja realmente desativar este participante?")) return;
+
+ const {error} = await supabaseClient
+  .from("members")
+  .update({active:false})
+  .eq("id",id);
+
+ if(error){
+  alert("Erro ao desativar participante: " + error.message);
+  return;
  }
 
  document.getElementById("memberStatus").textContent = "Participante desativado com sucesso!";
@@ -909,12 +917,12 @@ function mostrarFormularioLogin(tipo){
 }
 
 async function entrarComoParticipante(){
- const codigo = document.getElementById("participantCode").value.trim().toUpperCase();
+ const codigo = document.getElementById("participantCode").value.trim();
  const status = document.getElementById("participantLoginStatus");
  const botao = document.getElementById("participantLoginButton");
 
- if(!codigo){
-  status.textContent = "Digite seu código de acesso.";
+ if(!/^[0-9]{4}$/.test(codigo)){
+  status.textContent = "Digite os 4 números do seu código de acesso.";
   return;
  }
 
@@ -957,7 +965,7 @@ function renderizarEscalasParticipante(items){
 
  const equipes = {
   "ea418f09-2188-4d06-b867-f43699249e4b":"Crianças",
-  "6423e95c-2906-44ef-81bd-88e86b8f9bf2":"Diaconia",
+  "6423e95c-2906-44ef-81f6-02d8218cd763":"Diaconia",
   "774f6c6c-8207-4d79-9b55-71c6bf08f9fa":"Jovens",
   "11ba5527-f9b2-4dc2-a6c1-cd4240fc85c3":"Louvor",
   "66bf421d-b764-4db4-bebf-b82e60ce3b89":"Mídia",
