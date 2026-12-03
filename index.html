@@ -206,11 +206,12 @@ const supabaseClient = window.supabase.createClient(
  supabaseKey
 );
 
-// Chave pública VAPID
 const VAPID_PUBLIC_KEY = "BAZIBuTcziJ1cYL90EuQ9qaEr3eW99buAoBdcMI9VeqJPOFB3R6jKRtf2A9RSlD8FYifBqrHco0wwL-8bbHqZ0o";
 
 let codigoParticipanteAtual = null;
 let participanteEditando = null;
+
+const CHAVE_SESSAO_PARTICIPANTE = "gestaoIgrejaSessaoParticipante";
 
 let escalas = JSON.parse(localStorage.getItem("escalas") || "[]");
 
@@ -304,7 +305,7 @@ async function ativarNotificacoes(){
    }
   }
 
-  const registration = await navigator.serviceWorker.ready;
+  const registration = await registrarServiceWorker();
 
   if(!registration){
    throw new Error("Não foi possível iniciar o Service Worker.");
@@ -348,13 +349,13 @@ async function ativarNotificacoes(){
 
   status.textContent = "✅ Notificações ativadas e vinculadas ao seu cadastro neste celular!";
   botao.textContent = "✅ Notificações ativadas";
+  botao.disabled = true;
 
  }catch(error){
   console.error("Erro nas notificações:",error);
   status.textContent = "Não foi possível ativar: " + (error.message || "Erro desconhecido.");
- }finally{
   botao.disabled = false;
- }
+ } 
 }
 
 async function verificarNotificacoes(){
@@ -368,23 +369,55 @@ async function verificarNotificacoes(){
 
  if(Notification.permission === "denied"){
   status.textContent = "As notificações estão bloqueadas nas configurações do navegador.";
+  botao.textContent = "Notificações bloqueadas";
   return;
  }
 
  try{
-  const registration = await navigator.serviceWorker.ready;
+  status.textContent = "Verificando notificações deste celular...";
+
+  const registration = await registrarServiceWorker();
+
+  if(!registration){
+   throw new Error("Não foi possível iniciar o serviço de notificações.");
+  }
+
   const subscription = await registration.pushManager.getSubscription();
 
-  if(subscription){
-   status.textContent = "Este celular já possui uma inscrição de notificações. Toque no botão para confirmar o vínculo com seu cadastro.";
-   botao.textContent = "Confirmar notificações neste celular";
-  }else{
-   status.textContent = "Ative as notificações para receber seus lembretes individuais.";
-   botao.textContent = "🔔 Ativar notificações";
+  if(subscription && Notification.permission === "granted"){
+   const dados = subscription.toJSON();
+
+   const {data,error} = await supabaseClient.rpc(
+    "save_push_subscription",
+    {
+     p_access_code:codigoParticipanteAtual,
+     p_endpoint:subscription.endpoint,
+     p_p256dh:dados.keys.p256dh,
+     p_auth:dados.keys.auth
+    }
+   );
+
+   if(error) throw error;
+
+   if(!data || data.ok !== true){
+    throw new Error(data?.error || "Não foi possível confirmar o vínculo.");
+   }
+
+   status.textContent = "✅ Notificações já estão ativadas neste celular!";
+   botao.textContent = "✅ Notificações ativadas";
+   botao.disabled = true;
+   return;
   }
+
+  botao.disabled = false;
+  botao.textContent = "🔔 Ativar notificações";
+  status.textContent = "Ative as notificações para receber seus lembretes individuais.";
+
  }catch(error){
-  console.error(error);
-  status.textContent = "Toque em ativar para configurar as notificações.";
+  console.error("Erro ao verificar notificações:",error);
+  botao.disabled = false;
+  botao.textContent = "Confirmar notificações";
+  status.textContent = "Não foi possível verificar automaticamente. Toque no botão para tentar novamente.";
  }
 }
 
@@ -901,6 +934,10 @@ loginButton.addEventListener("click",async function(){
  }
 
  loginStatus.textContent = "";
+
+ localStorage.removeItem(CHAVE_SESSAO_PARTICIPANTE);
+ codigoParticipanteAtual = null;
+
  document.getElementById("participantDashboard").style.display = "none";
  document.querySelector("main").style.display = "block";
  await mostrarAplicativo();
@@ -929,35 +966,41 @@ async function entrarComoParticipante(){
  botao.disabled = true;
  status.textContent = "Validando acesso...";
 
- const {data,error} = await supabaseClient.rpc("participant_login",{
-  p_access_code:codigo
- });
+ try{
+  const {data,error} = await supabaseClient.rpc("participant_login",{
+   p_access_code:codigo
+  });
 
- botao.disabled = false;
+  if(error) throw error;
 
- if(error){
+  if(!data || data.ok !== true){
+   status.textContent = "Código inválido ou participante inativo.";
+   return;
+  }
+
+  codigoParticipanteAtual = codigo;
+
+  localStorage.setItem(CHAVE_SESSAO_PARTICIPANTE,codigo);
+
+  status.textContent = "";
+
+  loginScreen.style.display = "none";
+  document.querySelector("main").style.display = "none";
+  logoutButton.style.display = "block";
+  document.getElementById("participantDashboard").style.display = "block";
+
+  document.getElementById("participantWelcome").textContent =
+   "Olá, " + data.member.full_name + "!";
+
+  renderizarEscalasParticipante(data.schedules || []);
+  await verificarNotificacoes();
+
+ }catch(error){
   console.error(error);
-  status.textContent = "Falha ao validar. Confira a função participant_login no Supabase.";
-  return;
+  status.textContent = "Erro ao validar acesso: " + error.message;
+ }finally{
+  botao.disabled = false;
  }
-
- if(!data || data.ok !== true){
-  status.textContent = "Código inválido ou participante inativo.";
-  return;
- }
-
- codigoParticipanteAtual = codigo;
-
- status.textContent = "";
- loginScreen.style.display = "none";
- document.querySelector("main").style.display = "none";
- logoutButton.style.display = "block";
- document.getElementById("participantDashboard").style.display = "block";
-
- document.getElementById("participantWelcome").textContent = "Olá, " + data.member.full_name + "!";
-
- renderizarEscalasParticipante(data.schedules || []);
- await verificarNotificacoes();
 }
 
 function renderizarEscalasParticipante(items){
@@ -999,18 +1042,61 @@ document.getElementById("participantCode").addEventListener("keydown",e => {
 });
 
 async function sair(){
+ localStorage.removeItem(CHAVE_SESSAO_PARTICIPANTE);
+ codigoParticipanteAtual = null;
+
  await supabaseClient.auth.signOut();
+
  mostrarLogin();
 }
 
 async function verificarLogin(){
+
  const {data,error} = await supabaseClient.auth.getSession();
 
  if(!error && data.session){
+  localStorage.removeItem(CHAVE_SESSAO_PARTICIPANTE);
   await mostrarAplicativo();
- }else{
-  mostrarLogin();
+  return;
  }
+
+ const codigoSalvo = localStorage.getItem(CHAVE_SESSAO_PARTICIPANTE);
+
+ if(codigoSalvo && /^[0-9]{4}$/.test(codigoSalvo)){
+
+  try{
+   const {data,error} = await supabaseClient.rpc("participant_login",{
+    p_access_code:codigoSalvo
+   });
+
+   if(!error && data && data.ok === true){
+
+    codigoParticipanteAtual = codigoSalvo;
+
+    loginScreen.style.display = "none";
+    document.querySelector("main").style.display = "none";
+    logoutButton.style.display = "block";
+
+    document.getElementById("participantDashboard").style.display = "block";
+
+    document.getElementById("participantWelcome").textContent =
+     "Olá, " + data.member.full_name + "!";
+
+    renderizarEscalasParticipante(data.schedules || []);
+
+    await verificarNotificacoes();
+
+    return;
+   }
+
+  }catch(error){
+   console.error("Erro ao restaurar sessão:",error);
+  }
+
+  localStorage.removeItem(CHAVE_SESSAO_PARTICIPANTE);
+ }
+
+ mostrarLogin();
 }
 
 window.addEventListener("online",async () => {
