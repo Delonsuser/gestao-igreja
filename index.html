@@ -46,51 +46,19 @@ footer{text-align:center;padding:25px;color:#64748b;font-size:12px}
 .login-tabs button.secondary{background:#e2e8f0;color:#1e293b}
 .notification-status{font-size:14px;line-height:1.5;margin-top:12px;color:#64748b}
 .notification-button{width:100%;background:#15803d;margin-top:8px}
-
-/* Estudos e aulas */
 .study-youth{border-left:5px solid #2563eb}
 .study-children{border-left:5px solid #16a34a}
 .study-youth h3{color:#2563eb}
 .study-children h3{color:#16a34a}
 .study-note{font-size:13px;color:#64748b;line-height:1.5}
-
-/* Navegação por áreas */
-.module-nav{
- display:grid;
- grid-template-columns:repeat(2,1fr);
- gap:12px;
- margin-top:18px;
-}
-.module-button{
- min-height:115px;
- padding:18px;
- background:white;
- color:#1e293b;
- border:1px solid #e2e8f0;
- border-radius:14px;
- text-align:left;
- box-shadow:0 2px 8px #0000000a;
-}
-.module-button span{
- display:block;
- font-size:28px;
- margin-bottom:10px;
-}
-.module-button strong{
- display:block;
- font-size:16px;
-}
-.module-button small{
- display:block;
- margin-top:5px;
- color:#64748b;
- font-weight:normal;
-}
+.module-nav{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}
+.module-button{min-height:115px;padding:18px;background:white;color:#1e293b;border:1px solid #e2e8f0;border-radius:14px;text-align:left;box-shadow:0 2px 8px #0000000a}
+.module-button span{display:block;font-size:28px;margin-bottom:10px}
+.module-button strong{display:block;font-size:16px}
+.module-button small{display:block;margin-top:5px;color:#64748b;font-weight:normal}
 .module-section{display:none}
 .module-back{margin-bottom:15px}
-@media(min-width:600px){
- .module-nav{grid-template-columns:repeat(3,1fr)}
-}
+@media(min-width:600px){.module-nav{grid-template-columns:repeat(3,1fr)}}
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -112,10 +80,8 @@ footer{text-align:center;padding:25px;color:#64748b;font-size:12px}
 <div class="card">📨 Lembretes<strong id="lembretes">0</strong></div>
 </div>
 
-<!-- MENU PRINCIPAL -->
 <section id="menuModulos" class="panel">
 <h2>O que deseja organizar?</h2>
-
 <div class="module-nav">
 
 <button class="module-button" onclick="abrirModulo('louvor')">
@@ -139,35 +105,30 @@ footer{text-align:center;padding:25px;color:#64748b;font-size:12px}
 </div>
 </section>
 
-<!-- NOVA ESCALA / LOUVOR -->
+<!-- LOUVOR -->
 <section class="panel module-section" data-modulo="louvor">
 <button class="secondary module-back" onclick="mostrarInicio()">← Voltar ao início</button>
 
-<h2>➕ Nova escala</h2>
+<h2>➕ Nova escala de Louvor</h2>
 
-<label>Equipe</label>
-<select id="equipe">
-<option>Louvor</option>
+<label>Função</label>
+<select id="funcaoLouvor">
+<option value="Ministrar">Ministrar</option>
+<option value="Tocar">Tocar</option>
 </select>
 
-<label>Data</label>
+<label>Data do culto</label>
 <input type="date" id="data">
-
-<label>Horário</label>
-<input type="time" id="hora">
 
 <label>Participantes</label>
 <div id="memberSelection" class="member-list empty">
 Entre no aplicativo para carregar os participantes.
 </div>
 
-<label>Descrição / Funções</label>
+<label>Descrição / Observações</label>
 <textarea id="descricao" rows="2" placeholder="Ex.: Vocal, teclado e violão"></textarea>
 
-<label>Antecedência dos lembretes</label>
-<select id="antecedencia">
-<option value="7">7 e 4 dias antes</option>
-</select>
+<p class="study-note">Os lembretes serão enviados automaticamente 7 e 4 dias antes da data cadastrada.</p>
 
 <button onclick="salvar()">Salvar escala</button>
 </section>
@@ -185,12 +146,8 @@ Entre no aplicativo para carregar os participantes.
 <input id="memberPhone" type="tel" placeholder="Ex.: 11999999999">
 
 <div class="actions">
-<button onclick="salvarParticipante()" id="memberSaveButton">
-Cadastrar participante
-</button>
-<button class="secondary" onclick="cancelarEdicao()" id="memberCancelButton" style="display:none">
-Cancelar
-</button>
+<button onclick="salvarParticipante()" id="memberSaveButton">Cadastrar participante</button>
+<button class="secondary" onclick="cancelarEdicao()" id="memberCancelButton" style="display:none">Cancelar</button>
 </div>
 
 <p id="memberStatus" class="empty"></p>
@@ -198,12 +155,10 @@ Cancelar
 <hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0">
 
 <h3>Participantes cadastrados</h3>
-<div id="memberList" class="empty">
-Entre no aplicativo para carregar os participantes.
-</div>
+<div id="memberList" class="empty">Entre no aplicativo para carregar os participantes.</div>
 </section>
 
-<!-- PRÓXIMAS ESCALAS / LOUVOR -->
+<!-- PRÓXIMAS ESCALAS -->
 <section class="panel module-section" data-modulo="louvor">
 <button class="secondary module-back" onclick="mostrarInicio()">← Voltar ao início</button>
 
@@ -211,15 +166,13 @@ Entre no aplicativo para carregar os participantes.
 <div id="lista" class="empty">Nenhuma escala cadastrada.</div>
 </section>
 
-<!-- ESTUDOS E AULAS -->
+<!-- ESTUDOS -->
 <section class="panel module-section" data-modulo="estudos">
 <button class="secondary module-back" onclick="mostrarInicio()">← Voltar ao início</button>
 
 <h2>📚 Estudos e Aulas</h2>
 
-<p class="study-note">
-Cadastre aulas de Jovens e Crianças e escolha o professor entre os participantes já cadastrados.
-</p>
+<p class="study-note">Cadastre aulas de Jovens e Crianças e escolha o professor entre os participantes cadastrados.</p>
 
 <h3 id="studyFormTitle">➕ Cadastrar aula</h3>
 
@@ -245,9 +198,7 @@ Cadastre aulas de Jovens e Crianças e escolha o professor entre os participante
 
 <div class="actions">
 <button onclick="salvarAula()" id="studySaveButton">Salvar aula</button>
-<button class="secondary" id="studyCancelButton" onclick="cancelarEdicaoAula()" style="display:none">
-Cancelar edição
-</button>
+<button class="secondary" id="studyCancelButton" onclick="cancelarEdicaoAula()" style="display:none">Cancelar edição</button>
 </div>
 
 <p id="studyStatus" class="empty"></p>
@@ -303,23 +254,24 @@ Cancelar edição
 
 <div class="participant-hero">
 <h2 id="participantWelcome">Olá!</h2>
-<p>Estas são as suas próximas escalas.</p>
+<p>Estas são suas próximas atividades.</p>
 </div>
 
 <section class="panel">
-<h2>📅 Minhas escalas</h2>
+<h2>🎵 Minhas escalas</h2>
 <div id="participantSchedules" class="empty">Carregando suas escalas...</div>
 </section>
 
 <section class="panel">
+<h2>📚 Minhas aulas</h2>
+<div id="participantLessons" class="empty">Carregando suas aulas...</div>
+</section>
+
+<section class="panel">
 <h2>🔔 Notificações individuais</h2>
-<p>Ative as notificações para receber lembretes das suas escalas diretamente neste celular.</p>
-<button id="enableNotificationsButton" class="notification-button" onclick="ativarNotificacoes()">
-🔔 Ativar notificações
-</button>
-<p id="notificationStatus" class="notification-status">
-As notificações ainda não foram configuradas neste aparelho.
-</p>
+<p>Ative as notificações para receber lembretes das suas escalas e aulas diretamente neste celular.</p>
+<button id="enableNotificationsButton" class="notification-button" onclick="ativarNotificacoes()">🔔 Ativar notificações</button>
+<p id="notificationStatus" class="notification-status">As notificações ainda não foram configuradas neste aparelho.</p>
 </section>
 
 </div>
@@ -330,15 +282,13 @@ As notificações ainda não foram configuradas neste aparelho.
 const supabaseUrl = "https://gxamrhgjfrurntytxjbg.supabase.co";
 const supabaseKey = "sb_publishable_rzuQKql63GalcrYYQV0fmQ_WH9vWojr";
 
-const supabaseClient = window.supabase.createClient(
- supabaseUrl,
- supabaseKey
-);
+const supabaseClient = window.supabase.createClient(supabaseUrl,supabaseKey);
 
 const VAPID_PUBLIC_KEY = "BAZIBuTcziJ1cYL90EuQ9qaEr3eW99buAoBdcMI9VeqJPOFB3R6jKRtf2A9RSlD8FYifBqrHco0wwL-8bbHqZ0o";
 
 let codigoParticipanteAtual = null;
 let participanteEditando = null;
+let aulaEditando = null;
 
 const CHAVE_SESSAO_PARTICIPANTE = "gestaoIgrejaSessaoParticipante";
 
@@ -349,7 +299,6 @@ let participantesDisponiveis = JSON.parse(
 );
 
 let aulasEstudo = [];
-let aulaEditando = null;
 
 const loginScreen = document.getElementById("loginScreen");
 const loginStatus = document.getElementById("loginStatus");
@@ -377,21 +326,13 @@ function dataLocalISO(data = new Date()){
 
 function base64UrlParaUint8Array(base64String){
  const padding = "=".repeat((4 - base64String.length % 4) % 4);
- const base64 = (base64String + padding)
-  .replace(/-/g, "+")
-  .replace(/_/g, "/");
-
+ const base64 = (base64String + padding).replace(/-/g,"+").replace(/_/g,"/");
  const rawData = window.atob(base64);
- return Uint8Array.from(
-  [...rawData].map(char => char.charCodeAt(0))
- );
+ return Uint8Array.from([...rawData].map(char => char.charCodeAt(0)));
 }
 
 async function registrarServiceWorker(){
- if(!("serviceWorker" in navigator)){
-  console.error("Este navegador não oferece suporte a Service Worker.");
-  return null;
- }
+ if(!("serviceWorker" in navigator)) return null;
 
  try{
   await navigator.serviceWorker.register("./sw.js");
@@ -401,6 +342,8 @@ async function registrarServiceWorker(){
   return null;
  }
 }
+
+/* NOTIFICAÇÕES */
 
 async function ativarNotificacoes(){
  const status = document.getElementById("notificationStatus");
@@ -427,7 +370,7 @@ async function ativarNotificacoes(){
  }
 
  if(Notification.permission === "denied"){
-  status.textContent = "As notificações estão bloqueadas nas configurações do navegador. Altere a permissão do site para permitir.";
+  status.textContent = "As notificações estão bloqueadas nas configurações do navegador.";
   return;
  }
 
@@ -437,7 +380,6 @@ async function ativarNotificacoes(){
  try{
   if(Notification.permission !== "granted"){
    const permissao = await Notification.requestPermission();
-
    if(permissao !== "granted"){
     status.textContent = "A permissão para notificações não foi concedida.";
     return;
@@ -445,10 +387,7 @@ async function ativarNotificacoes(){
   }
 
   const registration = await registrarServiceWorker();
-
-  if(!registration){
-   throw new Error("Não foi possível iniciar o Service Worker.");
-  }
+  if(!registration) throw new Error("Não foi possível iniciar o Service Worker.");
 
   let subscription = await registration.pushManager.getSubscription();
 
@@ -461,30 +400,15 @@ async function ativarNotificacoes(){
 
   const dados = subscription.toJSON();
 
-  if(!dados.keys || !dados.keys.p256dh || !dados.keys.auth){
-   throw new Error("O navegador não forneceu as chaves da inscrição.");
-  }
+  const {data,error} = await supabaseClient.rpc("save_push_subscription",{
+   p_access_code:codigoParticipanteAtual,
+   p_endpoint:subscription.endpoint,
+   p_p256dh:dados.keys.p256dh,
+   p_auth:dados.keys.auth
+  });
 
-  status.textContent = "Salvando inscrição no Supabase...";
-
-  const {data,error} = await supabaseClient.rpc(
-   "save_push_subscription",
-   {
-    p_access_code:codigoParticipanteAtual,
-    p_endpoint:subscription.endpoint,
-    p_p256dh:dados.keys.p256dh,
-    p_auth:dados.keys.auth
-   }
-  );
-
-  if(error){
-   console.error("Erro ao salvar inscrição:",error);
-   throw new Error(error.message);
-  }
-
-  if(!data || data.ok !== true){
-   throw new Error(data?.error || "Não foi possível vincular a inscrição ao participante.");
-  }
+  if(error) throw error;
+  if(!data || data.ok !== true) throw new Error(data?.error || "Não foi possível vincular a inscrição.");
 
   status.textContent = "✅ Notificações ativadas e vinculadas ao seu cadastro neste celular!";
   botao.textContent = "✅ Notificações ativadas";
@@ -513,34 +437,23 @@ async function verificarNotificacoes(){
  }
 
  try{
-  status.textContent = "Verificando notificações deste celular...";
-
   const registration = await registrarServiceWorker();
-
-  if(!registration){
-   throw new Error("Não foi possível iniciar o serviço de notificações.");
-  }
+  if(!registration) throw new Error("Não foi possível iniciar o serviço de notificações.");
 
   const subscription = await registration.pushManager.getSubscription();
 
   if(subscription && Notification.permission === "granted"){
    const dados = subscription.toJSON();
 
-   const {data,error} = await supabaseClient.rpc(
-    "save_push_subscription",
-    {
-     p_access_code:codigoParticipanteAtual,
-     p_endpoint:subscription.endpoint,
-     p_p256dh:dados.keys.p256dh,
-     p_auth:dados.keys.auth
-    }
-   );
+   const {data,error} = await supabaseClient.rpc("save_push_subscription",{
+    p_access_code:codigoParticipanteAtual,
+    p_endpoint:subscription.endpoint,
+    p_p256dh:dados.keys.p256dh,
+    p_auth:dados.keys.auth
+   });
 
    if(error) throw error;
-
-   if(!data || data.ok !== true){
-    throw new Error(data?.error || "Não foi possível confirmar o vínculo.");
-   }
+   if(!data || data.ok !== true) throw new Error(data?.error || "Não foi possível confirmar o vínculo.");
 
    status.textContent = "✅ Notificações já estão ativadas neste celular!";
    botao.textContent = "✅ Notificações ativadas";
@@ -560,22 +473,22 @@ async function verificarNotificacoes(){
  }
 }
 
+/* ESCALAS DE LOUVOR */
+
 async function salvar(){
- const equipe = document.getElementById("equipe").value;
+ const equipe = "Louvor";
+ const funcao = document.getElementById("funcaoLouvor").value;
  const data = document.getElementById("data").value;
- const hora = document.getElementById("hora").value;
  const descricao = document.getElementById("descricao").value.trim();
 
- const selecionados = Array.from(
-  document.querySelectorAll(".member-check:checked")
- );
+ const selecionados = Array.from(document.querySelectorAll(".member-check:checked"));
 
  const participantes = selecionados.map(c => {
   return participantesDisponiveis.find(p => p.id === c.value);
  }).filter(Boolean);
 
- if(!data || !hora || participantes.length === 0){
-  alert("Preencha a data, horário e selecione pelo menos um participante.");
+ if(!data || participantes.length === 0){
+  alert("Preencha a data e selecione pelo menos um participante.");
   return;
  }
 
@@ -587,7 +500,7 @@ async function salvar(){
   syncStatus:"pending",
   equipe,
   data,
-  hora,
+  hora:null,
   pessoas,
   participantes:participantes.map(p => ({
    id:p.id,
@@ -595,7 +508,7 @@ async function salvar(){
    phone:p.phone
   })),
   descricao,
-  antecedencia:"7 e 4"
+  funcao
  };
 
  escalas.push(escala);
@@ -603,17 +516,16 @@ async function salvar(){
 
  document.getElementById("descricao").value = "";
  document.querySelectorAll(".member-check").forEach(c => c.checked = false);
+ document.getElementById("funcaoLouvor").value = "Ministrar";
 
  atualizar();
 
  if(navigator.onLine){
   const resultado = await sincronizarEscala(escala);
-
-  if(resultado){
-   alert("Escala salva e sincronizada com sucesso!");
-  }else{
-   alert("Escala salva neste dispositivo. A sincronização será tentada quando a conexão voltar.");
-  }
+  alert(resultado
+   ? "Escala salva e sincronizada com sucesso!"
+   : "Escala salva neste dispositivo. A sincronização será tentada quando a conexão voltar."
+  );
  }else{
   alert("Escala salva neste dispositivo. Será sincronizada quando a conexão voltar.");
  }
@@ -622,18 +534,7 @@ async function salvar(){
 async function sincronizarEscala(e){
  if(!navigator.onLine) return false;
 
- const equipesIds = {
-  "Crianças":"ea418f09-2188-4d06-b867-f43699249e4b",
-  "Diaconia":"6423e95c-2906-44ef-81f6-02d8218cd763",
-  "Jovens":"774f6c6c-8207-4d79-9b55-71c6bf08f9fa",
-  "Louvor":"11ba5527-f9b2-4dc2-a6c1-cd4240fc85c3",
-  "Mídia":"66bf421d-b764-4db4-bebf-b82e60ce3b89",
-  "Outro":"34d982e8-60ed-40e7-a528-8f65f05e544d",
-  "Recepção":"6a606018-6d2c-404c-81bd-88e86b8f9bf2"
- };
-
- const teamId = equipesIds[e.equipe];
- if(!teamId) return false;
+ const teamId = "11ba5527-f9b2-4dc2-a6c1-cd4240fc85c3";
 
  if(!e.supabaseId){
   const {data,error} = await supabaseClient
@@ -641,9 +542,9 @@ async function sincronizarEscala(e){
    .insert({
     team_id:teamId,
     event_date:e.data,
-    event_time:e.hora,
+    event_time:null,
     participants:e.pessoas,
-    description:e.descricao || "",
+    description:(e.funcao || "Ministrar") + (e.descricao ? " - " + e.descricao : ""),
     reminder_days:7
    })
    .select("id")
@@ -664,7 +565,7 @@ async function sincronizarEscala(e){
   .eq("schedule_id",e.supabaseId);
 
  if(erroBusca){
-  console.error("Erro ao consultar integrantes da escala:",erroBusca.message);
+  console.error("Erro ao consultar integrantes:",erroBusca.message);
   return false;
  }
 
@@ -675,12 +576,11 @@ async function sincronizarEscala(e){
   .map(p => ({
    schedule_id:e.supabaseId,
    member_id:p.id,
-   role_name:e.descricao || "Integrante"
+   role_name:e.funcao || "Ministrar"
   }));
 
  if(novos.length){
   const {error} = await supabaseClient.from("assignments").insert(novos);
-
   if(error){
    console.error("Erro ao vincular integrantes:",error.message);
    return false;
@@ -689,7 +589,6 @@ async function sincronizarEscala(e){
 
  e.syncStatus = "synced";
  localStorage.setItem("escalas",JSON.stringify(escalas));
-
  return true;
 }
 
@@ -724,7 +623,7 @@ async function carregarEscalas(){
   .select("schedule_id, member_id, role_name");
 
  if(erroVinculos){
-  console.error("Erro ao carregar integrantes das escalas:",erroVinculos.message);
+  console.error("Erro ao carregar integrantes:",erroVinculos.message);
   return;
  }
 
@@ -747,10 +646,13 @@ async function carregarEscalas(){
  const locaisPendentes = escalas.filter(e => !e.supabaseId || e.syncStatus !== "synced");
 
  const remotas = (registros || []).map(r => {
-  const pessoasEscala = (vinculos || [])
-   .filter(a => a.schedule_id === r.id)
+  const vinculosEscala = (vinculos || []).filter(a => a.schedule_id === r.id);
+
+  const pessoasEscala = vinculosEscala
    .map(a => mapaMembros.get(a.member_id))
    .filter(Boolean);
+
+  const funcao = vinculosEscala[0]?.role_name || "Ministrar";
 
   return {
    id:r.id,
@@ -758,7 +660,7 @@ async function carregarEscalas(){
    syncStatus:"synced",
    equipe:equipesNomes[r.team_id] || "Outro",
    data:r.event_date,
-   hora:String(r.event_time || "").slice(0,5),
+   hora:null,
    pessoas:r.participants || pessoasEscala.map(m => m.full_name).join(", "),
    participantes:pessoasEscala.map(m => ({
     id:m.id,
@@ -766,7 +668,7 @@ async function carregarEscalas(){
     phone:m.phone
    })),
    descricao:r.description || "",
-   antecedencia:"7 e 4"
+   funcao
   };
  });
 
@@ -795,7 +697,7 @@ async function excluir(id){
    .eq("schedule_id",escala.supabaseId);
 
   if(erroVinculos){
-   alert("Não foi possível excluir os integrantes da escala: " + erroVinculos.message);
+   alert("Não foi possível excluir os integrantes: " + erroVinculos.message);
    return;
   }
 
@@ -836,7 +738,8 @@ function atualizar(){
  lista.innerHTML = futuras.map(e => `
  <div class="scale">
  <strong>${escaparHTML(e.equipe)}</strong>
- <p>📅 ${escaparHTML(e.data.split("-").reverse().join("/"))} às ${escaparHTML(e.hora)}</p>
+ <p>📅 ${escaparHTML(e.data.split("-").reverse().join("/"))}</p>
+ <p>🎤 Função: ${escaparHTML(e.funcao || "Ministrar")}</p>
  <p>👥 ${escaparHTML(e.pessoas)}</p>
  <p>${escaparHTML(e.descricao || "")}</p>
  <p>🔔 Lembretes individuais: 7 e 4 dias antes</p>
@@ -865,6 +768,8 @@ function renderizarSelecaoParticipantes(){
  </label>`).join("");
 }
 
+/* PARTICIPANTES */
+
 async function carregarParticipantes(){
  const lista = document.getElementById("memberList");
  lista.textContent = "Carregando participantes...";
@@ -883,7 +788,6 @@ async function carregarParticipantes(){
   lista.textContent = cache.length
    ? "Exibindo participantes salvos neste dispositivo (offline)."
    : "Erro ao carregar participantes: " + error.message;
-
   return;
  }
 
@@ -970,10 +874,7 @@ async function editarParticipante(id){
  document.getElementById("memberCancelButton").style.display = "inline-block";
  document.getElementById("memberStatus").textContent = "Editando participante.";
 
- document.getElementById("memberName").scrollIntoView({
-  behavior:"smooth",
-  block:"center"
- });
+ document.getElementById("memberName").scrollIntoView({behavior:"smooth",block:"center"});
 }
 
 function cancelarEdicao(){
@@ -1001,10 +902,7 @@ async function gerarNovoCodigo(id){
  }
 
  await carregarParticipantes();
-
- document.getElementById("memberStatus").textContent =
-  "Novo código gerado: " + data.access_code;
-
+ document.getElementById("memberStatus").textContent = "Novo código gerado: " + data.access_code;
  alert("Novo código de acesso: " + data.access_code);
 }
 
@@ -1025,9 +923,7 @@ async function desativarParticipante(id){
  await carregarParticipantes();
 }
 
-/* ==========================================
-   ESTUDOS E AULAS
-========================================== */
+/* ESTUDOS E AULAS */
 
 function preencherProfessores(){
  const select = document.getElementById("studyTeacher");
@@ -1052,14 +948,11 @@ async function carregarAulas(){
 
  const limite = new Date();
  limite.setFullYear(limite.getFullYear() - 1);
- const dataLimite = dataLocalISO(limite);
-
- status.textContent = "Carregando aulas...";
 
  const {data,error} = await supabaseClient
   .from("study_lessons")
   .select("id, lesson_type, teacher_id, lesson_date, subject, description, reminders_sent")
-  .gte("lesson_date",dataLimite)
+  .gte("lesson_date",dataLocalISO(limite))
   .order("lesson_date",{ascending:true});
 
  if(error){
@@ -1069,9 +962,7 @@ async function carregarAulas(){
  }
 
  aulasEstudo = data || [];
-
  renderizarAulas();
-
  status.textContent = "";
 }
 
@@ -1084,14 +975,8 @@ function renderizarAulas(){
  const historico = aulasEstudo.filter(a => a.lesson_date < hoje);
 
  function montarCartao(aula,passado){
-  const professor = participantesDisponiveis.find(
-   p => p.id === aula.teacher_id
-  );
-
-  const nomeProfessor = professor
-   ? professor.full_name
-   : "Professor não encontrado";
-
+  const professor = participantesDisponiveis.find(p => p.id === aula.teacher_id);
+  const nomeProfessor = professor ? professor.full_name : "Professor não encontrado";
   const criancas = aula.lesson_type === "criancas";
   const classe = criancas ? "study-children" : "study-youth";
   const tipo = criancas ? "Crianças" : "Jovens";
@@ -1111,8 +996,7 @@ function renderizarAulas(){
       <button class="secondary" onclick="excluirAula('${aula.id}')">Excluir</button>
      </div>
     `}
-   </div>
-  `;
+   </div>`;
  }
 
  futurasArea.innerHTML = futuras.length
@@ -1144,11 +1028,7 @@ async function salvarAula(){
   return;
  }
 
- const professorAtivo = participantesDisponiveis.some(
-  p => p.id === professor
- );
-
- if(!professorAtivo){
+ if(!participantesDisponiveis.some(p => p.id === professor)){
   status.textContent = "Selecione um professor ativo cadastrado.";
   return;
  }
@@ -1169,16 +1049,12 @@ async function salvarAula(){
  if(aulaEditando){
   const aulaOriginal = aulasEstudo.find(a => a.id === aulaEditando);
 
-  const mudouResponsavelOuData =
-   aulaOriginal &&
-   (
-    aulaOriginal.teacher_id !== professor ||
-    aulaOriginal.lesson_date !== data
-   );
+  const mudouResponsavelOuData = aulaOriginal && (
+   aulaOriginal.teacher_id !== professor ||
+   aulaOriginal.lesson_date !== data
+  );
 
-  const atualizacao = {
-   ...dados
-  };
+  const atualizacao = {...dados};
 
   if(mudouResponsavelOuData){
    atualizacao.reminders_sent = [];
@@ -1188,7 +1064,6 @@ async function salvarAula(){
    .from("study_lessons")
    .update(atualizacao)
    .eq("id",aulaEditando);
-
  }else{
   resultado = await supabaseClient
    .from("study_lessons")
@@ -1203,9 +1078,7 @@ async function salvarAula(){
  }
 
  cancelarEdicaoAula();
-
  status.textContent = "Aula salva com sucesso!";
-
  await carregarAulas();
 }
 
@@ -1225,10 +1098,7 @@ async function editarAula(id){
  document.getElementById("studySaveButton").textContent = "Salvar alterações";
  document.getElementById("studyCancelButton").style.display = "inline-block";
 
- document.getElementById("studyFormTitle").scrollIntoView({
-  behavior:"smooth",
-  block:"center"
- });
+ document.getElementById("studyFormTitle").scrollIntoView({behavior:"smooth",block:"center"});
 }
 
 function cancelarEdicaoAula(){
@@ -1258,19 +1128,13 @@ async function excluirAula(id){
   return;
  }
 
- if(aulaEditando === id){
-  cancelarEdicaoAula();
- }
+ if(aulaEditando === id) cancelarEdicaoAula();
 
  await carregarAulas();
-
- document.getElementById("studyStatus").textContent =
-  "Aula excluída com sucesso.";
+ document.getElementById("studyStatus").textContent = "Aula excluída com sucesso.";
 }
 
-/* ==========================================
-   NAVEGAÇÃO ENTRE AS ÁREAS
-========================================== */
+/* NAVEGAÇÃO */
 
 function mostrarInicio(){
  document.getElementById("menuModulos").style.display = "block";
@@ -1286,19 +1150,13 @@ function abrirModulo(modulo){
  document.getElementById("resumoDashboard").style.display = "none";
 
  document.querySelectorAll(".module-section").forEach(secao => {
-  secao.style.display =
-   secao.dataset.modulo === modulo ? "block" : "none";
+  secao.style.display = secao.dataset.modulo === modulo ? "block" : "none";
  });
 }
-
-/* ==========================================
-   INICIALIZAÇÃO DO APLICATIVO
-========================================== */
 
 async function mostrarAplicativo(){
  loginScreen.style.display = "none";
  logoutButton.style.display = "block";
-
  document.querySelector("main").style.display = "block";
 
  mostrarInicio();
@@ -1307,6 +1165,8 @@ async function mostrarAplicativo(){
  await carregarEscalas();
  await carregarAulas();
 }
+
+/* LOGIN */
 
 function mostrarLogin(){
  codigoParticipanteAtual = null;
@@ -1329,7 +1189,7 @@ loginButton.addEventListener("click",async function(){
  loginStatus.textContent = "Verificando acesso...";
 
  const {data,error} = await supabaseClient.auth.signInWithPassword({
-  email:email,
+  email,
   password:senha
  });
 
@@ -1341,12 +1201,12 @@ loginButton.addEventListener("click",async function(){
  }
 
  loginStatus.textContent = "";
-
  localStorage.removeItem(CHAVE_SESSAO_PARTICIPANTE);
  codigoParticipanteAtual = null;
 
  document.getElementById("participantDashboard").style.display = "none";
  document.querySelector("main").style.display = "block";
+
  await mostrarAplicativo();
 });
 
@@ -1386,11 +1246,9 @@ async function entrarComoParticipante(){
   }
 
   codigoParticipanteAtual = codigo;
-
   localStorage.setItem(CHAVE_SESSAO_PARTICIPANTE,codigo);
 
   status.textContent = "";
-
   loginScreen.style.display = "none";
   document.querySelector("main").style.display = "none";
   logoutButton.style.display = "block";
@@ -1400,6 +1258,8 @@ async function entrarComoParticipante(){
    "Olá, " + data.member.full_name + "!";
 
   renderizarEscalasParticipante(data.schedules || []);
+  renderizarAulasParticipante(data.lessons || []);
+
   await verificarNotificacoes();
 
  }catch(error){
@@ -1430,15 +1290,41 @@ function renderizarEscalasParticipante(items){
 
  area.innerHTML = items.map(e => {
   const d = e.event_date ? String(e.event_date).split("-").reverse().join("/") : "";
-  const h = e.event_time ? String(e.event_time).slice(0,5) : "";
 
   return `
   <div class="scale">
-  <strong>${escaparHTML(equipes[e.team_id] || "Equipe")}</strong>
-  <p>📅 ${escaparHTML(d)} às ${escaparHTML(h)}</p>
-  <p>🎯 Função: ${escaparHTML(e.role_name || "Integrante")}</p>
-  <p>${escaparHTML(e.description || "")}</p>
+   <strong>${escaparHTML(equipes[e.team_id] || "Equipe")}</strong>
+   <p>📅 ${escaparHTML(d)}</p>
+   <p>🎤 Função: ${escaparHTML(e.role_name || "Integrante")}</p>
+   <p>${escaparHTML(e.description || "")}</p>
   </div>`;
+ }).join("");
+}
+
+function renderizarAulasParticipante(items){
+ const area = document.getElementById("participantLessons");
+
+ const hoje = dataLocalISO();
+ const futuras = items.filter(a => a.lesson_date >= hoje);
+
+ if(!futuras.length){
+  area.textContent = "Você não tem aulas futuras cadastradas como professor.";
+  return;
+ }
+
+ area.innerHTML = futuras.map(a => {
+  const criancas = a.lesson_type === "criancas";
+  const tipo = criancas ? "Crianças" : "Jovens";
+  const classe = criancas ? "study-children" : "study-youth";
+  const data = String(a.lesson_date).split("-").reverse().join("/");
+
+  return `
+   <div class="scale ${classe}">
+    <h3>${criancas ? "🟢" : "🔵"} Aula de ${tipo}</h3>
+    <p>📅 Data: ${escaparHTML(data)}</p>
+    <p>📖 Assunto: ${escaparHTML(a.subject || "Não informado")}</p>
+    <p>${escaparHTML(a.description || "")}</p>
+   </div>`;
  }).join("");
 }
 
@@ -1453,12 +1339,10 @@ async function sair(){
  codigoParticipanteAtual = null;
 
  await supabaseClient.auth.signOut();
-
  mostrarLogin();
 }
 
 async function verificarLogin(){
-
  const {data,error} = await supabaseClient.auth.getSession();
 
  if(!error && data.session){
@@ -1470,32 +1354,28 @@ async function verificarLogin(){
  const codigoSalvo = localStorage.getItem(CHAVE_SESSAO_PARTICIPANTE);
 
  if(codigoSalvo && /^[0-9]{4}$/.test(codigoSalvo)){
-
   try{
    const {data,error} = await supabaseClient.rpc("participant_login",{
     p_access_code:codigoSalvo
    });
 
    if(!error && data && data.ok === true){
-
     codigoParticipanteAtual = codigoSalvo;
 
     loginScreen.style.display = "none";
     document.querySelector("main").style.display = "none";
     logoutButton.style.display = "block";
-
     document.getElementById("participantDashboard").style.display = "block";
 
     document.getElementById("participantWelcome").textContent =
      "Olá, " + data.member.full_name + "!";
 
     renderizarEscalasParticipante(data.schedules || []);
+    renderizarAulasParticipante(data.lessons || []);
 
     await verificarNotificacoes();
-
     return;
    }
-
   }catch(error){
    console.error("Erro ao restaurar sessão:",error);
   }
@@ -1512,7 +1392,6 @@ window.addEventListener("online",async () => {
 });
 
 atualizar();
-
 registrarServiceWorker();
 verificarLogin();
 </script>
