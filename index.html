@@ -47,6 +47,13 @@ footer{text-align:center;padding:25px;color:#64748b;font-size:12px}
 .login-tabs button.secondary{background:#e2e8f0;color:#1e293b}
 .notification-status{font-size:14px;line-height:1.5;margin-top:12px;color:#64748b}
 .notification-button{width:100%;background:#15803d;margin-top:8px}
+
+/* Estudos e aulas */
+.study-youth{border-left:5px solid #2563eb}
+.study-children{border-left:5px solid #16a34a}
+.study-youth h3{color:#2563eb}
+.study-children h3{color:#16a34a}
+.study-note{font-size:13px;color:#64748b;line-height:1.5}
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -137,6 +144,57 @@ Entre no aplicativo para carregar os participantes.
 <div id="lista" class="empty">Nenhuma escala cadastrada.</div>
 </section>
 
+<!-- NOVA ÁREA: ESTUDOS E AULAS -->
+<section class="panel">
+<h2>📚 Estudos e Aulas</h2>
+
+<p class="study-note">
+Cadastre aulas de Jovens e Crianças e escolha o professor entre os participantes já cadastrados.
+</p>
+
+<h3 id="studyFormTitle">➕ Cadastrar aula</h3>
+
+<label>Tipo de aula</label>
+<select id="studyType">
+<option value="jovens">🔵 Jovens</option>
+<option value="criancas">🟢 Crianças</option>
+</select>
+
+<label>Professor responsável</label>
+<select id="studyTeacher">
+<option value="">Selecione o professor</option>
+</select>
+
+<label>Data da aula</label>
+<input type="date" id="studyDate">
+
+<label>Assunto</label>
+<input type="text" id="studySubject" placeholder="Ex.: Fé e confiança">
+
+<label>Descrição / Observações</label>
+<textarea id="studyDescription" rows="3" placeholder="Informações adicionais sobre a aula"></textarea>
+
+<div class="actions">
+<button onclick="salvarAula()" id="studySaveButton">Salvar aula</button>
+<button class="secondary" id="studyCancelButton" onclick="cancelarEdicaoAula()" style="display:none">
+Cancelar edição
+</button>
+</div>
+
+<p id="studyStatus" class="empty"></p>
+
+<hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0">
+
+<h3>📅 Próximas aulas</h3>
+<div id="studyUpcoming" class="empty">Carregando aulas...</div>
+
+<hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0">
+
+<h3>📖 Histórico de aulas</h3>
+<p class="study-note">Aulas realizadas nos últimos 12 meses.</p>
+<div id="studyHistory" class="empty">Carregando histórico...</div>
+</section>
+
 </main>
 
 <footer>Gestão Igreja • Organização e serviço</footer>
@@ -219,6 +277,9 @@ let participantesDisponiveis = JSON.parse(
  localStorage.getItem("participantesCache") || "[]"
 );
 
+let aulasEstudo = [];
+let aulaEditando = null;
+
 const loginScreen = document.getElementById("loginScreen");
 const loginStatus = document.getElementById("loginStatus");
 const loginButton = document.getElementById("loginButton");
@@ -234,6 +295,13 @@ function escaparHTML(valor){
    "'":"&#39;"
   }[c];
  });
+}
+
+function dataLocalISO(data = new Date()){
+ const ano = data.getFullYear();
+ const mes = String(data.getMonth() + 1).padStart(2,"0");
+ const dia = String(data.getDate()).padStart(2,"0");
+ return `${ano}-${mes}-${dia}`;
 }
 
 function base64UrlParaUint8Array(base64String){
@@ -355,7 +423,7 @@ async function ativarNotificacoes(){
   console.error("Erro nas notificações:",error);
   status.textContent = "Não foi possível ativar: " + (error.message || "Erro desconhecido.");
   botao.disabled = false;
- } 
+ }
 }
 
 async function verificarNotificacoes(){
@@ -687,7 +755,7 @@ function enviar(id){
 
 function atualizar(){
  const lista = document.getElementById("lista");
- const hoje = new Date().toISOString().slice(0,10);
+ const hoje = dataLocalISO();
 
  const futuras = escalas
   .filter(e => e.data >= hoje)
@@ -749,6 +817,7 @@ async function carregarParticipantes(){
   const cache = JSON.parse(localStorage.getItem("participantesCache") || "[]");
   participantesDisponiveis = cache;
   renderizarSelecaoParticipantes();
+  preencherProfessores();
 
   lista.textContent = cache.length
    ? "Exibindo participantes salvos neste dispositivo (offline)."
@@ -762,6 +831,7 @@ async function carregarParticipantes(){
 
  localStorage.setItem("participantesCache",JSON.stringify(ativos));
  renderizarSelecaoParticipantes();
+ preencherProfessores();
 
  if(!ativos.length){
   lista.textContent = "Nenhum participante cadastrado.";
@@ -894,11 +964,261 @@ async function desativarParticipante(id){
  await carregarParticipantes();
 }
 
+/* ==========================================
+   ESTUDOS E AULAS
+========================================== */
+
+function preencherProfessores(){
+ const select = document.getElementById("studyTeacher");
+ const valorAtual = select.value;
+
+ select.innerHTML = '<option value="">Selecione o professor</option>';
+
+ participantesDisponiveis.forEach(p => {
+  const option = document.createElement("option");
+  option.value = p.id;
+  option.textContent = p.full_name;
+  select.appendChild(option);
+ });
+
+ if(participantesDisponiveis.some(p => p.id === valorAtual)){
+  select.value = valorAtual;
+ }
+}
+
+async function carregarAulas(){
+ const status = document.getElementById("studyStatus");
+ const hoje = dataLocalISO();
+
+ const limite = new Date();
+ limite.setFullYear(limite.getFullYear() - 1);
+ const dataLimite = dataLocalISO(limite);
+
+ status.textContent = "Carregando aulas...";
+
+ const {data,error} = await supabaseClient
+  .from("study_lessons")
+  .select("id, lesson_type, teacher_id, lesson_date, subject, description, reminders_sent")
+  .gte("lesson_date",dataLimite)
+  .order("lesson_date",{ascending:true});
+
+ if(error){
+  status.textContent = "Erro ao carregar aulas: " + error.message;
+  console.error("Erro ao carregar aulas:",error);
+  return;
+ }
+
+ aulasEstudo = data || [];
+
+ renderizarAulas();
+
+ status.textContent = "";
+}
+
+function renderizarAulas(){
+ const futurasArea = document.getElementById("studyUpcoming");
+ const historicoArea = document.getElementById("studyHistory");
+ const hoje = dataLocalISO();
+
+ const futuras = aulasEstudo.filter(a => a.lesson_date >= hoje);
+ const historico = aulasEstudo.filter(a => a.lesson_date < hoje);
+
+ function montarCartao(aula,passado){
+  const professor = participantesDisponiveis.find(
+   p => p.id === aula.teacher_id
+  );
+
+  const nomeProfessor = professor
+   ? professor.full_name
+   : "Professor não encontrado";
+
+  const criancas = aula.lesson_type === "criancas";
+  const classe = criancas ? "study-children" : "study-youth";
+  const tipo = criancas ? "Crianças" : "Jovens";
+  const data = aula.lesson_date.split("-").reverse().join("/");
+
+  return `
+   <div class="scale ${classe}">
+    <h3>${criancas ? "🟢" : "🔵"} ${tipo}</h3>
+    <p>📅 ${escaparHTML(data)}</p>
+    <p>👨‍🏫 Professor: ${escaparHTML(nomeProfessor)}</p>
+    <p>📖 Assunto: ${escaparHTML(aula.subject || "Não informado")}</p>
+    <p>${escaparHTML(aula.description || "")}</p>
+    ${passado ? "" : `
+     <p>🔔 Avisos automáticos: 20, 7 e 4 dias antes</p>
+     <div class="actions">
+      <button onclick="editarAula('${aula.id}')">Editar</button>
+      <button class="secondary" onclick="excluirAula('${aula.id}')">Excluir</button>
+     </div>
+    `}
+   </div>
+  `;
+ }
+
+ futurasArea.innerHTML = futuras.length
+  ? futuras.map(a => montarCartao(a,false)).join("")
+  : '<p class="empty">Nenhuma aula futura cadastrada.</p>';
+
+ historicoArea.innerHTML = historico.length
+  ? historico.slice().reverse().map(a => montarCartao(a,true)).join("")
+  : '<p class="empty">Nenhuma aula no histórico deste período.</p>';
+}
+
+async function salvarAula(){
+ const tipo = document.getElementById("studyType").value;
+ const professor = document.getElementById("studyTeacher").value;
+ const data = document.getElementById("studyDate").value;
+ const assunto = document.getElementById("studySubject").value.trim();
+ const descricao = document.getElementById("studyDescription").value.trim();
+
+ const status = document.getElementById("studyStatus");
+ const botao = document.getElementById("studySaveButton");
+
+ if(!professor || !data){
+  status.textContent = "Selecione o professor e a data da aula.";
+  return;
+ }
+
+ if(data < dataLocalISO()){
+  status.textContent = "A data da aula não pode ser anterior a hoje.";
+  return;
+ }
+
+ const professorAtivo = participantesDisponiveis.some(
+  p => p.id === professor
+ );
+
+ if(!professorAtivo){
+  status.textContent = "Selecione um professor ativo cadastrado.";
+  return;
+ }
+
+ botao.disabled = true;
+ status.textContent = "Salvando aula...";
+
+ const dados = {
+  lesson_type:tipo,
+  teacher_id:professor,
+  lesson_date:data,
+  subject:assunto || null,
+  description:descricao || null
+ };
+
+ let resultado;
+
+ if(aulaEditando){
+  const aulaOriginal = aulasEstudo.find(a => a.id === aulaEditando);
+
+  const mudouResponsavelOuData =
+   aulaOriginal &&
+   (
+    aulaOriginal.teacher_id !== professor ||
+    aulaOriginal.lesson_date !== data
+   );
+
+  const atualizacao = {
+   ...dados
+  };
+
+  if(mudouResponsavelOuData){
+   atualizacao.reminders_sent = [];
+  }
+
+  resultado = await supabaseClient
+   .from("study_lessons")
+   .update(atualizacao)
+   .eq("id",aulaEditando);
+
+ }else{
+  resultado = await supabaseClient
+   .from("study_lessons")
+   .insert(dados);
+ }
+
+ botao.disabled = false;
+
+ if(resultado.error){
+  status.textContent = "Erro ao salvar aula: " + resultado.error.message;
+  return;
+ }
+
+ cancelarEdicaoAula();
+
+ status.textContent = "Aula salva com sucesso!";
+
+ await carregarAulas();
+}
+
+async function editarAula(id){
+ const aula = aulasEstudo.find(a => a.id === id);
+ if(!aula) return;
+
+ aulaEditando = id;
+
+ document.getElementById("studyType").value = aula.lesson_type;
+ document.getElementById("studyTeacher").value = aula.teacher_id;
+ document.getElementById("studyDate").value = aula.lesson_date;
+ document.getElementById("studySubject").value = aula.subject || "";
+ document.getElementById("studyDescription").value = aula.description || "";
+
+ document.getElementById("studyFormTitle").textContent = "✏️ Editar aula";
+ document.getElementById("studySaveButton").textContent = "Salvar alterações";
+ document.getElementById("studyCancelButton").style.display = "inline-block";
+
+ document.getElementById("studyFormTitle").scrollIntoView({
+  behavior:"smooth",
+  block:"center"
+ });
+}
+
+function cancelarEdicaoAula(){
+ aulaEditando = null;
+
+ document.getElementById("studyType").value = "jovens";
+ document.getElementById("studyTeacher").value = "";
+ document.getElementById("studyDate").value = "";
+ document.getElementById("studySubject").value = "";
+ document.getElementById("studyDescription").value = "";
+
+ document.getElementById("studyFormTitle").textContent = "➕ Cadastrar aula";
+ document.getElementById("studySaveButton").textContent = "Salvar aula";
+ document.getElementById("studyCancelButton").style.display = "none";
+}
+
+async function excluirAula(id){
+ if(!confirm("Deseja realmente excluir esta aula?")) return;
+
+ const {error} = await supabaseClient
+  .from("study_lessons")
+  .delete()
+  .eq("id",id);
+
+ if(error){
+  alert("Erro ao excluir aula: " + error.message);
+  return;
+ }
+
+ if(aulaEditando === id){
+  cancelarEdicaoAula();
+ }
+
+ await carregarAulas();
+
+ document.getElementById("studyStatus").textContent =
+  "Aula excluída com sucesso.";
+}
+
+/* ==========================================
+   INICIALIZAÇÃO DO APLICATIVO
+========================================== */
+
 async function mostrarAplicativo(){
  loginScreen.style.display = "none";
  logoutButton.style.display = "block";
+
  await carregarParticipantes();
  await carregarEscalas();
+ await carregarAulas();
 }
 
 function mostrarLogin(){
