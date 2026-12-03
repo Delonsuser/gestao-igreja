@@ -1,5 +1,4 @@
-
-const CACHE_NAME = "gestao-igreja-v1";
+const CACHE_NAME = "gestao-igreja-v2";
 
 const FILES = [
   "./",
@@ -41,9 +40,11 @@ self.addEventListener("fetch", event => {
     event.respondWith(
       fetch(request)
         .then(response => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME)
-            .then(cache => cache.put("./index.html", copy));
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME)
+              .then(cache => cache.put("./index.html", copy));
+          }
           return response;
         })
         .catch(() => caches.match("./index.html"))
@@ -63,6 +64,64 @@ self.addEventListener("fetch", event => {
         }
         return response;
       });
+    })
+  );
+});
+
+// Recebe a notificação enviada pelo Supabase
+self.addEventListener("push", event => {
+  let dados = {};
+
+  try {
+    dados = event.data ? event.data.json() : {};
+  } catch {
+    dados = {
+      title: "Gestão Igreja",
+      body: event.data ? event.data.text() : "Você tem um novo lembrete."
+    };
+  }
+
+  const titulo = dados.title || "Gestão Igreja";
+
+  const opcoes = {
+    body: dados.body || "Você tem um novo lembrete.",
+    icon: "./icon.svg",
+    badge: "./icon.svg",
+    data: {
+      url: dados.url || "/gestao-igreja/"
+    },
+    vibrate: [200, 100, 200],
+    tag: "lembrete-gestao-igreja"
+  };
+
+  event.waitUntil(
+    self.registration.showNotification(titulo, opcoes)
+  );
+});
+
+// Abre o aplicativo quando a pessoa toca na notificação
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+
+  const destino = new URL(
+    event.notification.data?.url || "/gestao-igreja/",
+    self.location.origin
+  );
+
+  if (destino.origin !== self.location.origin) return;
+
+  event.waitUntil(
+    clients.matchAll({
+      type: "window",
+      includeUncontrolled: true
+    }).then(janelas => {
+      for (const janela of janelas) {
+        if ("focus" in janela) {
+          return janela.focus();
+        }
+      }
+
+      return clients.openWindow(destino.href);
     })
   );
 });
