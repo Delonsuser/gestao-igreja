@@ -1,4 +1,5 @@
-const CACHE_NAME = "gestao-igreja-v2";
+
+const CACHE_NAME = "gestao-igreja-v3";
 
 const FILES = [
   "./",
@@ -68,7 +69,6 @@ self.addEventListener("fetch", event => {
   );
 });
 
-// Recebe a notificação enviada pelo Supabase
 self.addEventListener("push", event => {
   let dados = {};
 
@@ -90,7 +90,6 @@ self.addEventListener("push", event => {
     data: {
       url: dados.url || "/gestao-igreja/"
     },
-    vibrate: [200, 100, 200],
     tag: "lembrete-gestao-igreja"
   };
 
@@ -99,7 +98,6 @@ self.addEventListener("push", event => {
   );
 });
 
-// Abre o aplicativo quando a pessoa toca na notificação
 self.addEventListener("notificationclick", event => {
   event.notification.close();
 
@@ -116,7 +114,7 @@ self.addEventListener("notificationclick", event => {
       includeUncontrolled: true
     }).then(janelas => {
       for (const janela of janelas) {
-        if ("focus" in janela) {
+        if (janela.url.startsWith(destino.origin + destino.pathname)) {
           return janela.focus();
         }
       }
