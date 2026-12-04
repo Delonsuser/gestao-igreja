@@ -45,8 +45,8 @@ footer{text-align:center;padding:25px;color:#64748b;font-size:12px}
 .participant-avatar{width:58px;height:58px;border-radius:50%;background:#ffffff20;border:2px solid #ffffff55;display:flex;align-items:center;justify-content:center;font-size:25px;font-weight:bold;margin-bottom:12px}
 .profile-tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
 .profile-tag{display:inline-block;background:#ffffff20;border:1px solid #ffffff35;color:white;padding:7px 11px;border-radius:30px;font-size:12px;font-weight:bold}
-.login-tabs{display:flex;gap:8px;margin:16px 0}
-.login-tabs button{flex:1}
+.login-tabs{display:flex;gap:8px;margin:20px 0}
+.login-tabs button{flex:1;min-height:44px}
 .login-tabs button.secondary{background:#e2e8f0;color:#1e293b}
 .notification-status{font-size:14px;line-height:1.5;margin-top:12px;color:#64748b}
 .notification-button{width:100%;background:#15803d;margin-top:8px}
@@ -92,6 +92,26 @@ footer{text-align:center;padding:25px;color:#64748b;font-size:12px}
 .month-summary div{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;text-align:center}
 .month-summary strong{display:block;font-size:22px;color:#172554}
 .month-summary small{color:#64748b;font-size:11px}
+
+/* LOGIN ATUALIZADO */
+.login-screen{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at top left,#dbeafe 0,#eff6ff 34%,#f1f5f9 72%);overflow-y:auto}
+.login-card{width:100%;max-width:420px;background:#fff;border:1px solid #e2e8f0;border-radius:22px;padding:30px;box-shadow:0 22px 60px #17255420;margin:auto}
+.login-brand{display:flex;align-items:center;gap:13px;margin-bottom:8px}
+.login-brand-icon{width:52px;height:52px;flex:0 0 52px;display:flex;align-items:center;justify-content:center;border-radius:16px;background:linear-gradient(135deg,#172554,#2563eb);color:white;font-size:27px;font-weight:bold;box-shadow:0 7px 16px #1d4ed833}
+.login-brand h2{margin:0;color:#172554;font-size:23px}
+.login-subtitle{margin:6px 0 22px;color:#64748b;font-size:14px;line-height:1.5}
+.login-tabs{padding:5px;background:#f1f5f9;border-radius:12px}
+.login-tabs button{background:#172554;color:#fff;border-radius:9px}
+.login-tabs button.secondary{background:transparent;color:#475569}
+.login-form-copy{font-size:14px;color:#64748b;line-height:1.5;margin:0 0 17px}
+.login-field-label{display:block;margin:12px 0 5px;color:#334155;font-size:13px;font-weight:bold}
+.login-card input{margin:0 0 10px;min-height:47px;border-color:#cbd5e1;background:#fbfdff}
+.login-card input:focus{outline:3px solid #dbeafe;border-color:#2563eb}
+.login-submit{width:100%;min-height:48px;margin-top:7px;background:linear-gradient(135deg,#172554,#2563eb);box-shadow:0 7px 15px #1d4ed82b}
+.login-status{min-height:18px;margin:12px 0 0;font-size:13px;color:#dc2626;line-height:1.4}
+.login-footnote{margin:22px 0 0;padding-top:16px;border-top:1px solid #e2e8f0;color:#94a3b8;text-align:center;font-size:11px}
+.participant-section-date{display:inline-block;margin:4px 0 10px;padding:9px 12px;border-radius:10px;background:#eff6ff;color:#1e40af;font-size:15px;font-weight:bold;line-height:1.4}
+.participant-empty-role{display:none}
 @media(max-width:420px){
  .calendar-day{min-height:62px;padding:5px 3px}
  .calendar-grid{gap:3px}
@@ -99,6 +119,9 @@ footer{text-align:center;padding:25px;color:#64748b;font-size:12px}
  .day-number{font-size:11px}
  .month-summary div{padding:9px 4px}
  .month-summary strong{font-size:19px}
+ .login-card{padding:24px 20px;border-radius:18px}
+ .participant-dashboard{padding:12px}
+ .participant-hero{padding:20px}
 }
 @media(min-width:600px){.module-nav{grid-template-columns:repeat(3,1fr)}}
 </style>
@@ -124,37 +147,11 @@ footer{text-align:center;padding:25px;color:#64748b;font-size:12px}
 <section id="menuModulos" class="panel">
 <h2>O que deseja organizar?</h2>
 <div class="module-nav">
-
-<button class="module-button" onclick="abrirModulo('calendario')">
-<span>🗓️</span>
-<strong>Calendário mensal</strong>
-<small>Visualize a programação da igreja</small>
-</button>
-
-<button class="module-button" onclick="abrirModulo('louvor')">
-<span>🎵</span>
-<strong>Louvor</strong>
-<small>Escalas e participantes</small>
-</button>
-
-<button class="module-button" onclick="abrirModulo('pregacao')">
-<span>🎤</span>
-<strong>Pregação</strong>
-<small>Escala do pregador</small>
-</button>
-
-<button class="module-button" onclick="abrirModulo('estudos')">
-<span>📚</span>
-<strong>Estudos</strong>
-<small>Aulas de Jovens e Crianças</small>
-</button>
-
-<button class="module-button" onclick="abrirModulo('participantes')">
-<span>👥</span>
-<strong>Participantes</strong>
-<small>Cadastros e funções</small>
-</button>
-
+<button class="module-button" onclick="abrirModulo('calendario')"><span>🗓️</span><strong>Calendário mensal</strong><small>Visualize a programação da igreja</small></button>
+<button class="module-button" onclick="abrirModulo('louvor')"><span>🎵</span><strong>Louvor</strong><small>Escalas e participantes</small></button>
+<button class="module-button" onclick="abrirModulo('pregacao')"><span>🎤</span><strong>Pregação</strong><small>Escala do pregador</small></button>
+<button class="module-button" onclick="abrirModulo('estudos')"><span>📚</span><strong>Estudos</strong><small>Aulas de Jovens e Crianças</small></button>
+<button class="module-button" onclick="abrirModulo('participantes')"><span>👥</span><strong>Participantes</strong><small>Cadastros e funções</small></button>
 </div>
 </section>
 
@@ -163,244 +160,143 @@ footer{text-align:center;padding:25px;color:#64748b;font-size:12px}
 <button class="secondary module-back" onclick="mostrarInicio()">← Voltar ao início</button>
 <h2>🗓️ Calendário da igreja</h2>
 <p class="study-note">Visualize as escalas e aulas do mês. Selecione um dia para ver os detalhes.</p>
-
 <label>Mostrar no calendário</label>
 <select id="calendarFilter" class="calendar-filter" onchange="renderizarCalendario()">
-<option value="todos">Todas as atividades</option>
-<option value="Louvor">Somente Louvor</option>
-<option value="Pregação">Somente Pregação</option>
-<option value="Estudos">Somente Estudos</option>
+<option value="todos">Todas as atividades</option><option value="Louvor">Somente Louvor</option><option value="Pregação">Somente Pregação</option><option value="Estudos">Somente Estudos</option>
 </select>
-
 <div class="month-summary">
-<div><strong id="monthLouvor">0</strong><small>Louvor no mês</small></div>
-<div><strong id="monthPregacao">0</strong><small>Pregações no mês</small></div>
-<div><strong id="monthEstudos">0</strong><small>Aulas no mês</small></div>
+<div><strong id="monthLouvor">0</strong><small>Louvor no mês</small></div><div><strong id="monthPregacao">0</strong><small>Pregações no mês</small></div><div><strong id="monthEstudos">0</strong><small>Aulas no mês</small></div>
 </div>
-
-<div class="calendar-top">
-<button class="secondary" onclick="mudarMes(-1)">‹</button>
-<h3 id="calendarMonthTitle">Mês</h3>
-<button class="secondary" onclick="mudarMes(1)">›</button>
-</div>
-
+<div class="calendar-top"><button class="secondary" onclick="mudarMes(-1)">‹</button><h3 id="calendarMonthTitle">Mês</h3><button class="secondary" onclick="mudarMes(1)">›</button></div>
 <div class="calendar-grid" id="calendarGrid"></div>
-
-<div class="calendar-legend">
-<span><i class="day-dot dot-louvor"></i> Louvor</span>
-<span><i class="day-dot dot-pregacao"></i> Pregação</span>
-<span><i class="day-dot dot-estudo"></i> Estudos</span>
-</div>
-
-<div class="calendar-detail" id="calendarDayDetails">
-<h3>Selecione um dia</h3>
-<p class="empty">Os compromissos daquele dia aparecerão aqui.</p>
-</div>
-
-<hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0">
-<h3>Próximos compromissos</h3>
-<div id="calendarUpcoming" class="empty">Carregando programação...</div>
+<div class="calendar-legend"><span><i class="day-dot dot-louvor"></i> Louvor</span><span><i class="day-dot dot-pregacao"></i> Pregação</span><span><i class="day-dot dot-estudo"></i> Estudos</span></div>
+<div class="calendar-detail" id="calendarDayDetails"><h3>Selecione um dia</h3><p class="empty">Os compromissos daquele dia aparecerão aqui.</p></div>
+<hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0"><h3>Próximos compromissos</h3><div id="calendarUpcoming" class="empty">Carregando programação...</div>
 </section>
 
 <!-- LOUVOR -->
 <section class="panel module-section" data-modulo="louvor">
 <button class="secondary module-back" onclick="mostrarInicio()">← Voltar ao início</button>
 <h2>➕ Nova escala de Louvor</h2>
-
-<label>Função na escala</label>
-<select id="funcaoLouvor">
-<option value="Ministrar">Ministrar</option>
-<option value="Tocar">Tocar</option>
-</select>
-
-<label>Data do culto</label>
-<input type="date" id="data">
-
-<label>Participantes</label>
-<div id="memberSelection" class="member-list empty">Entre no aplicativo para carregar os participantes.</div>
-
-<label>Descrição / Observações</label>
-<textarea id="descricao" rows="2" placeholder="Ex.: Vocal, teclado e violão"></textarea>
-
+<label>Função na escala</label><select id="funcaoLouvor"><option value="Ministrar">Ministrar</option><option value="Tocar">Tocar</option></select>
+<label>Data do culto</label><input type="date" id="data">
+<label>Participantes</label><div id="memberSelection" class="member-list empty">Entre no aplicativo para carregar os participantes.</div>
+<label>Descrição / Observações</label><textarea id="descricao" rows="2" placeholder="Ex.: Vocal, teclado e violão"></textarea>
 <p class="study-note">O lembrete está configurado com antecedência de 2 dias no cadastro. O envio automático depende da rotina de notificações do servidor.</p>
 <button onclick="salvar()">Salvar escala</button>
-
-<hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0">
-<h2>📅 Próximas escalas de Louvor</h2>
-<div id="lista" class="empty">Nenhuma escala cadastrada.</div>
+<hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0"><h2>📅 Próximas escalas de Louvor</h2><div id="lista" class="empty">Nenhuma escala cadastrada.</div>
 </section>
 
 <!-- PREGAÇÃO -->
 <section class="panel module-section" data-modulo="pregacao">
 <button class="secondary module-back" onclick="mostrarInicio()">← Voltar ao início</button>
 <h2>🎤 Nova escala de Pregação</h2>
-
-<label>Pregador responsável</label>
-<select id="preacherSelect">
-<option value="">Selecione o pregador</option>
-</select>
-
-<label>Data do culto</label>
-<input type="date" id="preachingDate">
-
-<label>Descrição / Observações</label>
-<textarea id="preachingDescription" rows="3" placeholder="Observações sobre a pregação"></textarea>
-
-<div class="actions">
-<button id="preachingSaveButton" onclick="salvarPregacao()">Salvar pregação</button>
-<button class="secondary" id="preachingCancelButton" onclick="cancelarEdicaoPregacao()" style="display:none">Cancelar edição</button>
-</div>
+<label>Pregador responsável</label><select id="preacherSelect"><option value="">Selecione o pregador</option></select>
+<label>Data do culto</label><input type="date" id="preachingDate">
+<label>Descrição / Observações</label><textarea id="preachingDescription" rows="3" placeholder="Observações sobre a pregação"></textarea>
+<div class="actions"><button id="preachingSaveButton" onclick="salvarPregacao()">Salvar pregação</button><button class="secondary" id="preachingCancelButton" onclick="cancelarEdicaoPregacao()" style="display:none">Cancelar edição</button></div>
 <p id="preachingStatus" class="empty"></p>
-
-<hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0">
-<h2>📅 Próximas pregações</h2>
-<div id="preachingList" class="empty">Nenhuma pregação cadastrada.</div>
+<hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0"><h2>📅 Próximas pregações</h2><div id="preachingList" class="empty">Nenhuma pregação cadastrada.</div>
 </section>
 
 <!-- PARTICIPANTES -->
 <section class="panel module-section" data-modulo="participantes">
 <button class="secondary module-back" onclick="mostrarInicio()">← Voltar ao início</button>
 <h2>👥 Participantes</h2>
-
-<label>Nome completo</label>
-<input id="memberName" type="text" placeholder="Nome do participante">
-
-<label>Telefone com DDD</label>
-<input id="memberPhone" type="tel" placeholder="Ex.: 11999999999">
-
-<label>Funções na igreja</label>
-<p class="study-note">Marque todas as funções que essa pessoa pode exercer. Na escala de Louvor você ainda poderá escolher entre ministrar e tocar.</p>
-
+<label>Nome completo</label><input id="memberName" type="text" placeholder="Nome do participante">
+<label>Telefone com DDD</label><input id="memberPhone" type="tel" placeholder="Ex.: 11999999999">
+<label>Funções na igreja</label><p class="study-note">Marque todas as funções que essa pessoa pode exercer. Na escala de Louvor você ainda poderá escolher entre ministrar e tocar.</p>
 <div class="service-options">
-<label class="service-option">
-<input type="checkbox" name="serviceArea" value="louvor">
-<span>🎵 Louvor</span>
-</label>
-<label class="service-option">
-<input type="checkbox" name="serviceArea" value="pregacao">
-<span>🎤 Pregação</span>
-</label>
-<label class="service-option">
-<input type="checkbox" name="serviceArea" value="professor">
-<span>📚 Professor</span>
-</label>
+<label class="service-option"><input type="checkbox" name="serviceArea" value="louvor"><span>🎵 Louvor</span></label>
+<label class="service-option"><input type="checkbox" name="serviceArea" value="pregacao"><span>🎤 Pregação</span></label>
+<label class="service-option"><input type="checkbox" name="serviceArea" value="professor"><span>📚 Professor</span></label>
 </div>
-
-<div class="actions">
-<button onclick="salvarParticipante()" id="memberSaveButton">Cadastrar participante</button>
-<button class="secondary" onclick="cancelarEdicao()" id="memberCancelButton" style="display:none">Cancelar</button>
-</div>
+<div class="actions"><button onclick="salvarParticipante()" id="memberSaveButton">Cadastrar participante</button><button class="secondary" onclick="cancelarEdicao()" id="memberCancelButton" style="display:none">Cancelar</button></div>
 <p id="memberStatus" class="empty"></p>
-
-<hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0">
-<h3>Participantes cadastrados</h3>
-<div id="memberList" class="empty">Entre no aplicativo para carregar os participantes.</div>
+<hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0"><h3>Participantes cadastrados</h3><div id="memberList" class="empty">Entre no aplicativo para carregar os participantes.</div>
 </section>
 
 <!-- ESTUDOS -->
 <section class="panel module-section" data-modulo="estudos">
 <button class="secondary module-back" onclick="mostrarInicio()">← Voltar ao início</button>
-<h2>📚 Estudos e Aulas</h2>
-<p class="study-note">Cadastre aulas de Jovens e Crianças. A lista de professores é única, conforme a função marcada no cadastro do participante.</p>
-
+<h2>📚 Estudos e Aulas</h2><p class="study-note">Cadastre aulas de Jovens e Crianças. A lista de professores é única, conforme a função marcada no cadastro do participante.</p>
 <h3 id="studyFormTitle">➕ Cadastrar aula</h3>
-
-<label>Tipo de aula</label>
-<select id="studyType">
-<option value="jovens">🔵 Jovens</option>
-<option value="criancas">🟢 Crianças</option>
-</select>
-
-<label>Professor responsável</label>
-<select id="studyTeacher">
-<option value="">Selecione o professor</option>
-</select>
-
-<label>Data da aula</label>
-<input type="date" id="studyDate">
-
-<label>Assunto</label>
-<input type="text" id="studySubject" placeholder="Ex.: Fé e confiança">
-
-<label>Descrição / Observações</label>
-<textarea id="studyDescription" rows="3" placeholder="Informações adicionais sobre a aula"></textarea>
-
-<div class="actions">
-<button onclick="salvarAula()" id="studySaveButton">Salvar aula</button>
-<button class="secondary" id="studyCancelButton" onclick="cancelarEdicaoAula()" style="display:none">Cancelar edição</button>
-</div>
+<label>Tipo de aula</label><select id="studyType"><option value="jovens">🔵 Jovens</option><option value="criancas">🟢 Crianças</option></select>
+<label>Professor responsável</label><select id="studyTeacher"><option value="">Selecione o professor</option></select>
+<label>Data da aula</label><input type="date" id="studyDate">
+<label>Assunto</label><input type="text" id="studySubject" placeholder="Ex.: Fé e confiança">
+<label>Descrição / Observações</label><textarea id="studyDescription" rows="3" placeholder="Informações adicionais sobre a aula"></textarea>
+<div class="actions"><button onclick="salvarAula()" id="studySaveButton">Salvar aula</button><button class="secondary" id="studyCancelButton" onclick="cancelarEdicaoAula()" style="display:none">Cancelar edição</button></div>
 <p id="studyStatus" class="empty"></p>
-
-<hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0">
-<h3>📅 Próximas aulas</h3>
-<div id="studyUpcoming" class="empty">Carregando aulas...</div>
-
-<hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0">
-<h3>📖 Histórico de aulas</h3>
-<p class="study-note">Aulas realizadas nos últimos 12 meses.</p>
-<div id="studyHistory" class="empty">Carregando histórico...</div>
+<hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0"><h3>📅 Próximas aulas</h3><div id="studyUpcoming" class="empty">Carregando aulas...</div>
+<hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0"><h3>📖 Histórico de aulas</h3><p class="study-note">Aulas realizadas nos últimos 12 meses.</p><div id="studyHistory" class="empty">Carregando histórico...</div>
 </section>
 </main>
 
 <footer>Gestão Igreja • Organização e serviço</footer>
 
 <!-- LOGIN -->
-<div id="loginScreen" style="position:fixed;inset:0;background:#f1f5f9;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;">
-<div style="background:white;padding:25px;border-radius:14px;width:100%;max-width:380px;box-shadow:0 2px 12px #0002;">
-<h2 style="color:#172554;">Gestão Igreja</h2>
-<div class="login-tabs">
-<button id="adminTab" type="button" onclick="mostrarFormularioLogin('admin')">Administrador</button>
-<button id="participantTab" type="button" class="secondary" onclick="mostrarFormularioLogin('participant')">Participante</button>
-</div>
-<div id="adminLoginForm">
-<p>Entre com seu acesso de administrador.</p>
-<label for="loginEmail">E-mail</label>
-<input id="loginEmail" type="email" placeholder="Seu e-mail">
-<label for="loginPassword">Senha</label>
-<input id="loginPassword" type="password" placeholder="Sua senha">
-<button id="loginButton" style="width:100%;">Entrar</button>
-<p id="loginStatus" style="font-size:13px;color:#dc2626;"></p>
-</div>
-<div id="participantLoginForm" style="display:none;">
-<p>Digite o código de acesso fornecido pela administração.</p>
-<label for="participantCode">Código de acesso</label>
-<input id="participantCode" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="one-time-code" placeholder="Digite os 4 números">
-<button id="participantLoginButton" style="width:100%;">Acessar minha área</button>
-<p id="participantLoginStatus" style="font-size:13px;color:#dc2626;"></p>
-</div>
-</div>
+<div id="loginScreen" class="login-screen">
+ <div class="login-card" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+  <div class="login-brand"><div class="login-brand-icon">✝</div><div><h2 id="loginTitle">Gestão Igreja</h2><span style="font-size:12px;color:#64748b">Organizando pessoas, servindo juntos.</span></div></div>
+  <p class="login-subtitle">Acesse sua área para acompanhar e organizar as atividades da igreja.</p>
+  <div class="login-tabs">
+   <button id="adminTab" type="button" onclick="mostrarFormularioLogin('admin')">Administrador</button>
+   <button id="participantTab" type="button" class="secondary" onclick="mostrarFormularioLogin('participant')">Participante</button>
+  </div>
+  <div id="adminLoginForm">
+   <p class="login-form-copy">Entre com seu e-mail e senha de administrador.</p>
+   <label class="login-field-label" for="loginEmail">E-mail</label>
+   <input id="loginEmail" type="email" autocomplete="username" placeholder="seuemail@exemplo.com">
+   <label class="login-field-label" for="loginPassword">Senha</label>
+   <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Digite sua senha">
+   <button id="loginButton" class="login-submit" type="button">Entrar como administrador</button>
+   <p id="loginStatus" class="login-status" aria-live="polite"></p>
+  </div>
+  <div id="participantLoginForm" style="display:none;">
+   <p class="login-form-copy">Digite o código de 4 números fornecido pela administração para acessar suas atividades.</p>
+   <label class="login-field-label" for="participantCode">Código de acesso</label>
+   <input id="participantCode" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="one-time-code" placeholder="Digite os 4 números">
+   <button id="participantLoginButton" class="login-submit" type="button">Acessar minha área</button>
+   <p id="participantLoginStatus" class="login-status" aria-live="polite"></p>
+  </div>
+  <p class="login-footnote">Acesso restrito aos administradores e participantes cadastrados.</p>
+ </div>
 </div>
 
 <!-- ÁREA DO PARTICIPANTE -->
 <div id="participantDashboard" class="participant-dashboard">
-<div class="participant-hero">
-<div class="participant-avatar" id="participantAvatar">☺</div>
-<h2 id="participantWelcome">Olá!</h2>
-<p>Estas são suas próximas atividades.</p>
-<div class="profile-tags" id="participantProfileTags"></div>
+ <div class="participant-hero">
+  <div class="participant-avatar" id="participantAvatar">☺</div>
+  <h2 id="participantWelcome">Olá!</h2>
+  <p>Estas são suas próximas atividades.</p>
+  <div class="profile-tags" id="participantProfileTags"></div>
+ </div>
+ <section id="participantNoFunctions" class="panel participant-empty-role">
+  <h2>Seu perfil ainda não tem uma função vinculada</h2>
+  <p class="empty">Peça à administração para conferir as funções cadastradas no seu perfil.</p>
+ </section>
+ <section class="panel" id="participantSchedulesSection">
+  <h2>🎵 Minhas escalas</h2>
+  <div id="participantSchedules" class="empty">Carregando suas escalas...</div>
+ </section>
+ <section class="panel" id="participantPreachingsSection">
+  <h2>🎤 Minhas pregações</h2>
+  <div id="participantPreachings" class="empty">Carregando suas pregações...</div>
+ </section>
+ <section class="panel" id="participantLessonsSection">
+  <h2>📚 Minhas aulas</h2>
+  <div id="participantLessons" class="empty">Carregando suas aulas...</div>
+ </section>
+ <section class="panel" id="participantNotificationsSection">
+  <h2>🔔 Notificações individuais</h2>
+  <p id="participantNotificationDescription">Ative as notificações para receber lembretes das suas atividades diretamente neste celular.</p>
+  <button id="enableNotificationsButton" class="notification-button" onclick="ativarNotificacoes()">🔔 Ativar notificações</button>
+  <p id="notificationStatus" class="notification-status">As notificações ainda não foram configuradas neste aparelho.</p>
+ </section>
 </div>
 
-<section class="panel">
-<h2>🎵 Minhas escalas</h2>
-<div id="participantSchedules" class="empty">Carregando suas escalas...</div>
-</section>
-<section class="panel">
-<h2>🎤 Minhas pregações</h2>
-<div id="participantPreachings" class="empty">Carregando suas pregações...</div>
-</section>
-<section class="panel">
-<h2>📚 Minhas aulas</h2>
-<div id="participantLessons" class="empty">Carregando suas aulas...</div>
-</section>
-<section class="panel">
-<h2>🔔 Notificações individuais</h2>
-<p>Ative as notificações para receber lembretes das suas escalas, pregações e aulas diretamente neste celular.</p>
-<button id="enableNotificationsButton" class="notification-button" onclick="ativarNotificacoes()">🔔 Ativar notificações</button>
-<p id="notificationStatus" class="notification-status">As notificações ainda não foram configuradas neste aparelho.</p>
-</section>
-</div>
-
-<button id="logoutButton" style="display:none;position:fixed;top:10px;right:10px;z-index:1000;background:#dc2626;" onclick="sair()">Sair</button>
+<button id="logoutButton" style="display:none;position:fixed;top:10px;right:10px;z-index:1000;background:#dc2626" onclick="sair()">Sair</button>
 
 <script>
 const supabaseUrl = "https://gxamrhgjfrurntytxjbg.supabase.co";
@@ -414,6 +310,7 @@ let codigoParticipanteAtual = null;
 let participanteEditando = null;
 let aulaEditando = null;
 let pregacaoEditando = null;
+let funcoesParticipanteAtual = [];
 let calendarioMes = new Date();
 let calendarioDiaSelecionado = dataLocalISO();
 
@@ -428,7 +325,7 @@ const loginButton = document.getElementById("loginButton");
 const logoutButton = document.getElementById("logoutButton");
 
 function escaparHTML(valor){
- return String(valor || "").replace(/[&<>"']/g,function(c){
+ return String(valor ?? "").replace(/[&<>"']/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
  });
 }
@@ -453,6 +350,22 @@ function formatarData(data){
  if(!data) return "";
  const partes = String(data).split("-");
  return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : data;
+}
+
+/* Data por extenso, interpretada no horário local para evitar mudança de dia por fuso. */
+function formatarDataCompleta(data){
+ if(!data) return "Data não informada";
+ const partes=String(data).split("-").map(Number);
+ if(partes.length!==3 || partes.some(n=>!Number.isFinite(n))) return formatarData(data);
+ const [ano,mes,dia]=partes;
+ const dataLocal=new Date(ano,mes-1,dia);
+ if(Number.isNaN(dataLocal.getTime())) return formatarData(data);
+ const texto=dataLocal.toLocaleDateString("pt-BR",{
+  weekday:"long",day:"numeric",month:"long"
+ });
+ const capitalizada=texto.charAt(0).toLocaleUpperCase("pt-BR")+texto.slice(1);
+ const anoAtual=new Date().getFullYear();
+ return ano===anoAtual ? capitalizada : `${capitalizada} de ${ano}`;
 }
 
 function base64UrlParaUint8Array(base64String){
@@ -793,7 +706,7 @@ async function salvarPregacao(){
 
   const {error:erroEscala}=await supabaseClient.from("schedules").update({
    event_date:data,participants:membro.full_name,
-   description:"Pregar"+(descricao ? " - "+descricao : "")
+   description:"Pregar"+(descricao ? " - "+descricao : ""),reminder_days:2
   }).eq("id",escala.supabaseId);
 
   if(erroEscala){botao.disabled=false;status.textContent="Erro ao atualizar pregação: "+erroEscala.message;return;}
@@ -918,9 +831,7 @@ function renderizarSelecaoParticipantes(){
  area.innerHTML=aptos.map(p=>`
   <label class="member-option">
    <input type="checkbox" class="member-check" value="${escaparHTML(p.id)}">
-   <span>${escaparHTML(p.full_name)}
-    <small>${escaparHTML(p.phone || "Sem telefone")}</small>
-   </span>
+   <span>${escaparHTML(p.full_name)}<small>${escaparHTML(p.phone || "Sem telefone")}</small></span>
   </label>`).join("");
 }
 
@@ -951,7 +862,7 @@ async function carregarParticipantes(){
   return;
  }
 
- const ativos=data.filter(p=>p.active===true);
+ const ativos=(data || []).filter(p=>p.active===true);
  participantesDisponiveis=ativos;
  localStorage.setItem("participantesCache",JSON.stringify(ativos));
 
@@ -1300,8 +1211,7 @@ function renderizarCalendario(){
   ].join("");
 
   html+=`<button type="button" class="calendar-day ${data===hoje?"today":""} ${data===calendarioDiaSelecionado?"selected":""}" onclick="selecionarDiaCalendario('${data}')">
-   <span class="day-number">${dia}</span>
-   <span class="day-dots">${dots}</span>
+   <span class="day-number">${dia}</span><span class="day-dots">${dots}</span>
    ${eventos.length ? `<small style="font-size:10px;color:#64748b">${eventos.length} item(ns)</small>` : ""}
   </button>`;
  }
@@ -1381,10 +1291,8 @@ function renderizarProximosCompromissos(){
  if(!proximos.length){area.innerHTML='<p class="empty">Nenhum compromisso futuro cadastrado.</p>';return;}
 
  area.innerHTML=proximos.map(e=>`
-  <div class="scale">
-   <strong>${escaparHTML(e.tipo)}</strong>
-   <p>📅 ${escaparHTML(formatarData(e.data))}</p>
-   <p>👥 ${escaparHTML(e.pessoas || "")}</p>
+  <div class="scale"><strong>${escaparHTML(e.tipo)}</strong>
+   <p>📅 ${escaparHTML(formatarData(e.data))}</p><p>👥 ${escaparHTML(e.pessoas || "")}</p>
    ${e.descricao ? `<p>${escaparHTML(e.descricao)}</p>` : ""}
   </div>`).join("");
 }
@@ -1418,6 +1326,7 @@ async function mostrarAplicativo(){
 /* LOGIN */
 function mostrarLogin(){
  codigoParticipanteAtual=null;
+ funcoesParticipanteAtual=[];
  loginScreen.style.display="flex";
  logoutButton.style.display="none";
  document.getElementById("participantDashboard").style.display="none";
@@ -1440,6 +1349,7 @@ loginButton.addEventListener("click",async function(){
  loginStatus.textContent="";
  localStorage.removeItem(CHAVE_SESSAO_PARTICIPANTE);
  codigoParticipanteAtual=null;
+ funcoesParticipanteAtual=[];
  document.getElementById("participantDashboard").style.display="none";
  document.querySelector("main").style.display="block";
  await mostrarAplicativo();
@@ -1451,18 +1361,38 @@ function mostrarFormularioLogin(tipo){
  document.getElementById("participantLoginForm").style.display=admin ? "none" : "block";
  document.getElementById("adminTab").classList.toggle("secondary",!admin);
  document.getElementById("participantTab").classList.toggle("secondary",admin);
+ document.getElementById("loginStatus").textContent="";
+ document.getElementById("participantLoginStatus").textContent="";
 }
 
+/* MOSTRA SOMENTE AS ÁREAS CORRESPONDENTES ÀS FUNÇÕES DO PARTICIPANTE */
 function mostrarPerfilParticipante(membro){
  const nome=membro?.full_name || "Participante";
  document.getElementById("participantWelcome").textContent="Olá, "+nome+"!";
  document.getElementById("participantAvatar").textContent=nome.trim().charAt(0).toUpperCase() || "☺";
 
- const funcoes=Array.isArray(membro?.service_areas) ? membro.service_areas : [];
- const tags=funcoes.map(f=>nomeFuncao(f)).filter(Boolean);
+ funcoesParticipanteAtual=obterFuncoes(membro).filter(f=>["louvor","pregacao","professor"].includes(f));
+ const tags=funcoesParticipanteAtual.map(f=>nomeFuncao(f)).filter(Boolean);
  document.getElementById("participantProfileTags").innerHTML=tags.length
   ? tags.map(t=>`<span class="profile-tag">${escaparHTML(t)}</span>`).join("")
   : '<span class="profile-tag">Participante</span>';
+
+ const temLouvor=funcoesParticipanteAtual.includes("louvor");
+ const temPregacao=funcoesParticipanteAtual.includes("pregacao");
+ const temProfessor=funcoesParticipanteAtual.includes("professor");
+ document.getElementById("participantSchedulesSection").style.display=temLouvor ? "block" : "none";
+ document.getElementById("participantPreachingsSection").style.display=temPregacao ? "block" : "none";
+ document.getElementById("participantLessonsSection").style.display=temProfessor ? "block" : "none";
+ document.getElementById("participantNoFunctions").style.display=(!temLouvor && !temPregacao && !temProfessor) ? "block" : "none";
+
+ const atividades=[];
+ if(temLouvor) atividades.push("suas escalas de Louvor");
+ if(temPregacao) atividades.push("suas pregações");
+ if(temProfessor) atividades.push("suas aulas");
+ const descricao=atividades.length
+  ? "Ative as notificações para receber lembretes de "+atividades.join(", ")+" diretamente neste celular."
+  : "Seu perfil ainda não possui funções vinculadas para receber lembretes de atividades.";
+ document.getElementById("participantNotificationDescription").textContent=descricao;
 }
 
 async function entrarComoParticipante(){
@@ -1503,33 +1433,31 @@ async function entrarComoParticipante(){
 function renderizarEscalasParticipante(items){
  const area=document.getElementById("participantSchedules");
  const areaPregacoes=document.getElementById("participantPreachings");
+ const hoje=dataLocalISO();
+ const atividades=(Array.isArray(items) ? items : []).filter(e=>e.event_date && e.event_date>=hoje);
 
- const equipes={
-  "ea418f09-2188-4d06-b867-f43699249e4b":"Crianças",
-  "6423e95c-2906-44ef-81f6-02d8218cd763":"Diaconia",
-  "774f6c6c-8207-4d79-9b55-71c6bf08f9fa":"Jovens",
-  "11ba5527-f9b2-4dc2-a6c1-cd4240fc85c3":"Louvor",
-  "b9e2c7d1-6f43-4a82-9c51-7e2b5d8a4103":"Pregação",
-  "66bf421d-b764-4db4-bebf-b82e60ce3b89":"Mídia",
-  "34d982e8-60ed-40e7-a528-8f65f05e544d":"Outro",
-  "6a606018-6d2c-404c-81bd-88e86b8f9bf2":"Recepção"
- };
+ /* Só Louvor aparece em Minhas escalas. Outras equipes não são misturadas nesse painel. */
+ const escalasLouvor=funcoesParticipanteAtual.includes("louvor")
+  ? atividades.filter(e=>e.team_id===TEAM_LOUVOR)
+  : [];
+ const pregacoes=funcoesParticipanteAtual.includes("pregacao")
+  ? atividades.filter(e=>e.team_id===TEAM_PREGAÇÃO)
+  : [];
 
- const pregacoes=items.filter(e=>e.team_id===TEAM_PREGAÇÃO);
- const outrasEscalas=items.filter(e=>e.team_id!==TEAM_PREGAÇÃO);
-
- area.innerHTML=outrasEscalas.length ? outrasEscalas.map(e=>`
+ area.innerHTML=escalasLouvor.length ? escalasLouvor.map(e=>`
   <div class="scale">
-   <strong>${escaparHTML(equipes[e.team_id] || "Equipe")}</strong>
-   <p>📅 ${escaparHTML(formatarData(e.event_date))}</p>
+   <strong>🎵 Louvor</strong>
+   <div class="participant-section-date">📅 ${escaparHTML(formatarDataCompleta(e.event_date))}</div>
+   ${e.event_time ? `<p>🕒 Horário: ${escaparHTML(String(e.event_time).slice(0,5))}</p>` : ""}
    <p>🎤 Função: ${escaparHTML(e.role_name || "Integrante")}</p>
-   <p>${escaparHTML(e.description || "")}</p>
-  </div>`).join("") : "Você ainda não possui outras escalas futuras.";
+   ${e.description ? `<p>${escaparHTML(e.description)}</p>` : ""}
+  </div>`).join("") : "Você ainda não possui escalas futuras de Louvor.";
 
  areaPregacoes.innerHTML=pregacoes.length ? pregacoes.map(e=>`
   <div class="scale">
    <strong>🎤 Pregação</strong>
-   <p>📅 Data: ${escaparHTML(formatarData(e.event_date))}</p>
+   <div class="participant-section-date">📅 ${escaparHTML(formatarDataCompleta(e.event_date))}</div>
+   ${e.event_time ? `<p>🕒 Horário: ${escaparHTML(String(e.event_time).slice(0,5))}</p>` : ""}
    <p>${escaparHTML(e.description || "Você está escalado para trazer a pregação.")}</p>
   </div>`).join("") : "Você não possui pregações futuras cadastradas.";
 }
@@ -1537,7 +1465,9 @@ function renderizarEscalasParticipante(items){
 function renderizarAulasParticipante(items){
  const area=document.getElementById("participantLessons");
  const hoje=dataLocalISO();
- const futuras=items.filter(a=>a.lesson_date>=hoje);
+ const futuras=funcoesParticipanteAtual.includes("professor")
+  ? (Array.isArray(items) ? items : []).filter(a=>a.lesson_date>=hoje).sort((a,b)=>a.lesson_date.localeCompare(b.lesson_date))
+  : [];
 
  if(!futuras.length){area.textContent="Você não tem aulas futuras cadastradas como professor.";return;}
 
@@ -1548,9 +1478,9 @@ function renderizarAulasParticipante(items){
 
   return `<div class="scale ${classe}">
    <h3>${criancas ? "🟢" : "🔵"} Aula de ${tipo}</h3>
-   <p>📅 Data: ${escaparHTML(formatarData(a.lesson_date))}</p>
+   <div class="participant-section-date">📅 ${escaparHTML(formatarDataCompleta(a.lesson_date))}</div>
    <p>📖 Assunto: ${escaparHTML(a.subject || "Não informado")}</p>
-   <p>${escaparHTML(a.description || "")}</p>
+   ${a.description ? `<p>${escaparHTML(a.description)}</p>` : ""}
   </div>`;
  }).join("");
 }
@@ -1559,10 +1489,14 @@ document.getElementById("participantLoginButton").addEventListener("click",entra
 document.getElementById("participantCode").addEventListener("keydown",e=>{
  if(e.key==="Enter") entrarComoParticipante();
 });
+document.getElementById("loginPassword").addEventListener("keydown",e=>{
+ if(e.key==="Enter") loginButton.click();
+});
 
 async function sair(){
  localStorage.removeItem(CHAVE_SESSAO_PARTICIPANTE);
  codigoParticipanteAtual=null;
+ funcoesParticipanteAtual=[];
  await supabaseClient.auth.signOut();
  mostrarLogin();
 }
@@ -1612,4 +1546,3 @@ verificarLogin();
 </script>
 </body>
 </html>
-```
