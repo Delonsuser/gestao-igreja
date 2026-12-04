@@ -193,4 +193,1423 @@ footer{text-align:center;padding:25px;color:#64748b;font-size:12px}
 </div>
 
 <div class="calendar-detail" id="calendarDayDetails">
-<h3>
+<h3>Selecione um dia</h3>
+<p class="empty">Os compromissos daquele dia aparecerão aqui.</p>
+</div>
+
+<hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0">
+<h3>Próximos compromissos</h3>
+<div id="calendarUpcoming" class="empty">Carregando programação...</div>
+</section>
+
+<!-- LOUVOR -->
+<section class="panel module-section" data-modulo="louvor">
+<button class="secondary module-back" onclick="mostrarInicio()">← Voltar ao início</button>
+<h2>➕ Nova escala de Louvor</h2>
+
+<label>Função na escala</label>
+<select id="funcaoLouvor">
+<option value="Ministrar">Ministrar</option>
+<option value="Tocar">Tocar</option>
+</select>
+
+<label>Data do culto</label>
+<input type="date" id="data">
+
+<label>Participantes</label>
+<div id="memberSelection" class="member-list empty">Entre no aplicativo para carregar os participantes.</div>
+
+<label>Descrição / Observações</label>
+<textarea id="descricao" rows="2" placeholder="Ex.: Vocal, teclado e violão"></textarea>
+
+<p class="study-note">O lembrete está configurado com antecedência de 2 dias no cadastro. O envio automático depende da rotina de notificações do servidor.</p>
+<button onclick="salvar()">Salvar escala</button>
+
+<hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0">
+<h2>📅 Próximas escalas de Louvor</h2>
+<div id="lista" class="empty">Nenhuma escala cadastrada.</div>
+</section>
+
+<!-- PREGAÇÃO -->
+<section class="panel module-section" data-modulo="pregacao">
+<button class="secondary module-back" onclick="mostrarInicio()">← Voltar ao início</button>
+<h2>🎤 Nova escala de Pregação</h2>
+
+<label>Pregador responsável</label>
+<select id="preacherSelect">
+<option value="">Selecione o pregador</option>
+</select>
+
+<label>Data do culto</label>
+<input type="date" id="preachingDate">
+
+<label>Descrição / Observações</label>
+<textarea id="preachingDescription" rows="3" placeholder="Observações sobre a pregação"></textarea>
+
+<div class="actions">
+<button id="preachingSaveButton" onclick="salvarPregacao()">Salvar pregação</button>
+<button class="secondary" id="preachingCancelButton" onclick="cancelarEdicaoPregacao()" style="display:none">Cancelar edição</button>
+</div>
+<p id="preachingStatus" class="empty"></p>
+
+<hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0">
+<h2>📅 Próximas pregações</h2>
+<div id="preachingList" class="empty">Nenhuma pregação cadastrada.</div>
+</section>
+
+<!-- PARTICIPANTES -->
+<section class="panel module-section" data-modulo="participantes">
+<button class="secondary module-back" onclick="mostrarInicio()">← Voltar ao início</button>
+<h2>👥 Participantes</h2>
+
+<label>Nome completo</label>
+<input id="memberName" type="text" placeholder="Nome do participante">
+
+<label>Telefone com DDD</label>
+<input id="memberPhone" type="tel" placeholder="Ex.: 11999999999">
+
+<label>Funções na igreja</label>
+<p class="study-note">Marque todas as funções que essa pessoa pode exercer. Na escala de Louvor você ainda poderá escolher entre ministrar e tocar.</p>
+
+<div class="service-options">
+<label class="service-option">
+<input type="checkbox" name="serviceArea" value="louvor">
+<span>🎵 Louvor</span>
+</label>
+<label class="service-option">
+<input type="checkbox" name="serviceArea" value="pregacao">
+<span>🎤 Pregação</span>
+</label>
+<label class="service-option">
+<input type="checkbox" name="serviceArea" value="professor">
+<span>📚 Professor</span>
+</label>
+</div>
+
+<div class="actions">
+<button onclick="salvarParticipante()" id="memberSaveButton">Cadastrar participante</button>
+<button class="secondary" onclick="cancelarEdicao()" id="memberCancelButton" style="display:none">Cancelar</button>
+</div>
+<p id="memberStatus" class="empty"></p>
+
+<hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0">
+<h3>Participantes cadastrados</h3>
+<div id="memberList" class="empty">Entre no aplicativo para carregar os participantes.</div>
+</section>
+
+<!-- ESTUDOS -->
+<section class="panel module-section" data-modulo="estudos">
+<button class="secondary module-back" onclick="mostrarInicio()">← Voltar ao início</button>
+<h2>📚 Estudos e Aulas</h2>
+<p class="study-note">Cadastre aulas de Jovens e Crianças. A lista de professores é única, conforme a função marcada no cadastro do participante.</p>
+
+<h3 id="studyFormTitle">➕ Cadastrar aula</h3>
+
+<label>Tipo de aula</label>
+<select id="studyType">
+<option value="jovens">🔵 Jovens</option>
+<option value="criancas">🟢 Crianças</option>
+</select>
+
+<label>Professor responsável</label>
+<select id="studyTeacher">
+<option value="">Selecione o professor</option>
+</select>
+
+<label>Data da aula</label>
+<input type="date" id="studyDate">
+
+<label>Assunto</label>
+<input type="text" id="studySubject" placeholder="Ex.: Fé e confiança">
+
+<label>Descrição / Observações</label>
+<textarea id="studyDescription" rows="3" placeholder="Informações adicionais sobre a aula"></textarea>
+
+<div class="actions">
+<button onclick="salvarAula()" id="studySaveButton">Salvar aula</button>
+<button class="secondary" id="studyCancelButton" onclick="cancelarEdicaoAula()" style="display:none">Cancelar edição</button>
+</div>
+<p id="studyStatus" class="empty"></p>
+
+<hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0">
+<h3>📅 Próximas aulas</h3>
+<div id="studyUpcoming" class="empty">Carregando aulas...</div>
+
+<hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0">
+<h3>📖 Histórico de aulas</h3>
+<p class="study-note">Aulas realizadas nos últimos 12 meses.</p>
+<div id="studyHistory" class="empty">Carregando histórico...</div>
+</section>
+</main>
+
+<footer>Gestão Igreja • Organização e serviço</footer>
+
+<!-- LOGIN -->
+<div id="loginScreen" style="position:fixed;inset:0;background:#f1f5f9;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;">
+<div style="background:white;padding:25px;border-radius:14px;width:100%;max-width:380px;box-shadow:0 2px 12px #0002;">
+<h2 style="color:#172554;">Gestão Igreja</h2>
+<div class="login-tabs">
+<button id="adminTab" type="button" onclick="mostrarFormularioLogin('admin')">Administrador</button>
+<button id="participantTab" type="button" class="secondary" onclick="mostrarFormularioLogin('participant')">Participante</button>
+</div>
+<div id="adminLoginForm">
+<p>Entre com seu acesso de administrador.</p>
+<label for="loginEmail">E-mail</label>
+<input id="loginEmail" type="email" placeholder="Seu e-mail">
+<label for="loginPassword">Senha</label>
+<input id="loginPassword" type="password" placeholder="Sua senha">
+<button id="loginButton" style="width:100%;">Entrar</button>
+<p id="loginStatus" style="font-size:13px;color:#dc2626;"></p>
+</div>
+<div id="participantLoginForm" style="display:none;">
+<p>Digite o código de acesso fornecido pela administração.</p>
+<label for="participantCode">Código de acesso</label>
+<input id="participantCode" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="one-time-code" placeholder="Digite os 4 números">
+<button id="participantLoginButton" style="width:100%;">Acessar minha área</button>
+<p id="participantLoginStatus" style="font-size:13px;color:#dc2626;"></p>
+</div>
+</div>
+</div>
+
+<!-- ÁREA DO PARTICIPANTE -->
+<div id="participantDashboard" class="participant-dashboard">
+<div class="participant-hero">
+<div class="participant-avatar" id="participantAvatar">☺</div>
+<h2 id="participantWelcome">Olá!</h2>
+<p>Estas são suas próximas atividades.</p>
+<div class="profile-tags" id="participantProfileTags"></div>
+</div>
+
+<section class="panel">
+<h2>🎵 Minhas escalas</h2>
+<div id="participantSchedules" class="empty">Carregando suas escalas...</div>
+</section>
+<section class="panel">
+<h2>🎤 Minhas pregações</h2>
+<div id="participantPreachings" class="empty">Carregando suas pregações...</div>
+</section>
+<section class="panel">
+<h2>📚 Minhas aulas</h2>
+<div id="participantLessons" class="empty">Carregando suas aulas...</div>
+</section>
+<section class="panel">
+<h2>🔔 Notificações individuais</h2>
+<p>Ative as notificações para receber lembretes das suas escalas, pregações e aulas diretamente neste celular.</p>
+<button id="enableNotificationsButton" class="notification-button" onclick="ativarNotificacoes()">🔔 Ativar notificações</button>
+<p id="notificationStatus" class="notification-status">As notificações ainda não foram configuradas neste aparelho.</p>
+</section>
+</div>
+
+<button id="logoutButton" style="display:none;position:fixed;top:10px;right:10px;z-index:1000;background:#dc2626;" onclick="sair()">Sair</button>
+
+<script>
+const supabaseUrl = "https://gxamrhgjfrurntytxjbg.supabase.co";
+const supabaseKey = "sb_publishable_rzuQKql63GalcrYYQV0fmQ_WH9vWojr";
+const supabaseClient = window.supabase.createClient(supabaseUrl,supabaseKey);
+const VAPID_PUBLIC_KEY = "BAZIBuTcziJ1cYL90EuQ9qaEr3eW99buAoBdcMI9VeqJPOFB3R6jKRtf2A9RSlD8FYifBqrHco0wwL-8bbHqZ0o";
+const TEAM_LOUVOR = "11ba5527-f9b2-4dc2-a6c1-cd4240fc85c3";
+const TEAM_PREGAÇÃO = "b9e2c7d1-6f43-4a82-9c51-7e2b5d8a4103";
+
+let codigoParticipanteAtual = null;
+let participanteEditando = null;
+let aulaEditando = null;
+let pregacaoEditando = null;
+let calendarioMes = new Date();
+let calendarioDiaSelecionado = dataLocalISO();
+
+const CHAVE_SESSAO_PARTICIPANTE = "gestaoIgrejaSessaoParticipante";
+let escalas = JSON.parse(localStorage.getItem("escalas") || "[]");
+let participantesDisponiveis = JSON.parse(localStorage.getItem("participantesCache") || "[]");
+let aulasEstudo = [];
+
+const loginScreen = document.getElementById("loginScreen");
+const loginStatus = document.getElementById("loginStatus");
+const loginButton = document.getElementById("loginButton");
+const logoutButton = document.getElementById("logoutButton");
+
+function escaparHTML(valor){
+ return String(valor || "").replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+ });
+}
+
+function dataLocalISO(data = new Date()){
+ const ano = data.getFullYear();
+ const mes = String(data.getMonth() + 1).padStart(2,"0");
+ const dia = String(data.getDate()).padStart(2,"0");
+ return `${ano}-${mes}-${dia}`;
+}
+
+function nomeFuncao(valor){
+ const nomes = {louvor:"Louvor",pregacao:"Pregação",professor:"Professor"};
+ return nomes[valor] || "";
+}
+
+function obterFuncoes(membro){
+ return Array.isArray(membro?.service_areas) ? membro.service_areas : [];
+}
+
+function formatarData(data){
+ if(!data) return "";
+ const partes = String(data).split("-");
+ return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : data;
+}
+
+function base64UrlParaUint8Array(base64String){
+ const padding = "=".repeat((4 - base64String.length % 4) % 4);
+ const base64 = (base64String + padding).replace(/-/g,"+").replace(/_/g,"/");
+ const rawData = window.atob(base64);
+ return Uint8Array.from([...rawData].map(char => char.charCodeAt(0)));
+}
+
+async function registrarServiceWorker(){
+ if(!("serviceWorker" in navigator)) return null;
+ try{
+  await navigator.serviceWorker.register("./sw.js");
+  return await navigator.serviceWorker.ready;
+ }catch(error){
+  console.error("Erro ao registrar Service Worker:",error);
+  return null;
+ }
+}
+
+/* NOTIFICAÇÃO IMEDIATA */
+async function enviarNotificacaoImediata(tipo,id){
+ try{
+  const {data,error} = await supabaseClient.functions.invoke(
+   "send-immediate-notification",
+   {body:{type:tipo,id}}
+  );
+  if(error) throw error;
+  if(!data || data.ok !== true) throw new Error(data?.error || "Não foi possível enviar a notificação.");
+  console.log("Notificação imediata:",data);
+  return true;
+ }catch(error){
+  console.error("Erro na notificação imediata:",error);
+  return false;
+ }
+}
+
+/* NOTIFICAÇÕES DO PARTICIPANTE */
+async function ativarNotificacoes(){
+ const status = document.getElementById("notificationStatus");
+ const botao = document.getElementById("enableNotificationsButton");
+
+ if(!codigoParticipanteAtual){status.textContent="Entre novamente com seu código de participante.";return;}
+ if(!("Notification" in window)){status.textContent="Este navegador não oferece suporte a notificações.";return;}
+ if(!("serviceWorker" in navigator) || !("PushManager" in window)){status.textContent="Este navegador não oferece suporte a notificações push.";return;}
+ if(!window.isSecureContext){status.textContent="As notificações precisam de uma conexão segura HTTPS.";return;}
+ if(Notification.permission === "denied"){status.textContent="As notificações estão bloqueadas nas configurações do navegador.";return;}
+
+ botao.disabled = true;
+ status.textContent = "Preparando notificações...";
+
+ try{
+  if(Notification.permission !== "granted"){
+   const permissao = await Notification.requestPermission();
+   if(permissao !== "granted"){status.textContent="A permissão para notificações não foi concedida.";return;}
+  }
+
+  const registration = await registrarServiceWorker();
+  if(!registration) throw new Error("Não foi possível iniciar o Service Worker.");
+
+  let subscription = await registration.pushManager.getSubscription();
+  if(!subscription){
+   subscription = await registration.pushManager.subscribe({
+    userVisibleOnly:true,
+    applicationServerKey:base64UrlParaUint8Array(VAPID_PUBLIC_KEY)
+   });
+  }
+
+  const dados = subscription.toJSON();
+  const {data,error} = await supabaseClient.rpc("save_push_subscription",{
+   p_access_code:codigoParticipanteAtual,
+   p_endpoint:subscription.endpoint,
+   p_p256dh:dados.keys.p256dh,
+   p_auth:dados.keys.auth
+  });
+
+  if(error) throw error;
+  if(!data || data.ok !== true) throw new Error(data?.error || "Não foi possível vincular a inscrição.");
+
+  status.textContent = "✅ Notificações ativadas e vinculadas ao seu cadastro neste celular!";
+  botao.textContent = "✅ Notificações ativadas";
+  botao.disabled = true;
+ }catch(error){
+  console.error("Erro nas notificações:",error);
+  status.textContent = "Não foi possível ativar: " + (error.message || "Erro desconhecido.");
+  botao.disabled = false;
+ }
+}
+
+async function verificarNotificacoes(){
+ const status = document.getElementById("notificationStatus");
+ const botao = document.getElementById("enableNotificationsButton");
+
+ if(!("Notification" in window)){status.textContent="Este navegador não oferece suporte a notificações.";return;}
+ if(Notification.permission === "denied"){
+  status.textContent="As notificações estão bloqueadas nas configurações do navegador.";
+  botao.textContent="Notificações bloqueadas";
+  return;
+ }
+
+ try{
+  const registration = await registrarServiceWorker();
+  if(!registration) throw new Error("Não foi possível iniciar o serviço de notificações.");
+  const subscription = await registration.pushManager.getSubscription();
+
+  if(subscription && Notification.permission === "granted"){
+   const dados = subscription.toJSON();
+   const {data,error} = await supabaseClient.rpc("save_push_subscription",{
+    p_access_code:codigoParticipanteAtual,
+    p_endpoint:subscription.endpoint,
+    p_p256dh:dados.keys.p256dh,
+    p_auth:dados.keys.auth
+   });
+   if(error) throw error;
+   if(!data || data.ok !== true) throw new Error(data?.error || "Não foi possível confirmar o vínculo.");
+   status.textContent="✅ Notificações já estão ativadas neste celular!";
+   botao.textContent="✅ Notificações ativadas";
+   botao.disabled=true;
+   return;
+  }
+
+  botao.disabled=false;
+  botao.textContent="🔔 Ativar notificações";
+  status.textContent="Ative as notificações para receber seus lembretes individuais.";
+ }catch(error){
+  console.error("Erro ao verificar notificações:",error);
+  botao.disabled=false;
+  botao.textContent="Confirmar notificações";
+  status.textContent="Não foi possível verificar automaticamente. Toque no botão para tentar novamente.";
+ }
+}
+
+/* ESCALAS */
+function equipeId(e){
+ return e.equipe === "Pregação" ? TEAM_PREGAÇÃO : TEAM_LOUVOR;
+}
+
+async function salvar(){
+ const funcao = document.getElementById("funcaoLouvor").value;
+ const data = document.getElementById("data").value;
+ const descricao = document.getElementById("descricao").value.trim();
+ const selecionados = Array.from(document.querySelectorAll(".member-check:checked"));
+ const participantes = selecionados.map(c => participantesDisponiveis.find(p => p.id === c.value)).filter(Boolean);
+
+ if(!data || participantes.length === 0){alert("Preencha a data e selecione pelo menos um participante.");return;}
+ if(data < dataLocalISO()){alert("A data do culto não pode ser anterior a hoje.");return;}
+
+ const escala = {
+  id:Date.now(),supabaseId:null,syncStatus:"pending",immediatePending:true,
+  equipe:"Louvor",data,hora:null,
+  pessoas:participantes.map(p => p.full_name).join(", "),
+  participantes:participantes.map(p => ({id:p.id,full_name:p.full_name,phone:p.phone})),
+  descricao,funcao
+ };
+
+ escalas.push(escala);
+ localStorage.setItem("escalas",JSON.stringify(escalas));
+ document.getElementById("descricao").value="";
+ document.querySelectorAll(".member-check").forEach(c => c.checked=false);
+ document.getElementById("funcaoLouvor").value="Ministrar";
+ atualizar();
+
+ if(navigator.onLine){
+  const resultado=await sincronizarEscala(escala);
+  alert(resultado
+   ? "Escala salva e sincronizada com sucesso!"
+   : "Escala salva. A sincronização e a notificação serão tentadas novamente quando possível."
+  );
+ }else{
+  alert("Escala salva neste dispositivo. Será sincronizada quando a conexão voltar.");
+ }
+}
+
+async function sincronizarEscala(e){
+ if(!navigator.onLine) return false;
+ const teamId=equipeId(e);
+
+ if(!e.supabaseId){
+  const {data,error}=await supabaseClient.from("schedules").insert({
+   team_id:teamId,
+   event_date:e.data,
+   event_time:null,
+   participants:e.pessoas,
+   description:(e.funcao || "Ministrar")+(e.descricao ? " - "+e.descricao : ""),
+   reminder_days:2
+  }).select("id").single();
+
+  if(error){console.error("Erro ao sincronizar escala:",error.message);return false;}
+  e.supabaseId=data.id;
+  localStorage.setItem("escalas",JSON.stringify(escalas));
+ }
+
+ const {data:existentes,error:erroBusca}=await supabaseClient
+  .from("assignments").select("member_id").eq("schedule_id",e.supabaseId);
+
+ if(erroBusca){console.error("Erro ao consultar integrantes:",erroBusca.message);return false;}
+
+ const jaVinculados=new Set((existentes || []).map(a=>a.member_id));
+ const novos=(e.participantes || [])
+  .filter(p=>p.id && !jaVinculados.has(p.id))
+  .map(p=>({
+   schedule_id:e.supabaseId,
+   member_id:p.id,
+   role_name:e.equipe==="Pregação" ? "Pregar" : (e.funcao || "Ministrar")
+  }));
+
+ if(novos.length){
+  const {error}=await supabaseClient.from("assignments").insert(novos);
+  if(error){console.error("Erro ao vincular integrantes:",error.message);return false;}
+ }
+
+ e.syncStatus="synced";
+
+ if(e.immediatePending===true){
+  const tipo=e.equipe==="Pregação" ? "pregacao" : "louvor";
+  const enviado=await enviarNotificacaoImediata(tipo,e.supabaseId);
+  if(enviado) e.immediatePending=false;
+ }
+
+ localStorage.setItem("escalas",JSON.stringify(escalas));
+ return true;
+}
+
+async function sincronizarPendentes(){
+ if(!navigator.onLine) return;
+ for(const e of escalas){
+  if(e.syncStatus!=="synced" || !e.supabaseId || e.immediatePending===true){
+   await sincronizarEscala(e);
+  }
+ }
+ localStorage.setItem("escalas",JSON.stringify(escalas));
+ atualizar();
+}
+
+async function carregarEscalas(){
+ if(!navigator.onLine) return;
+
+ const {data:registros,error}=await supabaseClient
+  .from("schedules").select("*").order("event_date",{ascending:true});
+
+ if(error){console.error("Erro ao carregar escalas:",error.message);return;}
+
+ const {data:vinculos,error:erroVinculos}=await supabaseClient
+  .from("assignments").select("schedule_id, member_id, role_name");
+
+ if(erroVinculos){console.error("Erro ao carregar integrantes:",erroVinculos.message);return;}
+
+ const {data:membros}=await supabaseClient.from("members").select("id, full_name, phone");
+ const mapaMembros=new Map((membros || []).map(m=>[m.id,m]));
+
+ const equipesNomes={
+  "ea418f09-2188-4d06-b867-f43699249e4b":"Crianças",
+  "6423e95c-2906-44ef-81f6-02d8218cd763":"Diaconia",
+  "774f6c6c-8207-4d79-9b55-71c6bf08f9fa":"Jovens",
+  "11ba5527-f9b2-4dc2-a6c1-cd4240fc85c3":"Louvor",
+  "b9e2c7d1-6f43-4a82-9c51-7e2b5d8a4103":"Pregação",
+  "66bf421d-b764-4db4-bebf-b82e60ce3b89":"Mídia",
+  "34d982e8-60ed-40e7-a528-8f65f05e544d":"Outro",
+  "6a606018-6d2c-404c-81bd-88e86b8f9bf2":"Recepção"
+ };
+
+ const locaisPendentes=escalas.filter(e=>!e.supabaseId || e.syncStatus!=="synced");
+ const remotas=(registros || []).map(r=>{
+  const vinculosEscala=(vinculos || []).filter(a=>a.schedule_id===r.id);
+  const pessoasEscala=vinculosEscala.map(a=>mapaMembros.get(a.member_id)).filter(Boolean);
+  const funcao=vinculosEscala[0]?.role_name || "Ministrar";
+
+  return {
+   id:r.id,supabaseId:r.id,syncStatus:"synced",
+   equipe:equipesNomes[r.team_id] || "Outro",
+   data:r.event_date,hora:r.event_time || null,
+   pessoas:r.participants || pessoasEscala.map(m=>m.full_name).join(", "),
+   participantes:pessoasEscala.map(m=>({id:m.id,full_name:m.full_name,phone:m.phone})),
+   descricao:r.description || "",funcao
+  };
+ });
+
+ const idsRemotos=new Set(remotas.map(e=>e.supabaseId));
+ escalas=[...remotas,...locaisPendentes.filter(e=>!e.supabaseId || !idsRemotos.has(e.supabaseId))];
+ localStorage.setItem("escalas",JSON.stringify(escalas));
+
+ await sincronizarPendentes();
+ atualizar();
+}
+
+async function excluir(id){
+ if(!confirm("Deseja excluir esta escala?")) return;
+ const escala=escalas.find(e=>String(e.id)===String(id));
+
+ if(escala && escala.supabaseId && navigator.onLine){
+  const {error:erroVinculos}=await supabaseClient.from("assignments").delete().eq("schedule_id",escala.supabaseId);
+  if(erroVinculos){alert("Não foi possível excluir os integrantes: "+erroVinculos.message);return;}
+
+  const {error}=await supabaseClient.from("schedules").delete().eq("id",escala.supabaseId);
+  if(error){alert("Não foi possível excluir a escala: "+error.message);return;}
+ }
+
+ escalas=escalas.filter(e=>String(e.id)!==String(id));
+ localStorage.setItem("escalas",JSON.stringify(escalas));
+ atualizar();
+}
+
+/* PREGAÇÃO */
+function preencherPregadores(){
+ const select=document.getElementById("preacherSelect");
+ const atual=select.value;
+ select.innerHTML='<option value="">Selecione o pregador</option>';
+
+ participantesDisponiveis.filter(p=>obterFuncoes(p).includes("pregacao")).forEach(p=>{
+  const option=document.createElement("option");
+  option.value=p.id;
+  option.textContent=p.full_name;
+  select.appendChild(option);
+ });
+
+ if(participantesDisponiveis.some(p=>p.id===atual && obterFuncoes(p).includes("pregacao"))) select.value=atual;
+}
+
+async function salvarPregacao(){
+ const professor=document.getElementById("preacherSelect").value;
+ const data=document.getElementById("preachingDate").value;
+ const descricao=document.getElementById("preachingDescription").value.trim();
+ const status=document.getElementById("preachingStatus");
+ const botao=document.getElementById("preachingSaveButton");
+
+ if(!professor || !data){status.textContent="Selecione o pregador e a data do culto.";return;}
+ if(data<dataLocalISO()){status.textContent="A data da pregação não pode ser anterior a hoje.";return;}
+
+ const membro=participantesDisponiveis.find(p=>p.id===professor && obterFuncoes(p).includes("pregacao"));
+ if(!membro){status.textContent="Selecione um participante cadastrado com a função Pregação.";return;}
+
+ botao.disabled=true;
+ status.textContent="Salvando pregação...";
+
+ if(pregacaoEditando){
+  const escala=escalas.find(e=>String(e.id)===String(pregacaoEditando));
+  if(!escala){botao.disabled=false;status.textContent="Pregação não encontrada.";return;}
+
+  const {error:erroEscala}=await supabaseClient.from("schedules").update({
+   event_date:data,participants:membro.full_name,
+   description:"Pregar"+(descricao ? " - "+descricao : "")
+  }).eq("id",escala.supabaseId);
+
+  if(erroEscala){botao.disabled=false;status.textContent="Erro ao atualizar pregação: "+erroEscala.message;return;}
+
+  const {error:erroExcluir}=await supabaseClient.from("assignments").delete().eq("schedule_id",escala.supabaseId);
+  if(erroExcluir){botao.disabled=false;status.textContent="Erro ao atualizar o pregador: "+erroExcluir.message;return;}
+
+  const {error:erroInserir}=await supabaseClient.from("assignments").insert({
+   schedule_id:escala.supabaseId,member_id:professor,role_name:"Pregar"
+  });
+
+  if(erroInserir){botao.disabled=false;status.textContent="Erro ao vincular o pregador: "+erroInserir.message;return;}
+
+  Object.assign(escala,{
+   data,pessoas:membro.full_name,
+   participantes:[{id:membro.id,full_name:membro.full_name,phone:membro.phone}],
+   descricao:"Pregar"+(descricao ? " - "+descricao : ""),
+   funcao:"Pregar",syncStatus:"synced"
+  });
+
+  localStorage.setItem("escalas",JSON.stringify(escalas));
+  cancelarEdicaoPregacao();
+  status.textContent="Pregação atualizada com sucesso!";
+  botao.disabled=false;
+  atualizar();
+  return;
+ }
+
+ const nova={
+  id:Date.now(),supabaseId:null,syncStatus:"pending",immediatePending:true,
+  equipe:"Pregação",data,hora:null,pessoas:membro.full_name,
+  participantes:[{id:membro.id,full_name:membro.full_name,phone:membro.phone}],
+  descricao,funcao:"Pregar"
+ };
+
+ escalas.push(nova);
+ localStorage.setItem("escalas",JSON.stringify(escalas));
+ atualizar();
+
+ let sucesso=false;
+ if(navigator.onLine) sucesso=await sincronizarEscala(nova);
+
+ botao.disabled=false;
+ cancelarEdicaoPregacao();
+ status.textContent=sucesso
+  ? "Pregação cadastrada e notificação imediata enviada!"
+  : "Pregação salva. A sincronização será tentada novamente quando a conexão voltar.";
+ atualizar();
+}
+
+function editarPregacao(id){
+ const escala=escalas.find(e=>String(e.id)===String(id));
+ if(!escala) return;
+
+ pregacaoEditando=id;
+ const participante=escala.participantes?.[0];
+ document.getElementById("preacherSelect").value=participante?.id || "";
+ document.getElementById("preachingDate").value=escala.data;
+ document.getElementById("preachingDescription").value=String(escala.descricao || "").replace(/^Pregar\s*-\s*/,"");
+ document.getElementById("preachingSaveButton").textContent="Salvar alterações";
+ document.getElementById("preachingCancelButton").style.display="inline-block";
+ document.getElementById("preachingStatus").textContent="Editando pregação.";
+ document.getElementById("preacherSelect").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+function cancelarEdicaoPregacao(){
+ pregacaoEditando=null;
+ document.getElementById("preacherSelect").value="";
+ document.getElementById("preachingDate").value="";
+ document.getElementById("preachingDescription").value="";
+ document.getElementById("preachingSaveButton").textContent="Salvar pregação";
+ document.getElementById("preachingCancelButton").style.display="none";
+}
+
+/* PAINEL E LISTAS */
+function atualizar(){
+ const lista=document.getElementById("lista");
+ const listaPregacao=document.getElementById("preachingList");
+ const hoje=dataLocalISO();
+
+ const futuras=escalas.filter(e=>e.data>=hoje).sort((a,b)=>a.data.localeCompare(b.data));
+ const louvorFuturo=futuras.filter(e=>e.equipe==="Louvor");
+ const pregacaoFutura=futuras.filter(e=>e.equipe==="Pregação");
+
+ document.getElementById("total").textContent=escalas.length;
+ document.getElementById("louvor").textContent=escalas.filter(e=>e.equipe==="Louvor").length;
+ document.getElementById("pregacoes").textContent=escalas.filter(e=>e.equipe==="Pregação").length;
+ document.getElementById("equipes").textContent=new Set(escalas.map(e=>e.equipe)).size;
+ document.getElementById("lembretes").textContent=futuras.length;
+
+ function cartaoEscala(e){
+  return `<div class="scale">
+   <strong>${escaparHTML(e.equipe)}</strong>
+   <p>📅 ${escaparHTML(formatarData(e.data))}</p>
+   <p>🎤 Função: ${escaparHTML(e.funcao || "Ministrar")}</p>
+   <p>👥 ${escaparHTML(e.pessoas)}</p>
+   <p>${escaparHTML(e.descricao || "")}</p>
+   <p>🔔 Parâmetro de lembrete: 2 dias antes (envio depende da automação do servidor).</p>
+   <p>${e.syncStatus==="synced" || e.supabaseId ? "☁️ Sincronizada" : "📱 Aguardando sincronização"}</p>
+   <div class="actions">
+    ${e.equipe==="Pregação" ? `<button onclick="editarPregacao('${e.id}')">Editar</button>` : ""}
+    <button class="secondary" onclick="excluir('${e.id}')">Excluir</button>
+   </div>
+  </div>`;
+ }
+
+ lista.innerHTML=louvorFuturo.length ? louvorFuturo.map(cartaoEscala).join("") : '<p class="empty">Nenhuma escala futura de Louvor.</p>';
+ listaPregacao.innerHTML=pregacaoFutura.length ? pregacaoFutura.map(cartaoEscala).join("") : '<p class="empty">Nenhuma pregação futura cadastrada.</p>';
+
+ renderizarCalendario();
+}
+
+function renderizarSelecaoParticipantes(){
+ const area=document.getElementById("memberSelection");
+ const aptos=participantesDisponiveis.filter(p=>obterFuncoes(p).includes("louvor"));
+
+ if(!aptos.length){
+  area.textContent="Nenhum participante ativo está marcado com a função Louvor. Atualize o cadastro dos participantes.";
+  return;
+ }
+
+ area.innerHTML=aptos.map(p=>`
+  <label class="member-option">
+   <input type="checkbox" class="member-check" value="${escaparHTML(p.id)}">
+   <span>${escaparHTML(p.full_name)}
+    <small>${escaparHTML(p.phone || "Sem telefone")}</small>
+   </span>
+  </label>`).join("");
+}
+
+/* PARTICIPANTES */
+function lerFuncoesFormulario(){
+ return Array.from(document.querySelectorAll('input[name="serviceArea"]:checked')).map(c=>c.value);
+}
+
+function preencherFuncoesFormulario(funcoes){
+ document.querySelectorAll('input[name="serviceArea"]').forEach(c=>{
+  c.checked=Array.isArray(funcoes) && funcoes.includes(c.value);
+ });
+}
+
+async function carregarParticipantes(){
+ const lista=document.getElementById("memberList");
+ lista.textContent="Carregando participantes...";
+
+ const {data,error}=await supabaseClient.from("members").select("*").order("full_name");
+
+ if(error){
+  const cache=JSON.parse(localStorage.getItem("participantesCache") || "[]");
+  participantesDisponiveis=cache;
+  renderizarSelecaoParticipantes();
+  preencherProfessores();
+  preencherPregadores();
+  lista.textContent=cache.length ? "Exibindo participantes salvos neste dispositivo (offline)." : "Erro ao carregar participantes: "+error.message;
+  return;
+ }
+
+ const ativos=data.filter(p=>p.active===true);
+ participantesDisponiveis=ativos;
+ localStorage.setItem("participantesCache",JSON.stringify(ativos));
+
+ renderizarSelecaoParticipantes();
+ preencherProfessores();
+ preencherPregadores();
+
+ if(!ativos.length){lista.textContent="Nenhum participante cadastrado.";return;}
+
+ lista.innerHTML=ativos.map(p=>{
+  const funcoes=obterFuncoes(p);
+  const etiquetas=funcoes.length
+   ? funcoes.map(f=>`<span style="display:inline-block;background:#dbeafe;color:#1e40af;padding:5px 9px;border-radius:20px;font-size:12px;margin:3px 4px 3px 0">${escaparHTML(nomeFuncao(f))}</span>`).join("")
+   : '<span style="color:#94a3b8;font-size:12px">Nenhuma função marcada</span>';
+
+  return `<div class="scale">
+   <strong>${escaparHTML(p.full_name)}</strong>
+   <p>📱 ${escaparHTML(p.phone || "Sem telefone")}</p>
+   <p>🔑 Código de acesso: <strong>${escaparHTML(p.access_code || "Não gerado")}</strong></p>
+   <div style="margin:8px 0">${etiquetas}</div>
+   <div class="actions">
+    <button class="secondary" onclick="editarParticipante('${p.id}')">Editar</button>
+    <button onclick="gerarNovoCodigo('${p.id}')">Gerar novo código</button>
+    <button style="background:#dc2626" onclick="desativarParticipante('${p.id}')">Desativar</button>
+   </div>
+  </div>`;
+ }).join("");
+}
+
+async function salvarParticipante(){
+ const nome=document.getElementById("memberName").value.trim();
+ const telefone=document.getElementById("memberPhone").value.trim();
+ const funcoes=lerFuncoesFormulario();
+ const status=document.getElementById("memberStatus");
+ const botao=document.getElementById("memberSaveButton");
+
+ if(!nome || !telefone){status.textContent="Preencha o nome e o telefone.";return;}
+ if(!funcoes.length){status.textContent="Marque pelo menos uma função para o participante.";return;}
+
+ botao.disabled=true;
+ status.textContent="Salvando participante...";
+
+ let resultado;
+ if(participanteEditando){
+  resultado=await supabaseClient.from("members")
+   .update({full_name:nome,phone:telefone,service_areas:funcoes})
+   .eq("id",participanteEditando);
+ }else{
+  resultado=await supabaseClient.from("members")
+   .insert({full_name:nome,phone:telefone,active:true,service_areas:funcoes});
+ }
+
+ botao.disabled=false;
+ if(resultado.error){status.textContent="Erro ao salvar: "+resultado.error.message;return;}
+
+ cancelarEdicao();
+ status.textContent="Participante salvo com sucesso!";
+ await carregarParticipantes();
+}
+
+async function editarParticipante(id){
+ const {data,error}=await supabaseClient.from("members").select("*").eq("id",id).single();
+ if(error){alert("Erro ao buscar participante: "+error.message);return;}
+
+ participanteEditando=id;
+ document.getElementById("memberName").value=data.full_name;
+ document.getElementById("memberPhone").value=data.phone || "";
+ preencherFuncoesFormulario(data.service_areas || []);
+ document.getElementById("memberSaveButton").textContent="Salvar alterações";
+ document.getElementById("memberCancelButton").style.display="inline-block";
+ document.getElementById("memberStatus").textContent="Editando participante.";
+ document.getElementById("memberName").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+function cancelarEdicao(){
+ participanteEditando=null;
+ document.getElementById("memberName").value="";
+ document.getElementById("memberPhone").value="";
+ preencherFuncoesFormulario([]);
+ document.getElementById("memberSaveButton").textContent="Cadastrar participante";
+ document.getElementById("memberCancelButton").style.display="none";
+ document.getElementById("memberStatus").textContent="";
+}
+
+async function gerarNovoCodigo(id){
+ if(!confirm("Deseja gerar um novo código? O código anterior deixará de funcionar.")) return;
+
+ const {data,error}=await supabaseClient.from("members")
+  .update({access_code:null}).eq("id",id).select("access_code").single();
+
+ if(error){alert("Erro ao gerar novo código: "+error.message);return;}
+ await carregarParticipantes();
+ document.getElementById("memberStatus").textContent="Novo código gerado: "+data.access_code;
+ alert("Novo código de acesso: "+data.access_code);
+}
+
+async function desativarParticipante(id){
+ if(!confirm("Deseja realmente desativar este participante?")) return;
+ const {error}=await supabaseClient.from("members").update({active:false}).eq("id",id);
+ if(error){alert("Erro ao desativar participante: "+error.message);return;}
+ document.getElementById("memberStatus").textContent="Participante desativado com sucesso!";
+ await carregarParticipantes();
+}
+
+/* ESTUDOS E AULAS */
+function preencherProfessores(){
+ const select=document.getElementById("studyTeacher");
+ const valorAtual=select.value;
+ select.innerHTML='<option value="">Selecione o professor</option>';
+
+ participantesDisponiveis.filter(p=>obterFuncoes(p).includes("professor")).forEach(p=>{
+  const option=document.createElement("option");
+  option.value=p.id;
+  option.textContent=p.full_name;
+  select.appendChild(option);
+ });
+
+ if(participantesDisponiveis.some(p=>p.id===valorAtual && obterFuncoes(p).includes("professor"))) select.value=valorAtual;
+}
+
+async function carregarAulas(){
+ const status=document.getElementById("studyStatus");
+ const limite=new Date();
+ limite.setFullYear(limite.getFullYear()-1);
+
+ const {data,error}=await supabaseClient.from("study_lessons")
+  .select("id, lesson_type, teacher_id, lesson_date, subject, description, reminders_sent")
+  .gte("lesson_date",dataLocalISO(limite))
+  .order("lesson_date",{ascending:true});
+
+ if(error){
+  status.textContent="Erro ao carregar aulas: "+error.message;
+  console.error("Erro ao carregar aulas:",error);
+  return;
+ }
+
+ aulasEstudo=data || [];
+ renderizarAulas();
+ renderizarCalendario();
+ status.textContent="";
+}
+
+function renderizarAulas(){
+ const futurasArea=document.getElementById("studyUpcoming");
+ const historicoArea=document.getElementById("studyHistory");
+ const hoje=dataLocalISO();
+ const futuras=aulasEstudo.filter(a=>a.lesson_date>=hoje);
+ const historico=aulasEstudo.filter(a=>a.lesson_date<hoje);
+
+ function montarCartao(aula,passado){
+  const professor=participantesDisponiveis.find(p=>p.id===aula.teacher_id);
+  const nomeProfessor=professor ? professor.full_name : "Professor não encontrado";
+  const criancas=aula.lesson_type==="criancas";
+  const classe=criancas ? "study-children" : "study-youth";
+  const tipo=criancas ? "Crianças" : "Jovens";
+
+  return `<div class="scale ${classe}">
+   <h3>${criancas ? "🟢" : "🔵"} ${tipo}</h3>
+   <p>📅 ${escaparHTML(formatarData(aula.lesson_date))}</p>
+   <p>👨‍🏫 Professor: ${escaparHTML(nomeProfessor)}</p>
+   <p>📖 Assunto: ${escaparHTML(aula.subject || "Não informado")}</p>
+   <p>${escaparHTML(aula.description || "")}</p>
+   ${passado ? "" : `
+    <p>🔔 Lembrete previsto: 2 dias antes (envio depende da automação do servidor).</p>
+    <div class="actions">
+     <button onclick="editarAula('${aula.id}')">Editar</button>
+     <button class="secondary" onclick="excluirAula('${aula.id}')">Excluir</button>
+    </div>`}
+  </div>`;
+ }
+
+ futurasArea.innerHTML=futuras.length ? futuras.map(a=>montarCartao(a,false)).join("") : '<p class="empty">Nenhuma aula futura cadastrada.</p>';
+ historicoArea.innerHTML=historico.length ? historico.slice().reverse().map(a=>montarCartao(a,true)).join("") : '<p class="empty">Nenhuma aula no histórico deste período.</p>';
+}
+
+async function salvarAula(){
+ const tipo=document.getElementById("studyType").value;
+ const professor=document.getElementById("studyTeacher").value;
+ const data=document.getElementById("studyDate").value;
+ const assunto=document.getElementById("studySubject").value.trim();
+ const descricao=document.getElementById("studyDescription").value.trim();
+ const status=document.getElementById("studyStatus");
+ const botao=document.getElementById("studySaveButton");
+
+ if(!professor || !data){status.textContent="Selecione o professor e a data da aula.";return;}
+ if(data<dataLocalISO()){status.textContent="A data da aula não pode ser anterior a hoje.";return;}
+ if(!participantesDisponiveis.some(p=>p.id===professor && obterFuncoes(p).includes("professor"))){
+  status.textContent="Selecione um participante cadastrado com a função Professor.";
+  return;
+ }
+
+ botao.disabled=true;
+ status.textContent="Salvando aula...";
+
+ const dados={
+  lesson_type:tipo,teacher_id:professor,lesson_date:data,
+  subject:assunto || null,description:descricao || null
+ };
+
+ let resultado;
+ let aulaNova=false;
+ let idNovaAula=null;
+
+ if(aulaEditando){
+  const aulaOriginal=aulasEstudo.find(a=>a.id===aulaEditando);
+  const mudouResponsavelOuData=aulaOriginal && (aulaOriginal.teacher_id!==professor || aulaOriginal.lesson_date!==data);
+  const atualizacao={...dados};
+  if(mudouResponsavelOuData) atualizacao.reminders_sent=[];
+  resultado=await supabaseClient.from("study_lessons").update(atualizacao).eq("id",aulaEditando);
+ }else{
+  resultado=await supabaseClient.from("study_lessons").insert(dados).select("id").single();
+  if(!resultado.error){aulaNova=true;idNovaAula=resultado.data.id;}
+ }
+
+ botao.disabled=false;
+ if(resultado.error){status.textContent="Erro ao salvar aula: "+resultado.error.message;return;}
+
+ cancelarEdicaoAula();
+
+ if(aulaNova){
+  if(navigator.onLine){
+   const enviado=await enviarNotificacaoImediata("estudo",idNovaAula);
+   status.textContent=enviado
+    ? "Aula cadastrada e notificação imediata enviada!"
+    : "Aula cadastrada, mas não foi possível enviar o aviso imediato. Confira as inscrições e a função de notificações.";
+  }else{
+   status.textContent="Aula cadastrada, mas o aviso imediato não foi enviado porque o aparelho está sem conexão.";
+  }
+ }else{
+  status.textContent="Aula atualizada com sucesso!";
+ }
+
+ await carregarAulas();
+}
+
+async function editarAula(id){
+ const aula=aulasEstudo.find(a=>a.id===id);
+ if(!aula) return;
+
+ aulaEditando=id;
+ document.getElementById("studyType").value=aula.lesson_type;
+ document.getElementById("studyTeacher").value=aula.teacher_id;
+ document.getElementById("studyDate").value=aula.lesson_date;
+ document.getElementById("studySubject").value=aula.subject || "";
+ document.getElementById("studyDescription").value=aula.description || "";
+ document.getElementById("studyFormTitle").textContent="✏️ Editar aula";
+ document.getElementById("studySaveButton").textContent="Salvar alterações";
+ document.getElementById("studyCancelButton").style.display="inline-block";
+ document.getElementById("studyFormTitle").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+function cancelarEdicaoAula(){
+ aulaEditando=null;
+ document.getElementById("studyType").value="jovens";
+ document.getElementById("studyTeacher").value="";
+ document.getElementById("studyDate").value="";
+ document.getElementById("studySubject").value="";
+ document.getElementById("studyDescription").value="";
+ document.getElementById("studyFormTitle").textContent="➕ Cadastrar aula";
+ document.getElementById("studySaveButton").textContent="Salvar aula";
+ document.getElementById("studyCancelButton").style.display="none";
+}
+
+async function excluirAula(id){
+ if(!confirm("Deseja realmente excluir esta aula?")) return;
+ const {error}=await supabaseClient.from("study_lessons").delete().eq("id",id);
+ if(error){alert("Erro ao excluir aula: "+error.message);return;}
+ if(aulaEditando===id) cancelarEdicaoAula();
+ await carregarAulas();
+ document.getElementById("studyStatus").textContent="Aula excluída com sucesso.";
+}
+
+/* CALENDÁRIO MENSAL DO ADMINISTRADOR */
+function obterEventosDoDia(data){
+ const filtro=document.getElementById("calendarFilter")?.value || "todos";
+ const eventos=[];
+
+ if(filtro==="todos" || filtro==="Louvor" || filtro==="Pregação"){
+  escalas.filter(e=>e.data===data && (filtro==="todos" || e.equipe===filtro)).forEach(e=>{
+   eventos.push({tipo:e.equipe,data:e.data,titulo:e.equipe,descricao:e.descricao || "",pessoas:e.pessoas || "",funcao:e.funcao || "",id:e.id});
+  });
+ }
+
+ if(filtro==="todos" || filtro==="Estudos"){
+  aulasEstudo.filter(a=>a.lesson_date===data).forEach(a=>{
+   const professor=participantesDisponiveis.find(p=>p.id===a.teacher_id);
+   eventos.push({
+    tipo:"Estudos",data:a.lesson_date,
+    titulo:a.lesson_type==="criancas" ? "Estudo — Crianças" : "Estudo — Jovens",
+    descricao:a.subject || a.description || "",
+    pessoas:professor?.full_name || "Professor não encontrado",
+    funcao:"Professor",id:a.id
+   });
+  });
+ }
+
+ return eventos;
+}
+
+function renderizarCalendario(){
+ const grid=document.getElementById("calendarGrid");
+ if(!grid) return;
+
+ const ano=calendarioMes.getFullYear();
+ const mes=calendarioMes.getMonth();
+ const primeiroDia=new Date(ano,mes,1);
+ const ultimoDia=new Date(ano,mes+1,0);
+ const hoje=dataLocalISO();
+
+ document.getElementById("calendarMonthTitle").textContent=
+  primeiroDia.toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
+
+ const eventosMesEscalas=escalas.filter(e=>{
+  const d=String(e.data || "");
+  return d.startsWith(`${ano}-${String(mes+1).padStart(2,"0")}`);
+ });
+ const eventosMesAulas=aulasEstudo.filter(a=>{
+  const d=String(a.lesson_date || "");
+  return d.startsWith(`${ano}-${String(mes+1).padStart(2,"0")}`);
+ });
+
+ document.getElementById("monthLouvor").textContent=eventosMesEscalas.filter(e=>e.equipe==="Louvor").length;
+ document.getElementById("monthPregacao").textContent=eventosMesEscalas.filter(e=>e.equipe==="Pregação").length;
+ document.getElementById("monthEstudos").textContent=eventosMesAulas.length;
+
+ const diasSemana=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+ let html=diasSemana.map(d=>`<div class="calendar-weekday">${d}</div>`).join("");
+
+ const inicio=primeiroDia.getDay();
+ const totalDias=ultimoDia.getDate();
+ const anterior=new Date(ano,mes,0).getDate();
+
+ for(let i=0;i<inicio;i++){
+  const numero=anterior-inicio+i+1;
+  html+=`<div class="calendar-day other"><span class="day-number">${numero}</span></div>`;
+ }
+
+ for(let dia=1;dia<=totalDias;dia++){
+  const data=`${ano}-${String(mes+1).padStart(2,"0")}-${String(dia).padStart(2,"0")}`;
+  const eventos=obterEventosDoDia(data);
+  const tipos=new Set(eventos.map(e=>e.tipo));
+  const dots=[
+   tipos.has("Louvor") ? '<i class="day-dot dot-louvor"></i>' : "",
+   tipos.has("Pregação") ? '<i class="day-dot dot-pregacao"></i>' : "",
+   tipos.has("Estudos") ? '<i class="day-dot dot-estudo"></i>' : ""
+  ].join("");
+
+  html+=`<button type="button" class="calendar-day ${data===hoje?"today":""} ${data===calendarioDiaSelecionado?"selected":""}" onclick="selecionarDiaCalendario('${data}')">
+   <span class="day-number">${dia}</span>
+   <span class="day-dots">${dots}</span>
+   ${eventos.length ? `<small style="font-size:10px;color:#64748b">${eventos.length} item(ns)</small>` : ""}
+  </button>`;
+ }
+
+ const preenchidos=inicio+totalDias;
+ const proximos=(7-preenchidos%7)%7;
+ for(let dia=1;dia<=proximos;dia++){
+  html+=`<div class="calendar-day other"><span class="day-number">${dia}</span></div>`;
+ }
+
+ grid.innerHTML=html;
+ renderizarDetalhesDia(calendarioDiaSelecionado);
+ renderizarProximosCompromissos();
+}
+
+function mudarMes(direcao){
+ calendarioMes=new Date(calendarioMes.getFullYear(),calendarioMes.getMonth()+direcao,1);
+ calendarioDiaSelecionado=dataLocalISO(calendarioMes);
+ renderizarCalendario();
+}
+
+function selecionarDiaCalendario(data){
+ calendarioDiaSelecionado=data;
+ const partes=data.split("-");
+ calendarioMes=new Date(Number(partes[0]),Number(partes[1])-1,1);
+ renderizarCalendario();
+}
+
+function renderizarDetalhesDia(data){
+ const area=document.getElementById("calendarDayDetails");
+ if(!area) return;
+
+ const eventos=obterEventosDoDia(data);
+ let conteudo=`<h3>📅 ${escaparHTML(formatarData(data))}</h3>`;
+
+ if(!eventos.length){
+  area.innerHTML=conteudo+'<p class="empty">Nenhum compromisso cadastrado para este dia.</p>';
+  return;
+ }
+
+ conteudo+=eventos.map(e=>{
+  const cor=e.tipo==="Louvor" ? "#2563eb" : e.tipo==="Pregação" ? "#ea580c" : "#16a34a";
+  return `<div class="scale" style="border-left:5px solid ${cor}">
+   <strong>${escaparHTML(e.titulo)}</strong>
+   ${e.funcao ? `<p>Função: ${escaparHTML(e.funcao)}</p>` : ""}
+   <p>👥 ${escaparHTML(e.pessoas || "Participantes não informados")}</p>
+   ${e.descricao ? `<p>${escaparHTML(e.descricao)}</p>` : ""}
+  </div>`;
+ }).join("");
+
+ area.innerHTML=conteudo;
+}
+
+function renderizarProximosCompromissos(){
+ const area=document.getElementById("calendarUpcoming");
+ if(!area) return;
+
+ const hoje=dataLocalISO();
+ const eventos=[];
+
+ escalas.filter(e=>e.data>=hoje).forEach(e=>{
+  eventos.push({data:e.data,tipo:e.equipe,pessoas:e.pessoas,descricao:e.descricao,funcao:e.funcao});
+ });
+
+ aulasEstudo.filter(a=>a.lesson_date>=hoje).forEach(a=>{
+  const professor=participantesDisponiveis.find(p=>p.id===a.teacher_id);
+  eventos.push({
+   data:a.lesson_date,tipo:a.lesson_type==="criancas"?"Estudo — Crianças":"Estudo — Jovens",
+   pessoas:professor?.full_name || "Professor não encontrado",
+   descricao:a.subject || a.description || "",funcao:"Professor"
+  });
+ });
+
+ eventos.sort((a,b)=>a.data.localeCompare(b.data));
+ const proximos=eventos.slice(0,8);
+
+ if(!proximos.length){area.innerHTML='<p class="empty">Nenhum compromisso futuro cadastrado.</p>';return;}
+
+ area.innerHTML=proximos.map(e=>`
+  <div class="scale">
+   <strong>${escaparHTML(e.tipo)}</strong>
+   <p>📅 ${escaparHTML(formatarData(e.data))}</p>
+   <p>👥 ${escaparHTML(e.pessoas || "")}</p>
+   ${e.descricao ? `<p>${escaparHTML(e.descricao)}</p>` : ""}
+  </div>`).join("");
+}
+
+/* NAVEGAÇÃO */
+function mostrarInicio(){
+ document.getElementById("menuModulos").style.display="block";
+ document.getElementById("resumoDashboard").style.display="grid";
+ document.querySelectorAll(".module-section").forEach(secao=>secao.style.display="none");
+}
+
+function abrirModulo(modulo){
+ document.getElementById("menuModulos").style.display="none";
+ document.getElementById("resumoDashboard").style.display="none";
+ document.querySelectorAll(".module-section").forEach(secao=>{
+  secao.style.display=secao.dataset.modulo===modulo ? "block" : "none";
+ });
+ if(modulo==="calendario") renderizarCalendario();
+}
+
+async function mostrarAplicativo(){
+ loginScreen.style.display="none";
+ logoutButton.style.display="block";
+ document.querySelector("main").style.display="block";
+ mostrarInicio();
+ await carregarParticipantes();
+ await carregarEscalas();
+ await carregarAulas();
+}
+
+/* LOGIN */
+function mostrarLogin(){
+ codigoParticipanteAtual=null;
+ loginScreen.style.display="flex";
+ logoutButton.style.display="none";
+ document.getElementById("participantDashboard").style.display="none";
+ document.querySelector("main").style.display="block";
+}
+
+loginButton.addEventListener("click",async function(){
+ const email=document.getElementById("loginEmail").value.trim();
+ const senha=document.getElementById("loginPassword").value;
+
+ if(!email || !senha){loginStatus.textContent="Informe seu e-mail e sua senha.";return;}
+
+ loginButton.disabled=true;
+ loginStatus.textContent="Verificando acesso...";
+ const {data,error}=await supabaseClient.auth.signInWithPassword({email,password:senha});
+ loginButton.disabled=false;
+
+ if(error){loginStatus.textContent="Não foi possível entrar. Confira seus dados.";return;}
+
+ loginStatus.textContent="";
+ localStorage.removeItem(CHAVE_SESSAO_PARTICIPANTE);
+ codigoParticipanteAtual=null;
+ document.getElementById("participantDashboard").style.display="none";
+ document.querySelector("main").style.display="block";
+ await mostrarAplicativo();
+});
+
+function mostrarFormularioLogin(tipo){
+ const admin=tipo==="admin";
+ document.getElementById("adminLoginForm").style.display=admin ? "block" : "none";
+ document.getElementById("participantLoginForm").style.display=admin ? "none" : "block";
+ document.getElementById("adminTab").classList.toggle("secondary",!admin);
+ document.getElementById("participantTab").classList.toggle("secondary",admin);
+}
+
+function mostrarPerfilParticipante(membro){
+ const nome=membro?.full_name || "Participante";
+ document.getElementById("participantWelcome").textContent="Olá, "+nome+"!";
+ document.getElementById("participantAvatar").textContent=nome.trim().charAt(0).toUpperCase() || "☺";
+
+ const funcoes=Array.isArray(membro?.service_areas) ? membro.service_areas : [];
+ const tags=funcoes.map(f=>nomeFuncao(f)).filter(Boolean);
+ document.getElementById("participantProfileTags").innerHTML=tags.length
+  ? tags.map(t=>`<span class="profile-tag">${escaparHTML(t)}</span>`).join("")
+  : '<span class="profile-tag">Participante</span>';
+}
+
+async function entrarComoParticipante(){
+ const codigo=document.getElementById("participantCode").value.trim();
+ const status=document.getElementById("participantLoginStatus");
+ const botao=document.getElementById("participantLoginButton");
+
+ if(!/^[0-9]{4}$/.test(codigo)){status.textContent="Digite os 4 números do seu código de acesso.";return;}
+
+ botao.disabled=true;
+ status.textContent="Validando acesso...";
+
+ try{
+  const {data,error}=await supabaseClient.rpc("participant_login",{p_access_code:codigo});
+  if(error) throw error;
+  if(!data || data.ok!==true){status.textContent="Código inválido ou participante inativo.";return;}
+
+  codigoParticipanteAtual=codigo;
+  localStorage.setItem(CHAVE_SESSAO_PARTICIPANTE,codigo);
+  status.textContent="";
+  loginScreen.style.display="none";
+  document.querySelector("main").style.display="none";
+  logoutButton.style.display="block";
+  document.getElementById("participantDashboard").style.display="block";
+
+  mostrarPerfilParticipante(data.member);
+  renderizarEscalasParticipante(data.schedules || []);
+  renderizarAulasParticipante(data.lessons || []);
+  await verificarNotificacoes();
+ }catch(error){
+  console.error(error);
+  status.textContent="Erro ao validar acesso: "+error.message;
+ }finally{
+  botao.disabled=false;
+ }
+}
+
+function renderizarEscalasParticipante(items){
+ const area=document.getElementById("participantSchedules");
+ const areaPregacoes=document.getElementById("participantPreachings");
+
+ const equipes={
+  "ea418f09-2188-4d06-b867-f43699249e4b":"Crianças",
+  "6423e95c-2906-44ef-81f6-02d8218cd763":"Diaconia",
+  "774f6c6c-8207-4d79-9b55-71c6bf08f9fa":"Jovens",
+  "11ba5527-f9b2-4dc2-a6c1-cd4240fc85c3":"Louvor",
+  "b9e2c7d1-6f43-4a82-9c51-7e2b5d8a4103":"Pregação",
+  "66bf421d-b764-4db4-bebf-b82e60ce3b89":"Mídia",
+  "34d982e8-60ed-40e7-a528-8f65f05e544d":"Outro",
+  "6a606018-6d2c-404c-81bd-88e86b8f9bf2":"Recepção"
+ };
+
+ const pregacoes=items.filter(e=>e.team_id===TEAM_PREGAÇÃO);
+ const outrasEscalas=items.filter(e=>e.team_id!==TEAM_PREGAÇÃO);
+
+ area.innerHTML=outrasEscalas.length ? outrasEscalas.map(e=>`
+  <div class="scale">
+   <strong>${escaparHTML(equipes[e.team_id] || "Equipe")}</strong>
+   <p>📅 ${escaparHTML(formatarData(e.event_date))}</p>
+   <p>🎤 Função: ${escaparHTML(e.role_name || "Integrante")}</p>
+   <p>${escaparHTML(e.description || "")}</p>
+  </div>`).join("") : "Você ainda não possui outras escalas futuras.";
+
+ areaPregacoes.innerHTML=pregacoes.length ? pregacoes.map(e=>`
+  <div class="scale">
+   <strong>🎤 Pregação</strong>
+   <p>📅 Data: ${escaparHTML(formatarData(e.event_date))}</p>
+   <p>${escaparHTML(e.description || "Você está escalado para trazer a pregação.")}</p>
+  </div>`).join("") : "Você não possui pregações futuras cadastradas.";
+}
+
+function renderizarAulasParticipante(items){
+ const area=document.getElementById("participantLessons");
+ const hoje=dataLocalISO();
+ const futuras=items.filter(a=>a.lesson_date>=hoje);
+
+ if(!futuras.length){area.textContent="Você não tem aulas futuras cadastradas como professor.";return;}
+
+ area.innerHTML=futuras.map(a=>{
+  const criancas=a.lesson_type==="criancas";
+  const tipo=criancas ? "Crianças" : "Jovens";
+  const classe=criancas ? "study-children" : "study-youth";
+
+  return `<div class="scale ${classe}">
+   <h3>${criancas ? "🟢" : "🔵"} Aula de ${tipo}</h3>
+   <p>📅 Data: ${escaparHTML(formatarData(a.lesson_date))}</p>
+   <p>📖 Assunto: ${escaparHTML(a.subject || "Não informado")}</p>
+   <p>${escaparHTML(a.description || "")}</p>
+  </div>`;
+ }).join("");
+}
+
+document.getElementById("participantLoginButton").addEventListener("click",entrarComoParticipante);
+document.getElementById("participantCode").addEventListener("keydown",e=>{
+ if(e.key==="Enter") entrarComoParticipante();
+});
+
+async function sair(){
+ localStorage.removeItem(CHAVE_SESSAO_PARTICIPANTE);
+ codigoParticipanteAtual=null;
+ await supabaseClient.auth.signOut();
+ mostrarLogin();
+}
+
+async function verificarLogin(){
+ const {data,error}=await supabaseClient.auth.getSession();
+
+ if(!error && data.session){
+  localStorage.removeItem(CHAVE_SESSAO_PARTICIPANTE);
+  await mostrarAplicativo();
+  return;
+ }
+
+ const codigoSalvo=localStorage.getItem(CHAVE_SESSAO_PARTICIPANTE);
+ if(codigoSalvo && /^[0-9]{4}$/.test(codigoSalvo)){
+  try{
+   const {data,error}=await supabaseClient.rpc("participant_login",{p_access_code:codigoSalvo});
+   if(!error && data && data.ok===true){
+    codigoParticipanteAtual=codigoSalvo;
+    loginScreen.style.display="none";
+    document.querySelector("main").style.display="none";
+    logoutButton.style.display="block";
+    document.getElementById("participantDashboard").style.display="block";
+    mostrarPerfilParticipante(data.member);
+    renderizarEscalasParticipante(data.schedules || []);
+    renderizarAulasParticipante(data.lessons || []);
+    await verificarNotificacoes();
+    return;
+   }
+  }catch(error){
+   console.error("Erro ao restaurar sessão:",error);
+  }
+  localStorage.removeItem(CHAVE_SESSAO_PARTICIPANTE);
+ }
+
+ mostrarLogin();
+}
+
+window.addEventListener("online",async()=>{
+ await sincronizarPendentes();
+ await carregarEscalas();
+});
+
+atualizar();
+registrarServiceWorker();
+verificarLogin();
+</script>
+</body>
+</html>
+```
