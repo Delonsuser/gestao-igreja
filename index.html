@@ -207,7 +207,7 @@ footer{text-align:center;padding:25px;color:#64748b;font-size:12px}
 <div id="memberSelection" class="member-list empty">Entre no aplicativo para carregar os participantes.</div>
 <label>Descrição / Observações</label>
 <textarea id="descricao" rows="2" placeholder="Ex.: Vocal, teclado e violão"></textarea>
-<p class="study-note">O lembrete está configurado com antecedência de 2 dias no cadastro. O envio automático depende da rotina de notificações do servidor.</p>
+<p class="study-note">Lembretes automáticos: 15, 7 e 2 dias antes da data do culto.</p>
 <button onclick="salvar()">Salvar escala</button>
 <hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0">
 <h2>📅 Próximas escalas de Louvor</h2>
@@ -449,6 +449,14 @@ const partes = String(data).split("-");
 return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : data;
 }
 
+/* Remove prefixos antigos de função que eram gravados indevidamente na descrição. */
+function limparDescricaoEscala(descricao){
+return String(descricao ?? "")
+.trim()
+.replace(/^(?:pregar|ministrar|tocar)(?:\s*-\s*|\s*$)/i, "")
+.trim();
+}
+
 function formatarDataCompleta(data){
 if(!data) return "Data não informada";
 const partes=String(data).split("-").map(Number);
@@ -645,7 +653,7 @@ team_id:teamId,
 event_date:e.data,
 event_time:null,
 participants:e.pessoas,
-description:(e.funcao || "Ministrar")+(e.descricao ? " - "+e.descricao : ""),
+description:limparDescricaoEscala(e.descricao) || null,
 reminder_days:2
 }).select("id").single();
 
@@ -734,7 +742,7 @@ equipe:equipesNomes[r.team_id] || "Outro",
 data:r.event_date,hora:r.event_time || null,
 pessoas:r.participants || pessoasEscala.map(m=>m.full_name).join(", "),
 participantes:pessoasEscala.map(m=>({id:m.id,full_name:m.full_name,phone:m.phone})),
-descricao:r.description || "",funcao
+descricao:limparDescricaoEscala(r.description || ""),funcao
 };
 });
 
@@ -801,7 +809,7 @@ if(!escala){botao.disabled=false;status.textContent="Pregação não encontrada.
 
 const {error:erroEscala}=await supabaseClient.from("schedules").update({
 event_date:data,participants:membro.full_name,
-description:"Pregar"+(descricao ? " - "+descricao : ""),reminder_days:2
+description:descricao || null,reminder_days:2
 }).eq("id",escala.supabaseId);
 
 if(erroEscala){botao.disabled=false;status.textContent="Erro ao atualizar pregação: "+erroEscala.message;return;}
@@ -818,7 +826,7 @@ if(erroInserir){botao.disabled=false;status.textContent="Erro ao vincular o preg
 Object.assign(escala,{
 data,pessoas:membro.full_name,
 participantes:[{id:membro.id,full_name:membro.full_name,phone:membro.phone}],
-descricao:"Pregar"+(descricao ? " - "+descricao : ""),
+descricao:descricao || "",
 funcao:"Pregar",syncStatus:"synced"
 });
 
@@ -860,7 +868,7 @@ pregacaoEditando=id;
 const participante=escala.participantes?.[0];
 document.getElementById("preacherSelect").value=participante?.id || "";
 document.getElementById("preachingDate").value=escala.data;
-document.getElementById("preachingDescription").value=String(escala.descricao || "").replace(/^Pregar\s*-\s*/,"");
+document.getElementById("preachingDescription").value=limparDescricaoEscala(escala.descricao);
 document.getElementById("preachingSaveButton").textContent="Salvar alterações";
 document.getElementById("preachingCancelButton").style.display="inline-block";
 document.getElementById("preachingStatus").textContent="Editando pregação.";
@@ -893,16 +901,18 @@ document.getElementById("equipes").textContent=new Set(escalas.map(e=>e.equipe))
 document.getElementById("lembretes").textContent=futuras.length;
 
 function cartaoEscala(e){
+const ehPregacao=e.equipe==="Pregação";
+const descricaoLimpa=limparDescricaoEscala(e.descricao);
 return `<div class="scale">
 <strong>${escaparHTML(e.equipe)}</strong>
 <p>📅 ${escaparHTML(formatarData(e.data))}</p>
-<p>🎤 Função: ${escaparHTML(e.funcao || "Ministrar")}</p>
+${!ehPregacao ? `<p>🎤 Função: ${escaparHTML(e.funcao || "Ministrar")}</p>` : ""}
 <p>👥 ${escaparHTML(e.pessoas)}</p>
-<p>${escaparHTML(e.descricao || "")}</p>
-<p>🔔 Parâmetro de lembrete: 2 dias antes (envio depende da automação do servidor).</p>
+${descricaoLimpa ? `<p>📝 ${escaparHTML(descricaoLimpa)}</p>` : ""}
+<p>🔔 Lembretes automáticos: ${ehPregacao ? "15, 7 e 2 dias" : "15, 7 e 2 dias"} antes.</p>
 <p>${e.syncStatus==="synced" || e.supabaseId ? "☁️ Sincronizada" : "📱 Aguardando sincronização"}</p>
 <div class="actions">
-${e.equipe==="Pregação" ? `<button onclick="editarPregacao('${e.id}')">Editar</button>` : ""}
+${ehPregacao ? `<button onclick="editarPregacao('${e.id}')">Editar</button>` : ""}
 <button class="secondary" onclick="excluir('${e.id}')">Excluir</button>
 </div>
 </div>`;
@@ -1121,7 +1131,7 @@ return `<div class="scale ${classe}">
 <p>📖 Assunto: ${escaparHTML(aula.subject || "Não informado")}</p>
 <p>${escaparHTML(aula.description || "")}</p>
 ${passado ? "" : `
-<p>🔔 Lembrete previsto: 2 dias antes (envio depende da automação do servidor).</p>
+<p>🔔 Lembretes automáticos: 20, 7 e 2 dias antes.</p>
 <div class="actions">
 <button onclick="editarAula('${aula.id}')">Editar</button>
 <button class="secondary" onclick="excluirAula('${aula.id}')">Excluir</button>
@@ -1352,7 +1362,7 @@ conteudo+=eventos.map(e=>{
 const cor=e.tipo==="Louvor" ? "#2563eb" : e.tipo==="Pregação" ? "#ea580c" : "#16a34a";
 return `<div class="scale" style="border-left:5px solid ${cor}">
 <strong>${escaparHTML(e.titulo)}</strong>
-${e.funcao ? `<p>Função: ${escaparHTML(e.funcao)}</p>` : ""}
+${e.tipo!=="Pregação" && e.funcao ? `<p>Função: ${escaparHTML(e.funcao)}</p>` : ""}
 <p>👥 ${escaparHTML(e.pessoas || "Participantes não informados")}</p>
 ${e.descricao ? `<p>${escaparHTML(e.descricao)}</p>` : ""}
 </div>`;
