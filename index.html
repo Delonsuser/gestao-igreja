@@ -66,6 +66,8 @@ footer{text-align:center;padding:25px;color:#64748b;font-size:12px}
 .service-option{display:flex;align-items:center;gap:9px;padding:13px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;cursor:pointer}
 .service-option input{width:18px;height:18px;margin:0;accent-color:#1d4ed8}
 .service-option span{font-size:14px}
+.calendar-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.calendar-home-label{display:inline-flex;align-items:center;padding:7px 11px;border-radius:30px;background:#eff6ff;color:#1e40af;font-size:11px;font-weight:bold}
 .calendar-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}
 .calendar-top h3{margin:0;text-transform:capitalize;font-size:19px}
 .calendar-nav{display:flex;gap:7px}
@@ -123,7 +125,37 @@ footer{text-align:center;padding:25px;color:#64748b;font-size:12px}
  .participant-dashboard{padding:12px}
  .participant-hero{padding:20px}
 }
+
 @media(min-width:600px){.module-nav{grid-template-columns:repeat(3,1fr)}}
+/* ACABAMENTO VISUAL DO PAINEL */
+body{background:#f4f6fb;color:#172033;font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+header{background:linear-gradient(120deg,#101d43 0%,#1d3674 58%,#3157a4 100%);padding:28px max(20px,calc((100% - 1120px)/2));border-radius:0 0 24px 24px;box-shadow:0 10px 28px #17255420}
+header h1{font-size:25px;letter-spacing:-.4px}
+main{max-width:1120px;padding:22px}
+.card,.panel{border:1px solid #e8edf5;border-radius:17px;box-shadow:0 5px 18px #1725540a}
+.panel{padding:22px;margin-top:20px}
+.dashboard-card{min-height:112px;position:relative;text-align:left;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.dashboard-card:hover,.dashboard-card:focus-visible{transform:translateY(-3px);border-color:#9bb6ed;box-shadow:0 10px 24px #1d4ed817;outline:none}
+.dashboard-card strong{font-size:28px;color:#172554}
+.dashboard-card small{display:block;margin-top:7px;color:#64748b;font-size:12px}
+.module-button{border-radius:16px;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.module-button:hover,.module-button:focus-visible{transform:translateY(-3px);border-color:#9bb6ed;box-shadow:0 10px 24px #1d4ed817;outline:none}
+button{transition:filter .15s ease,transform .15s ease}
+button:hover{filter:brightness(.97)}
+.scale{background:#fff;border-color:#e7ecf4;border-radius:13px;padding:16px}
+.calendar-day{border-radius:11px;min-height:82px}
+.calendar-day.selected{border-color:#315fc0;background:#eef4ff}
+.calendar-detail{background:#f8faff;border-color:#e5ebf5}
+.participant-dashboard{max-width:900px}
+.participant-hero{background:linear-gradient(125deg,#101d43,#244b9a 72%,#416bc0);border-radius:22px;padding:30px}
+.participant-dashboard .panel{padding:22px}
+.participant-dashboard .scale{padding:18px}
+.participant-dashboard h2{color:#172554}
+.login-card{box-shadow:0 22px 60px #17255420}
+input:focus,select:focus,textarea:focus{outline:3px solid #dbeafe;border-color:#2563eb}
+button:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+@media(max-width:600px){main{padding:13px}.panel{padding:16px}.dashboard-card{min-height:100px}.calendar-day{min-height:62px}.participant-dashboard{padding:12px}.participant-hero{padding:20px}}
+
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -137,11 +169,11 @@ footer{text-align:center;padding:25px;color:#64748b;font-size:12px}
 
 <main>
 <div class="cards" id="resumoDashboard">
-<div class="card">🎵 Louvor<strong id="louvor">0</strong></div>
-<div class="card">🎤 Pregação<strong id="pregacoes">0</strong></div>
-<div class="card">👥 Equipes<strong id="equipes">0</strong></div>
-<div class="card">📅 Escalas<strong id="total">0</strong></div>
-<div class="card">📨 Lembretes<strong id="lembretes">0</strong></div>
+<div class="card dashboard-card" role="button" tabindex="0" onclick="abrirModulo('louvor')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirModulo('louvor')}">🎵 Louvor<strong id="louvor">0</strong><small>Ver escalas de Louvor</small></div>
+<div class="card dashboard-card" role="button" tabindex="0" onclick="abrirModulo('pregacao')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirModulo('pregacao')}">🎤 Pregação<strong id="pregacoes">0</strong><small>Ver escala de pregação</small></div>
+<div class="card dashboard-card" role="button" tabindex="0" onclick="abrirModulo('participantes')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirModulo('participantes')}">👥 Equipes<strong id="equipes">0</strong><small>Ver participantes</small></div>
+<div class="card dashboard-card" role="button" tabindex="0" onclick="abrirModulo('calendario')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirModulo('calendario')}">📅 Escalas<strong id="total">0</strong><small>Ver programação completa</small></div>
+<div class="card dashboard-card" role="button" tabindex="0" onclick="abrirModulo('calendario')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirModulo('calendario')}">📨 Lembretes<strong id="lembretes">0</strong><small>Ver próximos compromissos</small></div>
 </div>
 
 <section id="menuModulos" class="panel">
@@ -156,9 +188,11 @@ footer{text-align:center;padding:25px;color:#64748b;font-size:12px}
 </section>
 
 <!-- CALENDÁRIO ADMINISTRATIVO -->
-<section class="panel module-section" data-modulo="calendario">
-<button class="secondary module-back" onclick="mostrarInicio()">← Voltar ao início</button>
+<section id="calendarPanel" class="panel module-section" data-modulo="calendario">
+<div class="calendar-heading">
 <h2>🗓️ Calendário da igreja</h2>
+<span class="calendar-home-label">Programação mensal</span>
+</div>
 <p class="study-note">Visualize as escalas e aulas do mês. Selecione um dia para ver os detalhes.</p>
 <label>Mostrar no calendário</label>
 <select id="calendarFilter" class="calendar-filter" onchange="renderizarCalendario()">
@@ -207,7 +241,7 @@ footer{text-align:center;padding:25px;color:#64748b;font-size:12px}
 <div id="memberSelection" class="member-list empty">Entre no aplicativo para carregar os participantes.</div>
 <label>Descrição / Observações</label>
 <textarea id="descricao" rows="2" placeholder="Ex.: Vocal, teclado e violão"></textarea>
-<p class="study-note">Lembretes automáticos: 15, 7 e 2 dias antes da data do culto.</p>
+<p class="study-note">Lembrete configurado para 2 dias antes da data do culto.</p>
 <button onclick="salvar()">Salvar escala</button>
 <hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0">
 <h2>📅 Próximas escalas de Louvor</h2>
@@ -909,7 +943,7 @@ return `<div class="scale">
 ${!ehPregacao ? `<p>🎤 Função: ${escaparHTML(e.funcao || "Ministrar")}</p>` : ""}
 <p>👥 ${escaparHTML(e.pessoas)}</p>
 ${descricaoLimpa ? `<p>📝 ${escaparHTML(descricaoLimpa)}</p>` : ""}
-<p>🔔 Lembretes automáticos: ${ehPregacao ? "15, 7 e 2 dias" : "15, 7 e 2 dias"} antes.</p>
+<p>🔔 Lembrete configurado para 2 dias antes.</p>
 <p>${e.syncStatus==="synced" || e.supabaseId ? "☁️ Sincronizada" : "📱 Aguardando sincronização"}</p>
 <div class="actions">
 ${ehPregacao ? `<button onclick="editarPregacao('${e.id}')">Editar</button>` : ""}
@@ -1131,7 +1165,7 @@ return `<div class="scale ${classe}">
 <p>📖 Assunto: ${escaparHTML(aula.subject || "Não informado")}</p>
 <p>${escaparHTML(aula.description || "")}</p>
 ${passado ? "" : `
-<p>🔔 Lembretes automáticos: 20, 7 e 2 dias antes.</p>
+
 <div class="actions">
 <button onclick="editarAula('${aula.id}')">Editar</button>
 <button class="secondary" onclick="excluirAula('${aula.id}')">Excluir</button>
@@ -1407,16 +1441,23 @@ ${e.descricao ? `<p>${escaparHTML(e.descricao)}</p>` : ""}
 function mostrarInicio(){
 document.getElementById("menuModulos").style.display="block";
 document.getElementById("resumoDashboard").style.display="grid";
-document.querySelectorAll(".module-section").forEach(secao=>secao.style.display="none");
+document.querySelectorAll(".module-section").forEach(secao=>{
+secao.style.display=secao.id==="calendarPanel" ? "block" : "none";
+});
+renderizarCalendario();
 }
 
 function abrirModulo(modulo){
+if(modulo==="calendario"){
+mostrarInicio();
+document.getElementById("calendarPanel").scrollIntoView({behavior:"smooth",block:"start"});
+return;
+}
 document.getElementById("menuModulos").style.display="none";
 document.getElementById("resumoDashboard").style.display="none";
 document.querySelectorAll(".module-section").forEach(secao=>{
 secao.style.display=secao.dataset.modulo===modulo ? "block" : "none";
 });
-if(modulo==="calendario") renderizarCalendario();
 }
 
 async function mostrarAplicativo(){
@@ -1584,7 +1625,7 @@ const ehLouvor=e=>{
 const equipe=String(e.team_id || "").toLowerCase();
 const papel=normalizarChave(e.role_name || "");
 if(ehPregacao(e)) return false;
-return equipe===TEAM_LOUVOR.toLowerCase() || !equipe || papel.includes("ministr") || papel.includes("toc");
+return equipe===TEAM_LOUVOR.toLowerCase() || (!equipe && (papel.includes("ministr") || papel.includes("toc")));
 };
 
 /* A RPC já entrega as atividades vinculadas ao código do participante.
