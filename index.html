@@ -371,6 +371,40 @@ footer{color:#8793a7}
 @media(max-width:480px){.participant-agenda{padding:16px 12px;border-radius:16px}.participant-calendar-grid{gap:3px}.participant-calendar-day{min-height:56px;padding:6px 2px;border-radius:8px}.participant-calendar-day.selected{padding:5px 1px}.participant-calendar-weekday{font-size:10px}.participant-day-number{font-size:12px}.participant-calendar-top h3{font-size:16px}.participant-calendar-legend{gap:9px;font-size:11px}}
 
 
+/* CARTOES DE ATIVIDADES DO PARTICIPANTE — VISUAL LIMPO E DESTACADO */
+.participant-dashboard .participant-agenda-event{
+ position:relative;margin:12px 0 0;padding:17px 18px 16px 20px;border:1px solid #e7edf5;
+ border-left:5px solid #94a3b8;border-radius:15px;background:linear-gradient(145deg,#fff 0%,#fbfcff 100%);
+ box-shadow:0 5px 16px #1725540b;transition:transform .18s ease,box-shadow .18s ease;
+}
+.participant-dashboard .participant-agenda-event:hover{transform:translateY(-2px);box-shadow:0 9px 22px #17255412}
+.participant-dashboard .participant-agenda-event.louvor{border-left-color:#2874d0;background:linear-gradient(120deg,#f3f8ff,#fff 68%)}
+.participant-dashboard .participant-agenda-event.pregacao{border-left-color:#23945b;background:linear-gradient(120deg,#f1fbf5,#fff 68%)}
+.participant-dashboard .participant-agenda-event.estudo{border-left-color:#d94b4b;background:linear-gradient(120deg,#fff5f5,#fff 68%)}
+.participant-agenda-event .participant-kind{margin:0 0 8px;font-size:10px;letter-spacing:.5px;text-transform:uppercase}
+.participant-dashboard .participant-agenda-event strong{font-size:19px;line-height:1.3;letter-spacing:-.25px;margin:0 0 8px;color:#172554}
+.participant-event-date{display:flex;align-items:center;gap:7px;margin:7px 0;color:#46556d;font-size:13px;font-weight:700}
+.participant-event-time{display:inline-flex;align-items:center;gap:6px;margin:2px 0 7px;padding:6px 9px;border-radius:8px;background:#f1f5f9;color:#475569;font-size:12px;font-weight:700}
+.participant-event-note{margin:10px 0 0!important;padding:10px 12px;border-radius:10px;background:#f8fafc;color:#526176!important;font-size:13px!important;line-height:1.55!important}
+.participant-event-note b{display:block;margin-bottom:3px;color:#334155;font-size:11px;text-transform:uppercase;letter-spacing:.45px}
+.participant-dashboard .scale.participant-scale{position:relative;margin:13px 0;padding:19px 20px;border:1px solid #e7edf5;border-left:5px solid #cbd5e1;border-radius:15px;box-shadow:0 5px 16px #1725540b}
+.participant-dashboard .scale.participant-scale.louvor{border-left-color:#2874d0;background:linear-gradient(120deg,#f3f8ff,#fff 65%)}
+.participant-dashboard .scale.participant-scale.pregacao{border-left-color:#23945b;background:linear-gradient(120deg,#f1fbf5,#fff 65%)}
+.participant-dashboard .scale.participant-scale.estudo{border-left-color:#d94b4b;background:linear-gradient(120deg,#fff5f5,#fff 65%)}
+.participant-dashboard .participant-scale-title{display:block;margin:0 0 9px;color:#172554;font-size:21px;line-height:1.3;letter-spacing:-.35px}
+.participant-dashboard .participant-scale-type{display:inline-flex;align-items:center;margin-bottom:8px;padding:5px 9px;border-radius:20px;font-size:10px;font-weight:800;letter-spacing:.45px;text-transform:uppercase}
+.participant-scale-type.louvor{background:#e7f0ff;color:#245fae}.participant-scale-type.pregacao{background:#e5f6ec;color:#187447}.participant-scale-type.estudo{background:#ffebeb;color:#b93838}
+.participant-dashboard .participant-section-date{display:flex;align-items:center;width:fit-content;gap:7px;margin:8px 0 10px;padding:8px 11px;border-radius:9px;background:#fff;border:1px solid #e8edf5;color:#43536b;font-size:14px;font-weight:700}
+.participant-next-heading{margin:22px 0 4px;padding-top:17px;border-top:1px solid #e4eaf2;color:#172554;font-size:17px;font-weight:800}
+.participant-next-explainer{margin:0 0 10px;color:#718096;font-size:12px;line-height:1.5}
+.participant-selected-day-empty{padding:11px 12px;border-radius:10px;background:#fff;border:1px dashed #d8e1ee;color:#64748b;font-size:13px;line-height:1.5}
+@media(max-width:480px){
+ .participant-dashboard .participant-agenda-event{padding:15px 14px 14px 16px}
+ .participant-dashboard .participant-agenda-event strong{font-size:17px}
+ .participant-dashboard .participant-scale-title{font-size:19px}
+}
+
+
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1841,8 +1875,8 @@ botao.disabled=false;
 
 function obterEventosAgendaParticipante(){
 return [
-...agendaParticipanteEscalas.map(e=>({tipo:e._tipoAgenda,data:e._dataAgenda,titulo:e._tipoAgenda,horario:e.event_time || "",funcao:e.role_name || "",descricao:e.description || ""})),
-...agendaParticipanteAulas.map(a=>({tipo:"Estudo",data:a._dataAgenda,titulo:a.lesson_type==="criancas" ? "Estudo — Crianças" : "Estudo — Jovens",horario:"",funcao:"Professor",descricao:a.subject || a.description || ""}))
+...agendaParticipanteEscalas.map(e=>({tipo:e._tipoAgenda,data:e._dataAgenda,titulo:e._tipoAgenda==="Louvor"?(e.role_name || "Sua participação"):"Sua participação",horario:e.event_time || "",funcao:e.role_name || "",descricao:e.description || ""})),
+...agendaParticipanteAulas.map(a=>({tipo:"Estudo",data:a._dataAgenda,titulo:a.subject || (a.lesson_type==="criancas" ? "Estudo — Crianças" : "Estudo — Jovens"),horario:"",funcao:"Professor",descricao:a.description || ""}))
 ].filter(e=>/^\d{4}-\d{2}-\d{2}$/.test(e.data || "")).sort((a,b)=>(a.data+(a.horario||"")).localeCompare(b.data+(b.horario||"")));
 }
 
@@ -1883,20 +1917,30 @@ function renderizarDetalhesCalendarioParticipante(eventos=obterEventosAgendaPart
 const area=document.getElementById("participantCalendarDetails");
 if(!area) return;
 const dia=eventos.filter(e=>e.data===calendarioParticipanteDia);
-let html=`<h3>📅 ${escaparHTML(formatarDataCompleta(calendarioParticipanteDia))}</h3>`;
-if(!dia.length){
-const proximos=eventos.filter(e=>e.data>=dataLocalISO()).slice(0,3);
-html+='<p class="empty">Nenhuma atividade sua nesta data.</p>';
-if(proximos.length) html+='<p style="margin:12px 0 7px;color:#475569;font-size:12px;font-weight:800">SUAS PRÓXIMAS ATIVIDADES</p>'+proximos.map(e=>cartaoEventoAgendaParticipante(e)).join("");
-area.innerHTML=html;return;
+const dataSelecionada=escaparHTML(formatarDataCompleta(calendarioParticipanteDia));
+let html=`<h3>📅 Atividades do dia — ${dataSelecionada}</h3>`;
+if(dia.length){
+html+=dia.map(e=>cartaoEventoAgendaParticipante(e)).join("");
+}else{
+html+='<div class="participant-selected-day-empty">Você não tem atividade marcada para este dia. Escolha outra data no calendário ou confira os próximos compromissos abaixo.</div>';
 }
-area.innerHTML=html+dia.map(e=>cartaoEventoAgendaParticipante(e)).join("");
+const hoje=dataLocalISO();
+const proximos=eventos.filter(e=>e.data>=hoje).slice(0,4);
+html+='<h4 class="participant-next-heading">🗓️ Seus próximos compromissos</h4>';
+html+='<p class="participant-next-explainer">Aqui ficam suas próximas atividades cadastradas, organizadas da data mais próxima para a mais distante. Ao selecionar uma data no calendário, você pode consultar os detalhes daquele dia.</p>';
+if(proximos.length){
+html+=proximos.map(e=>cartaoEventoAgendaParticipante(e)).join("");
+}else{
+html+='<p class="empty">Você não tem novos compromissos futuros cadastrados no momento.</p>';
+}
+area.innerHTML=html;
 }
 
 function cartaoEventoAgendaParticipante(e){
 const classe=e.tipo==="Louvor"?"louvor":e.tipo==="Pregação"?"pregacao":"estudo";
 const icone=e.tipo==="Louvor"?"🎵":e.tipo==="Pregação"?"🎤":"📚";
-return `<div class="participant-agenda-event ${classe}"><span class="participant-kind ${classe}">${icone} ${escaparHTML(e.tipo)}</span><strong>${escaparHTML(e.titulo)}</strong>${e.horario?`<p>🕒 Horário: ${escaparHTML(String(e.horario).slice(0,5))}</p>`:""}${e.funcao?`<p>Função: ${escaparHTML(e.funcao)}</p>`:""}${e.descricao?`<p>${escaparHTML(e.descricao)}</p>`:""}</div>`;
+const titulo=e.titulo && e.titulo!==e.tipo ? e.titulo : (e.tipo==="Louvor"?(e.funcao || "Sua participação no Louvor"):e.tipo==="Pregação"?"Sua pregação":"Seu estudo");
+return `<article class="participant-agenda-event ${classe}"><span class="participant-kind ${classe}">${icone} ${escaparHTML(e.tipo)}</span><strong>${escaparHTML(titulo)}</strong><div class="participant-event-date">📅 ${escaparHTML(formatarDataCompleta(e.data))}</div>${e.horario?`<span class="participant-event-time">🕒 ${escaparHTML(String(e.horario).slice(0,5))}</span>`:""}${e.descricao?`<p class="participant-event-note"><b>Observação</b>${escaparHTML(e.descricao)}</p>`:""}</article>`;
 }
 
 function mudarMesCalendarioParticipante(direcao){
@@ -1955,21 +1999,22 @@ agendaParticipanteEscalas=[
 renderizarCalendarioParticipante();
 
 area.innerHTML=escalasLouvor.length ? escalasLouvor.map(e=>`
-<div class="scale participant-scale louvor">
-<strong>🎵 Louvor</strong>
+<article class="scale participant-scale louvor">
+<span class="participant-scale-type louvor">🎵 Louvor</span>
+<h3 class="participant-scale-title">${escaparHTML(e.role_name || "Sua participação no Louvor")}</h3>
 <div class="participant-section-date">📅 ${escaparHTML(e.event_date ? formatarDataCompleta(String(e.event_date).slice(0,10)) : "Data não informada")}</div>
-${e.event_time ? `<p>🕒 Horário: ${escaparHTML(String(e.event_time).slice(0,5))}</p>` : ""}
-<p>🎤 Função: ${escaparHTML(e.role_name || "Integrante")}</p>
-${e.description ? `<p>${escaparHTML(e.description)}</p>` : ""}
-</div>`).join("") : "Você ainda não possui escalas de Louvor vinculadas ao seu cadastro.";
+${e.event_time ? `<span class="participant-event-time">🕒 ${escaparHTML(String(e.event_time).slice(0,5))}</span>` : ""}
+${e.description ? `<p class="participant-event-note"><b>Observação</b>${escaparHTML(e.description)}</p>` : ""}
+</article>`).join("") : "Você ainda não possui escalas de Louvor vinculadas ao seu cadastro.";
 
 areaPregacoes.innerHTML=pregacoes.length ? pregacoes.map(e=>`
-<div class="scale participant-scale pregacao">
-<strong>🎤 Pregação</strong>
+<article class="scale participant-scale pregacao">
+<span class="participant-scale-type pregacao">🎤 Pregação</span>
+<h3 class="participant-scale-title">Sua participação</h3>
 <div class="participant-section-date">📅 ${escaparHTML(e.event_date ? formatarDataCompleta(String(e.event_date).slice(0,10)) : "Data não informada")}</div>
-${e.event_time ? `<p>🕒 Horário: ${escaparHTML(String(e.event_time).slice(0,5))}</p>` : ""}
-<p>${escaparHTML(e.description || "Você está escalado para trazer a pregação.")}</p>
-</div>`).join("") : "Você não possui pregações vinculadas ao seu cadastro.";
+${e.event_time ? `<span class="participant-event-time">🕒 ${escaparHTML(String(e.event_time).slice(0,5))}</span>` : ""}
+${e.description ? `<p class="participant-event-note"><b>Observação</b>${escaparHTML(e.description)}</p>` : ""}
+</article>`).join("") : "Você não possui pregações vinculadas ao seu cadastro.";
 }
 
 function renderizarAulasParticipante(items){
@@ -1988,12 +2033,12 @@ const criancas=a.lesson_type==="criancas";
 const tipo=criancas ? "Crianças" : "Jovens";
 const classe=criancas ? "study-children" : "study-youth";
 
-return `<div class="scale participant-scale estudo ${classe}">
-<h3>📚 Aula de ${tipo}</h3>
+return `<article class="scale participant-scale estudo ${classe}">
+<span class="participant-scale-type estudo">📚 Estudo</span>
+<h3 class="participant-scale-title">${escaparHTML(a.subject || ("Aula de "+tipo))}</h3>
 <div class="participant-section-date">📅 ${escaparHTML(a.lesson_date ? formatarDataCompleta(String(a.lesson_date).slice(0,10)) : "Data não informada")}</div>
-<p>📖 Assunto: ${escaparHTML(a.subject || "Não informado")}</p>
-${a.description ? `<p>${escaparHTML(a.description)}</p>` : ""}
-</div>`;
+${a.description ? `<p class="participant-event-note"><b>Observação</b>${escaparHTML(a.description)}</p>` : ""}
+</article>`;
 }).join("");
 }
 
