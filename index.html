@@ -334,6 +334,43 @@ footer{color:#8793a7}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 
+/* AGENDA PESSOAL DO PARTICIPANTE E IDENTIFICAÇÃO POR CORES */
+.participant-agenda{margin-top:22px;border:1px solid #e4eaf3;border-radius:20px;padding:22px;background:linear-gradient(180deg,#fff 0%,#fbfcff 100%);box-shadow:0 8px 24px #1725540b}
+.participant-agenda-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:15px}
+.participant-agenda-head h2{margin:0 0 5px;font-size:20px;color:#172554}
+.participant-agenda-head p{margin:0;color:#718096;font-size:13px;line-height:1.5}
+.participant-calendar-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 12px}
+.participant-calendar-top h3{margin:0;text-transform:capitalize;font-size:18px;color:#243451}
+.participant-calendar-top button{min-width:40px;padding:9px 13px;background:#eef3fb;color:#29436e;border:1px solid #dce5f2}
+.participant-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.participant-calendar-weekday{text-align:center;color:#8490a3;font-size:11px;font-weight:800;padding:7px 0}
+.participant-calendar-day{position:relative;min-width:0;min-height:66px;padding:8px 5px;border:1px solid #e8edf5;border-radius:11px;background:#fff;color:#27364f;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px}
+.participant-calendar-day.other{opacity:.3}
+.participant-calendar-day.selected{border:2px solid #456bb5;background:#f0f5ff;padding:7px 4px}
+.participant-calendar-day.today .participant-day-number{background:#172554;color:#fff;border-radius:50%;width:25px;height:25px;display:grid;place-items:center}
+.participant-day-number{font-size:13px;font-weight:800}
+.participant-day-dots{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;min-height:8px}
+.participant-day-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.participant-dot-louvor{background:#2874d0}.participant-dot-pregacao{background:#23945b}.participant-dot-estudo{background:#d94b4b}
+.participant-calendar-legend{display:flex;gap:13px;flex-wrap:wrap;margin:14px 0 4px;color:#66758c;font-size:12px}
+.participant-calendar-legend span{display:flex;align-items:center;gap:6px}
+.participant-calendar-detail{margin-top:15px;padding:16px;border:1px solid #e6ebf3;border-radius:14px;background:#f8faff}
+.participant-calendar-detail h3{margin:0 0 12px;color:#263754;font-size:15px}
+.participant-agenda-event{padding:12px 13px;margin-top:9px;border:1px solid #e5eaf2;border-left:5px solid #94a3b8;border-radius:11px;background:#fff}
+.participant-agenda-event.louvor{border-left-color:#2874d0}.participant-agenda-event.pregacao{border-left-color:#23945b}.participant-agenda-event.estudo{border-left-color:#d94b4b}
+.participant-agenda-event strong{display:block;color:#243451;font-size:14px;margin-bottom:5px}
+.participant-agenda-event p{margin:4px 0;color:#64748b;font-size:13px;line-height:1.5}
+.participant-kind{display:inline-flex;align-items:center;padding:5px 9px;margin-bottom:7px;border-radius:20px;font-size:11px;font-weight:800}
+.participant-kind.louvor{background:#eaf2ff;color:#245fae}.participant-kind.pregacao{background:#e8f7ef;color:#187447}.participant-kind.estudo{background:#fff0f0;color:#b93838}
+.participant-dashboard .scale.participant-scale{padding:18px 19px;border-left:5px solid #cbd5e1;background:#fff}
+.participant-dashboard .scale.participant-scale.louvor{border-left-color:#2874d0}
+.participant-dashboard .scale.participant-scale.pregacao{border-left-color:#23945b}
+.participant-dashboard .scale.participant-scale.estudo{border-left-color:#d94b4b}
+.participant-dashboard .scale.participant-scale>strong{font-size:16px;color:#243451}
+.participant-dashboard .participant-section-date{display:block;width:fit-content;margin:9px 0 10px;padding:9px 12px;font-size:15px}
+@media(max-width:480px){.participant-agenda{padding:16px 12px;border-radius:16px}.participant-calendar-grid{gap:3px}.participant-calendar-day{min-height:56px;padding:6px 2px;border-radius:8px}.participant-calendar-day.selected{padding:5px 1px}.participant-calendar-weekday{font-size:10px}.participant-day-number{font-size:12px}.participant-calendar-top h3{font-size:16px}.participant-calendar-legend{gap:9px;font-size:11px}}
+
+
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -567,6 +604,24 @@ footer{color:#8793a7}
 <h2>Seu perfil ainda não tem uma função vinculada</h2>
 <p class="empty">Peça à administração para conferir as funções cadastradas no seu perfil.</p>
 </section>
+<section id="participantCalendarSection" class="participant-agenda" style="display:none">
+<div class="participant-agenda-head">
+<div><h2>📅 Minha agenda</h2><p>Veja em quais dias você está escalado e selecione uma data para conferir os detalhes.</p></div>
+<span class="calendar-home-label">Somente suas atividades</span>
+</div>
+<div class="participant-calendar-top">
+<button type="button" onclick="mudarMesCalendarioParticipante(-1)" aria-label="Mês anterior">‹</button>
+<h3 id="participantCalendarMonthTitle">Mês</h3>
+<button type="button" onclick="mudarMesCalendarioParticipante(1)" aria-label="Próximo mês">›</button>
+</div>
+<div class="participant-calendar-grid" id="participantCalendarGrid"></div>
+<div class="participant-calendar-legend">
+<span><i class="participant-day-dot participant-dot-louvor"></i> Louvor</span>
+<span><i class="participant-day-dot participant-dot-pregacao"></i> Pregação</span>
+<span><i class="participant-day-dot participant-dot-estudo"></i> Estudo</span>
+</div>
+<div id="participantCalendarDetails" class="participant-calendar-detail"><h3>Próximas atividades</h3><p class="empty">Carregando sua agenda...</p></div>
+</section>
 <section class="panel" id="participantSchedulesSection">
 <h2>🎵 Minhas escalas</h2>
 <div id="participantSchedules" class="empty">Carregando suas escalas...</div>
@@ -604,6 +659,11 @@ let pregacaoEditando = null;
 let funcoesParticipanteAtual = [];
 let calendarioMes = new Date();
 let calendarioDiaSelecionado = dataLocalISO();
+let agendaParticipanteEscalas = [];
+let agendaParticipanteAulas = [];
+let calendarioParticipanteMes = new Date();
+let calendarioParticipanteDia = dataLocalISO();
+let calendarioParticipanteInicializado = false;
 
 const CHAVE_SESSAO_PARTICIPANTE = "gestaoIgrejaSessaoParticipante";
 let escalas = JSON.parse(localStorage.getItem("escalas") || "[]");
@@ -1693,6 +1753,11 @@ document.getElementById("participantLoginStatus").textContent="";
 /* MOSTRA SOMENTE AS ÁREAS CORRESPONDENTES ÀS FUNÇÕES DO PARTICIPANTE */
 function mostrarPerfilParticipante(membro, escalasRecebidas=[], aulasRecebidas=[]){
 const nome=membro?.full_name || "Participante";
+agendaParticipanteEscalas=[];
+agendaParticipanteAulas=[];
+calendarioParticipanteInicializado=false;
+calendarioParticipanteMes=new Date();
+calendarioParticipanteDia=dataLocalISO();
 document.getElementById("participantWelcome").textContent="Olá, "+nome+"!";
 document.getElementById("participantAvatar").textContent=nome.trim().charAt(0).toUpperCase() || "☺";
 
@@ -1726,6 +1791,7 @@ document.getElementById("participantSchedulesSection").style.display=temLouvor ?
 document.getElementById("participantPreachingsSection").style.display=temPregacao ? "block" : "none";
 document.getElementById("participantLessonsSection").style.display=temProfessor ? "block" : "none";
 document.getElementById("participantNoFunctions").style.display=(!temLouvor && !temPregacao && !temProfessor) ? "block" : "none";
+document.getElementById("participantCalendarSection").style.display=(temLouvor || temPregacao || temProfessor) ? "block" : "none";
 
 const atividades=[];
 if(temLouvor) atividades.push("suas escalas de Louvor");
@@ -1773,6 +1839,78 @@ botao.disabled=false;
 }
 }
 
+function obterEventosAgendaParticipante(){
+return [
+...agendaParticipanteEscalas.map(e=>({tipo:e._tipoAgenda,data:e._dataAgenda,titulo:e._tipoAgenda,horario:e.event_time || "",funcao:e.role_name || "",descricao:e.description || ""})),
+...agendaParticipanteAulas.map(a=>({tipo:"Estudo",data:a._dataAgenda,titulo:a.lesson_type==="criancas" ? "Estudo — Crianças" : "Estudo — Jovens",horario:"",funcao:"Professor",descricao:a.subject || a.description || ""}))
+].filter(e=>/^\d{4}-\d{2}-\d{2}$/.test(e.data || "")).sort((a,b)=>(a.data+(a.horario||"")).localeCompare(b.data+(b.horario||"")));
+}
+
+function renderizarCalendarioParticipante(){
+const grid=document.getElementById("participantCalendarGrid");
+if(!grid || document.getElementById("participantCalendarSection").style.display==="none") return;
+const eventos=obterEventosAgendaParticipante();
+const hoje=dataLocalISO();
+if(!calendarioParticipanteInicializado && eventos.length){
+const proximo=eventos.find(e=>e.data>=hoje);
+if(proximo){calendarioParticipanteDia=proximo.data;const p=proximo.data.split("-");calendarioParticipanteMes=new Date(Number(p[0]),Number(p[1])-1,1);}
+calendarioParticipanteInicializado=true;
+}
+const ano=calendarioParticipanteMes.getFullYear();
+const mes=calendarioParticipanteMes.getMonth();
+const primeiro=new Date(ano,mes,1);
+const ultimo=new Date(ano,mes+1,0);
+document.getElementById("participantCalendarMonthTitle").textContent=primeiro.toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
+const diasSemana=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+let html=diasSemana.map(d=>`<div class="participant-calendar-weekday">${d}</div>`).join("");
+const inicio=primeiro.getDay();
+const diasAnterior=new Date(ano,mes,0).getDate();
+for(let i=0;i<inicio;i++) html+=`<div class="participant-calendar-day other"><span class="participant-day-number">${diasAnterior-inicio+i+1}</span></div>`;
+for(let dia=1;dia<=ultimo.getDate();dia++){
+const data=`${ano}-${String(mes+1).padStart(2,"0")}-${String(dia).padStart(2,"0")}`;
+const doDia=eventos.filter(e=>e.data===data);
+const tipos=new Set(doDia.map(e=>e.tipo));
+const dots=[tipos.has("Louvor")?'<i class="participant-day-dot participant-dot-louvor"></i>':"",tipos.has("Pregação")?'<i class="participant-day-dot participant-dot-pregacao"></i>':"",tipos.has("Estudo")?'<i class="participant-day-dot participant-dot-estudo"></i>':""].join("");
+html+=`<button type="button" class="participant-calendar-day ${data===hoje?"today":""} ${data===calendarioParticipanteDia?"selected":""}" onclick="selecionarDiaCalendarioParticipante('${data}')"><span class="participant-day-number">${dia}</span><span class="participant-day-dots">${dots}</span></button>`;
+}
+const total=inicio+ultimo.getDate();
+for(let d=1;d<=(7-total%7)%7;d++) html+=`<div class="participant-calendar-day other"><span class="participant-day-number">${d}</span></div>`;
+grid.innerHTML=html;
+renderizarDetalhesCalendarioParticipante(eventos);
+}
+
+function renderizarDetalhesCalendarioParticipante(eventos=obterEventosAgendaParticipante()){
+const area=document.getElementById("participantCalendarDetails");
+if(!area) return;
+const dia=eventos.filter(e=>e.data===calendarioParticipanteDia);
+let html=`<h3>📅 ${escaparHTML(formatarDataCompleta(calendarioParticipanteDia))}</h3>`;
+if(!dia.length){
+const proximos=eventos.filter(e=>e.data>=dataLocalISO()).slice(0,3);
+html+='<p class="empty">Nenhuma atividade sua nesta data.</p>';
+if(proximos.length) html+='<p style="margin:12px 0 7px;color:#475569;font-size:12px;font-weight:800">SUAS PRÓXIMAS ATIVIDADES</p>'+proximos.map(e=>cartaoEventoAgendaParticipante(e)).join("");
+area.innerHTML=html;return;
+}
+area.innerHTML=html+dia.map(e=>cartaoEventoAgendaParticipante(e)).join("");
+}
+
+function cartaoEventoAgendaParticipante(e){
+const classe=e.tipo==="Louvor"?"louvor":e.tipo==="Pregação"?"pregacao":"estudo";
+const icone=e.tipo==="Louvor"?"🎵":e.tipo==="Pregação"?"🎤":"📚";
+return `<div class="participant-agenda-event ${classe}"><span class="participant-kind ${classe}">${icone} ${escaparHTML(e.tipo)}</span><strong>${escaparHTML(e.titulo)}</strong>${e.horario?`<p>🕒 Horário: ${escaparHTML(String(e.horario).slice(0,5))}</p>`:""}${e.funcao?`<p>Função: ${escaparHTML(e.funcao)}</p>`:""}${e.descricao?`<p>${escaparHTML(e.descricao)}</p>`:""}</div>`;
+}
+
+function mudarMesCalendarioParticipante(direcao){
+calendarioParticipanteMes=new Date(calendarioParticipanteMes.getFullYear(),calendarioParticipanteMes.getMonth()+direcao,1);
+calendarioParticipanteDia=`${calendarioParticipanteMes.getFullYear()}-${String(calendarioParticipanteMes.getMonth()+1).padStart(2,"0")}-01`;
+renderizarCalendarioParticipante();
+}
+
+function selecionarDiaCalendarioParticipante(data){
+calendarioParticipanteDia=data;
+const p=data.split("-");calendarioParticipanteMes=new Date(Number(p[0]),Number(p[1])-1,1);
+renderizarCalendarioParticipante();
+}
+
 function renderizarEscalasParticipante(items){
 const area=document.getElementById("participantSchedules");
 const areaPregacoes=document.getElementById("participantPreachings");
@@ -1810,9 +1948,14 @@ return equipe===TEAM_LOUVOR.toLowerCase() || (!equipe && (papel.includes("minist
 Não filtramos pela data novamente para não esconder registros por formato/fuso. */
 const escalasLouvor=funcoesParticipanteAtual.includes("louvor") ? atividades.filter(ehLouvor) : [];
 const pregacoes=funcoesParticipanteAtual.includes("pregacao") ? atividades.filter(ehPregacao) : [];
+agendaParticipanteEscalas=[
+...escalasLouvor.map(e=>({...e,_tipoAgenda:"Louvor",_dataAgenda:e.event_date ? String(e.event_date).slice(0,10) : ""})),
+...pregacoes.map(e=>({...e,_tipoAgenda:"Pregação",_dataAgenda:e.event_date ? String(e.event_date).slice(0,10) : ""}))
+];
+renderizarCalendarioParticipante();
 
 area.innerHTML=escalasLouvor.length ? escalasLouvor.map(e=>`
-<div class="scale">
+<div class="scale participant-scale louvor">
 <strong>🎵 Louvor</strong>
 <div class="participant-section-date">📅 ${escaparHTML(e.event_date ? formatarDataCompleta(String(e.event_date).slice(0,10)) : "Data não informada")}</div>
 ${e.event_time ? `<p>🕒 Horário: ${escaparHTML(String(e.event_time).slice(0,5))}</p>` : ""}
@@ -1821,7 +1964,7 @@ ${e.description ? `<p>${escaparHTML(e.description)}</p>` : ""}
 </div>`).join("") : "Você ainda não possui escalas de Louvor vinculadas ao seu cadastro.";
 
 areaPregacoes.innerHTML=pregacoes.length ? pregacoes.map(e=>`
-<div class="scale">
+<div class="scale participant-scale pregacao">
 <strong>🎤 Pregação</strong>
 <div class="participant-section-date">📅 ${escaparHTML(e.event_date ? formatarDataCompleta(String(e.event_date).slice(0,10)) : "Data não informada")}</div>
 ${e.event_time ? `<p>🕒 Horário: ${escaparHTML(String(e.event_time).slice(0,5))}</p>` : ""}
@@ -1835,6 +1978,8 @@ const hoje=dataLocalISO();
 const futuras=funcoesParticipanteAtual.includes("professor")
 ? (Array.isArray(items) ? items : []).filter(a=>!a.lesson_date || String(a.lesson_date).slice(0,10)>=hoje).sort((a,b)=>String(a.lesson_date || "9999-12-31").localeCompare(String(b.lesson_date || "9999-12-31")))
 : [];
+agendaParticipanteAulas=futuras.map(a=>({...a,_tipoAgenda:"Estudo",_dataAgenda:a.lesson_date ? String(a.lesson_date).slice(0,10) : ""}));
+renderizarCalendarioParticipante();
 
 if(!futuras.length){area.textContent="Você não tem aulas futuras cadastradas como professor.";return;}
 
@@ -1843,8 +1988,8 @@ const criancas=a.lesson_type==="criancas";
 const tipo=criancas ? "Crianças" : "Jovens";
 const classe=criancas ? "study-children" : "study-youth";
 
-return `<div class="scale ${classe}">
-<h3>${criancas ? "🟢" : "🔵"} Aula de ${tipo}</h3>
+return `<div class="scale participant-scale estudo ${classe}">
+<h3>📚 Aula de ${tipo}</h3>
 <div class="participant-section-date">📅 ${escaparHTML(a.lesson_date ? formatarDataCompleta(String(a.lesson_date).slice(0,10)) : "Data não informada")}</div>
 <p>📖 Assunto: ${escaparHTML(a.subject || "Não informado")}</p>
 ${a.description ? `<p>${escaparHTML(a.description)}</p>` : ""}
