@@ -428,6 +428,22 @@ footer{color:#8793a7}
 #logoutButton{width:48px;height:38px;padding:0!important;border-radius:11px!important;font-size:13px}
 @media(max-width:600px){#shareAppButton{top:9px;right:66px;width:36px;height:36px}#logoutButton{top:9px!important;right:10px!important;width:48px;height:36px}}
 
+
+/* GERENCIAMENTO DE ADMINISTRADORES */
+.admin-access-note{padding:13px 15px;border:1px solid #dbeafe;border-radius:12px;background:#f5f9ff;color:#475569;font-size:13px;line-height:1.55;margin:12px 0 18px}
+.admin-access-list{display:grid;gap:10px;margin-top:14px}
+.admin-access-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;border:1px solid #e2e8f0;border-radius:13px;background:#fff}
+.admin-access-info{min-width:0;display:grid;gap:4px}
+.admin-access-info strong{color:#172554;font-size:14px;overflow-wrap:anywhere}
+.admin-access-info span{font-size:12px;color:#64748b;overflow-wrap:anywhere}
+.admin-access-tag{display:inline-flex;width:max-content;padding:3px 8px;border-radius:20px;background:#eaf2ff;color:#2451a2;font-size:10px;font-weight:800}
+.admin-access-tag.inactive{background:#f1f5f9;color:#64748b}
+.admin-access-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.admin-access-actions button{padding:8px 10px;font-size:12px;white-space:nowrap}
+.admin-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.admin-form-grid .admin-field-full{grid-column:1/-1}
+@media(max-width:600px){.admin-access-item{align-items:flex-start;flex-direction:column}.admin-access-actions{justify-content:flex-start}.admin-form-grid{grid-template-columns:1fr}}
+
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -456,6 +472,7 @@ footer{color:#8793a7}
 <button class="module-button" onclick="abrirModulo('pregacao')"><span>🎤</span><strong>Pregação</strong><small>Escala do pregador</small></button>
 <button class="module-button" onclick="abrirModulo('estudos')"><span>📚</span><strong>Estudos</strong><small>Aulas de Jovens e Crianças</small></button>
 <button class="module-button" onclick="abrirModulo('participantes')"><span>👥</span><strong>Participantes</strong><small>Cadastros e funções</small></button>
+<button class="module-button" id="adminManagementNav" style="display:none" onclick="abrirModulo('administradores')"><span>🔐</span><strong>Administradores</strong><small>Gerenciar acessos ao aplicativo</small></button>
 </div>
 </section>
 
@@ -574,6 +591,25 @@ footer{color:#8793a7}
 <hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0">
 <h3>Participantes cadastrados</h3>
 <div id="memberList" class="empty">Entre no aplicativo para carregar os participantes.</div>
+</section>
+
+<!-- ADMINISTRADORES -->
+<section class="panel module-section" id="adminManagementSection" data-modulo="administradores" style="display:none">
+<button class="secondary module-back" onclick="mostrarInicio()">← Voltar ao início</button>
+<h2>🔐 Gerenciar administradores</h2>
+<p class="admin-access-note">Somente o administrador principal pode acessar esta área. Administradores adicionais podem usar todas as funções do Gestão Igreja, mas não podem gerenciar outros administradores.</p>
+<h3>➕ Adicionar administrador</h3>
+<div class="admin-form-grid">
+<div class="admin-field-full"><label for="newAdminName">Nome completo</label><input id="newAdminName" type="text" autocomplete="name" placeholder="Nome do administrador"></div>
+<div class="admin-field-full"><label for="newAdminEmail">E-mail de acesso</label><input id="newAdminEmail" type="email" autocomplete="email" placeholder="email@exemplo.com"></div>
+<div class="admin-field-full"><label for="newAdminPassword">Senha de acesso</label><input id="newAdminPassword" type="password" autocomplete="new-password" placeholder="Defina uma senha com pelo menos 8 caracteres"></div>
+</div>
+<p class="study-note">Combine a senha com a pessoa por um canal seguro. Ela poderá entrar usando o e-mail e essa senha.</p>
+<button type="button" id="createAdminButton" onclick="salvarNovoAdministrador()">Cadastrar administrador</button>
+<p id="adminManagementStatus" class="empty" aria-live="polite"></p>
+<hr style="border:0;border-top:1px solid #e2e8f0;margin:20px 0">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><h3 style="margin:0">Administradores cadastrados</h3><button type="button" class="secondary" onclick="carregarAdministradores()">Atualizar lista</button></div>
+<div id="adminAccessList" class="admin-access-list empty">Carregando administradores...</div>
 </section>
 
 <!-- ESTUDOS -->
@@ -722,6 +758,8 @@ let agendaParticipanteAulas = [];
 let calendarioParticipanteMes = new Date();
 let calendarioParticipanteDia = dataLocalISO();
 let calendarioParticipanteInicializado = false;
+let usuarioAdminAtual = null;
+let papelAdminAtual = null;
 
 const CHAVE_SESSAO_PARTICIPANTE = "gestaoIgrejaSessaoParticipante";
 let escalas = JSON.parse(localStorage.getItem("escalas") || "[]");
@@ -1792,9 +1830,27 @@ document.getElementById("resumoDashboard").style.display="none";
 document.querySelectorAll(".module-section").forEach(secao=>{
 secao.style.display=secao.dataset.modulo===modulo ? "block" : "none";
 });
+if(modulo==="administradores") carregarAdministradores();
 }
 
 async function mostrarAplicativo(){
+const {data:authData,error:authError}=await supabaseClient.auth.getUser();
+if(authError || !authData?.user){
+await supabaseClient.auth.signOut();
+mostrarLogin();
+return;
+}
+const {data:perfil,error:perfilError}=await supabaseClient
+.from("app_admins").select("role,active").eq("user_id",authData.user.id).maybeSingle();
+if(perfilError || !perfil || perfil.active!==true || !["principal","admin"].includes(perfil.role)){
+await supabaseClient.auth.signOut();
+mostrarLogin();
+loginStatus.textContent="Esta conta não possui acesso administrativo ativo ao Gestão Igreja.";
+return;
+}
+usuarioAdminAtual=authData.user;
+papelAdminAtual=perfil.role;
+document.getElementById("adminManagementNav").style.display=papelAdminAtual==="principal" ? "flex" : "none";
 loginScreen.style.display="none";
 logoutButton.style.display="block";
 shareAppButton.style.display="flex";
@@ -1809,6 +1865,9 @@ await carregarAulas();
 function mostrarLogin(){
 codigoParticipanteAtual=null;
 funcoesParticipanteAtual=[];
+usuarioAdminAtual=null;
+papelAdminAtual=null;
+document.getElementById("adminManagementNav").style.display="none";
 loginScreen.style.display="flex";
 logoutButton.style.display="none";
 shareAppButton.style.display="none";
@@ -1846,6 +1905,74 @@ document.getElementById("adminTab").classList.toggle("secondary",!admin);
 document.getElementById("participantTab").classList.toggle("secondary",admin);
 document.getElementById("loginStatus").textContent="";
 document.getElementById("participantLoginStatus").textContent="";
+}
+
+/* GERENCIAMENTO DE ADMINISTRADORES — SOMENTE O PRINCIPAL */
+async function chamarGerenciamentoAdmin(body){
+if(papelAdminAtual!=="principal") throw new Error("Somente o administrador principal pode gerenciar acessos.");
+const {data,error}=await supabaseClient.functions.invoke("admin-management",{body});
+if(error) throw error;
+if(!data || data.ok!==true) throw new Error(data?.error || "Não foi possível concluir a operação.");
+return data;
+}
+
+async function carregarAdministradores(){
+const lista=document.getElementById("adminAccessList");
+if(papelAdminAtual!=="principal") return;
+lista.textContent="Carregando administradores...";
+try{
+const data=await chamarGerenciamentoAdmin({action:"list"});
+if(!Array.isArray(data.admins) || !data.admins.length){lista.textContent="Nenhum administrador cadastrado.";return;}
+lista.innerHTML=data.admins.map(admin=>{
+const principal=admin.role==="principal";
+const status=admin.active ? "Ativo" : "Desativado";
+const tag=principal ? "Administrador principal" : "Administrador";
+const acoes=principal ? "" : `<div class="admin-access-actions"><button type="button" class="secondary" onclick="alterarStatusAdministrador(${JSON.stringify(admin.user_id)},${!admin.active})">${admin.active ? "Desativar" : "Reativar"}</button><button type="button" style="background:#dc2626" onclick="excluirAdministrador(${JSON.stringify(admin.user_id)},${JSON.stringify(admin.full_name || admin.email)})">Excluir</button></div>`;
+return `<article class="admin-access-item"><div class="admin-access-info"><strong>${escaparHTML(admin.full_name || "Administrador")}</strong><span>${escaparHTML(admin.email || "")}</span><span class="admin-access-tag ${admin.active ? "" : "inactive"}">${tag} · ${status}</span></div>${acoes}</article>`;
+}).join("");
+}catch(error){console.error(error);lista.textContent="Erro ao carregar administradores: "+error.message;}
+}
+
+async function salvarNovoAdministrador(){
+if(papelAdminAtual!=="principal") return;
+const nome=document.getElementById("newAdminName").value.trim();
+const email=document.getElementById("newAdminEmail").value.trim();
+const senha=document.getElementById("newAdminPassword").value;
+const status=document.getElementById("adminManagementStatus");
+const botao=document.getElementById("createAdminButton");
+if(!nome || !email || !senha){status.textContent="Preencha nome, e-mail e senha provisória.";return;}
+if(senha.length<8){status.textContent="A senha precisa ter pelo menos 8 caracteres.";return;}
+botao.disabled=true;status.textContent="Cadastrando administrador...";
+try{
+const data=await chamarGerenciamentoAdmin({action:"create",full_name:nome,email,password:senha});
+status.textContent=data.message || "Administrador cadastrado com sucesso.";
+document.getElementById("newAdminName").value="";
+document.getElementById("newAdminEmail").value="";
+document.getElementById("newAdminPassword").value="";
+await carregarAdministradores();
+}catch(error){console.error(error);status.textContent="Não foi possível cadastrar: "+error.message;}
+finally{botao.disabled=false;}
+}
+
+async function alterarStatusAdministrador(userId,active){
+if(papelAdminAtual!=="principal") return;
+const acao=active ? "reativar" : "desativar";
+if(!confirm("Deseja "+acao+" o acesso deste administrador?")) return;
+try{
+const data=await chamarGerenciamentoAdmin({action:"set_active",user_id:userId,active});
+alert(data.message || "Acesso atualizado.");
+await carregarAdministradores();
+}catch(error){console.error(error);alert("Não foi possível alterar o acesso: "+error.message);}
+}
+
+async function excluirAdministrador(userId,nome){
+if(papelAdminAtual!=="principal") return;
+if(!confirm("Tem certeza que deseja excluir o acesso de "+nome+"? Essa pessoa perderá o acesso administrativo e não poderá entrar novamente com essa conta.")) return;
+try{
+const data=await chamarGerenciamentoAdmin({action:"delete",user_id:userId});
+alert(data.message || "Administrador excluído.");
+await carregarAdministradores();
+}catch(error){console.error(error);alert("Não foi possível excluir o administrador: "+error.message);}
 }
 
 /* MOSTRA SOMENTE AS ÁREAS CORRESPONDENTES ÀS FUNÇÕES DO PARTICIPANTE */
@@ -1918,6 +2045,9 @@ if(error) throw error;
 if(!data || data.ok!==true){status.textContent="Código inválido ou participante inativo.";return;}
 
 codigoParticipanteAtual=codigo;
+usuarioAdminAtual=null;
+papelAdminAtual=null;
+document.getElementById("adminManagementNav").style.display="none";
 localStorage.setItem(CHAVE_SESSAO_PARTICIPANTE,codigo);
 status.textContent="";
 loginScreen.style.display="none";
@@ -2123,6 +2253,8 @@ async function sair(){
 localStorage.removeItem(CHAVE_SESSAO_PARTICIPANTE);
 codigoParticipanteAtual=null;
 funcoesParticipanteAtual=[];
+usuarioAdminAtual=null;
+papelAdminAtual=null;
 await supabaseClient.auth.signOut();
 mostrarLogin();
 }
