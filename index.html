@@ -617,8 +617,6 @@ footer{color:#8793a7}
 <h2>👥 Participantes</h2>
 <label>Nome completo</label>
 <input id="memberName" type="text" placeholder="Nome do participante">
-<label>Telefone com DDD</label>
-<input id="memberPhone" type="tel" placeholder="Ex.: 11999999999">
 <label>Funções na igreja</label>
 <p class="study-note">Marque todas as funções que essa pessoa pode exercer. Na escala de Louvor você ainda poderá escolher entre ministrar e tocar.</p>
 <div class="service-options">
@@ -1108,7 +1106,7 @@ const escala = {
 id:Date.now(),supabaseId:null,syncStatus:"pending",immediatePending:true,
 equipe:"Louvor",data,hora:null,
 pessoas:participantes.map(p => p.full_name).join(", "),
-participantes:participantes.map(p => ({id:p.id,full_name:p.full_name,phone:p.phone})),
+participantes:participantes.map(p => ({id:p.id,full_name:p.full_name})),
 descricao,funcao
 };
 
@@ -1204,7 +1202,7 @@ const {data:vinculos,error:erroVinculos}=await supabaseClient
 
 if(erroVinculos){console.error("Erro ao carregar integrantes:",erroVinculos.message);return;}
 
-const {data:membros}=await supabaseClient.from("members").select("id, full_name, phone");
+const {data:membros}=await supabaseClient.from("members").select("id, full_name");
 const mapaMembros=new Map((membros || []).map(m=>[m.id,m]));
 
 const equipesNomes={
@@ -1228,7 +1226,7 @@ id:r.id,supabaseId:r.id,syncStatus:"synced",
 equipe:equipesNomes[r.team_id] || "Outro",
 data:r.event_date,hora:r.event_time || null,
 pessoas:r.participants || pessoasEscala.map(m=>m.full_name).join(", "),
-participantes:pessoasEscala.map(m=>({id:m.id,full_name:m.full_name,phone:m.phone})),
+participantes:pessoasEscala.map(m=>({id:m.id,full_name:m.full_name})),
 descricao:limparDescricaoEscala(r.description || ""),funcao
 };
 });
@@ -1312,7 +1310,7 @@ if(erroInserir){botao.disabled=false;status.textContent="Erro ao vincular o preg
 
 Object.assign(escala,{
 data,pessoas:membro.full_name,
-participantes:[{id:membro.id,full_name:membro.full_name,phone:membro.phone}],
+participantes:[{id:membro.id,full_name:membro.full_name}],
 descricao:descricao || "",
 funcao:"Pregar",syncStatus:"synced"
 });
@@ -1328,7 +1326,7 @@ return;
 const nova={
 id:Date.now(),supabaseId:null,syncStatus:"pending",immediatePending:true,
 equipe:"Pregação",data,hora:null,pessoas:membro.full_name,
-participantes:[{id:membro.id,full_name:membro.full_name,phone:membro.phone}],
+participantes:[{id:membro.id,full_name:membro.full_name}],
 descricao,funcao:"Pregar"
 };
 
@@ -1423,7 +1421,7 @@ return;
 area.innerHTML=aptos.map(p=>`
 <label class="member-option">
 <input type="checkbox" class="member-check" value="${escaparHTML(p.id)}">
-<span>${escaparHTML(p.full_name)}<small>${escaparHTML(p.phone || "Sem telefone")}</small></span>
+<span>${escaparHTML(p.full_name)}</span>
 </label>`).join("");
 }
 
@@ -1472,7 +1470,6 @@ const etiquetas=funcoes.length
 
 return `<div class="scale">
 <strong>${escaparHTML(p.full_name)}</strong>
-<p>📱 ${escaparHTML(p.phone || "Sem telefone")}</p>
 <p>🔑 Código de acesso: <strong>${escaparHTML(p.access_code || "Não gerado")}</strong></p>
 <div style="margin:8px 0">${etiquetas}</div>
 <div class="actions">
@@ -1487,12 +1484,11 @@ return `<div class="scale">
 
 async function salvarParticipante(){
 const nome=document.getElementById("memberName").value.trim();
-const telefone=document.getElementById("memberPhone").value.trim();
 const funcoes=lerFuncoesFormulario();
 const status=document.getElementById("memberStatus");
 const botao=document.getElementById("memberSaveButton");
 
-if(!nome || !telefone){status.textContent="Preencha o nome e o telefone.";return;}
+if(!nome){status.textContent="Preencha o nome do participante.";return;}
 if(!funcoes.length){status.textContent="Marque pelo menos uma função para o participante.";return;}
 
 botao.disabled=true;
@@ -1501,11 +1497,11 @@ status.textContent="Salvando participante...";
 let resultado;
 if(participanteEditando){
 resultado=await supabaseClient.from("members")
-.update({full_name:nome,phone:telefone,service_areas:funcoes})
+.update({full_name:nome,service_areas:funcoes})
 .eq("id",participanteEditando);
 }else{
 resultado=await supabaseClient.from("members")
-.insert({full_name:nome,phone:telefone,active:true,service_areas:funcoes});
+.insert({full_name:nome,active:true,service_areas:funcoes});
 }
 
 botao.disabled=false;
@@ -1522,7 +1518,6 @@ if(error){alert("Erro ao buscar participante: "+error.message);return;}
 
 participanteEditando=id;
 document.getElementById("memberName").value=data.full_name;
-document.getElementById("memberPhone").value=data.phone || "";
 preencherFuncoesFormulario(data.service_areas || []);
 document.getElementById("memberSaveButton").textContent="Salvar alterações";
 document.getElementById("memberCancelButton").style.display="inline-block";
@@ -1533,7 +1528,6 @@ document.getElementById("memberName").scrollIntoView({behavior:"smooth",block:"c
 function cancelarEdicao(){
 participanteEditando=null;
 document.getElementById("memberName").value="";
-document.getElementById("memberPhone").value="";
 preencherFuncoesFormulario([]);
 document.getElementById("memberSaveButton").textContent="Cadastrar participante";
 document.getElementById("memberCancelButton").style.display="none";
