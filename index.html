@@ -12,7 +12,7 @@
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#1e293b}
+body{margin:0;padding-bottom:76px;font-family:Arial,sans-serif;background:#f1f5f9;color:#1e293b}
 header{background:#172554;color:white;padding:25px 20px;border-radius:0 0 20px 20px}
 header h1{margin:0;font-size:23px}
 header p{margin:8px 0 0;color:#cbd5e1}
@@ -419,14 +419,14 @@ footer{color:#8793a7}
 
 /* COMPARTILHAR: AÇÃO DISCRETA AO LADO DO BOTÃO SAIR */
 #shareAppButton{
-  display:none;align-items:center;justify-content:center;position:fixed;top:10px;right:69px;z-index:1000;
+  display:none;align-items:center;justify-content:center;position:fixed;bottom:14px;right:69px;top:auto;z-index:1000;
   width:38px;height:38px;padding:0;border:1px solid #dbe5f5;border-radius:11px;
   background:#fff;color:#244b91;font-size:19px;font-weight:700;
   box-shadow:0 4px 13px #17255420;cursor:pointer
 }
 #shareAppButton:hover{background:#f1f5ff;transform:translateY(-1px)}
 #logoutButton{width:48px;height:38px;padding:0!important;border-radius:11px!important;font-size:13px}
-@media(max-width:600px){#shareAppButton{top:9px;right:66px;width:36px;height:36px}#logoutButton{top:9px!important;right:10px!important;width:48px;height:36px}}
+@media(max-width:600px){#shareAppButton{bottom:14px;right:66px;top:auto;width:36px;height:36px}#logoutButton{bottom:14px!important;top:auto!important;right:10px!important;width:48px;height:36px}}
 
 
 /* GERENCIAMENTO DE ADMINISTRADORES */
@@ -443,6 +443,33 @@ footer{color:#8793a7}
 .admin-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 .admin-form-grid .admin-field-full{grid-column:1/-1}
 @media(max-width:600px){.admin-access-item{align-items:flex-start;flex-direction:column}.admin-access-actions{justify-content:flex-start}.admin-form-grid{grid-template-columns:1fr}}
+
+
+/* Navegação e gestão de administradores: interface compacta */
+.module-nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.module-button{min-height:94px;padding:13px 14px;border-radius:13px}
+.module-button span{font-size:23px;margin-bottom:6px}
+.module-button strong{font-size:14px}
+.module-button small{font-size:11px;line-height:1.35}
+.admin-access-item{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid #edf1f6}
+.admin-access-info{display:flex;flex-direction:column;gap:4px;min-width:0}
+.admin-access-info span{overflow-wrap:anywhere}
+.admin-link-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px}
+.admin-link-row select{width:auto;min-width:210px;max-width:100%;margin:0;padding:9px;font-size:13px}
+.admin-link-row button{padding:9px 12px;font-size:12px}
+.personal-agenda-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.personal-agenda-heading h2{margin:3px 0 5px}
+.personal-agenda-kicker{font-size:10px;font-weight:800;letter-spacing:1px;color:#647da5}
+.admin-agenda-notice{padding:14px;border:1px dashed #cbd5e1;border-radius:12px;background:#f8fafc;color:#64748b;font-size:14px;line-height:1.5}
+.admin-agenda-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0 20px}
+.admin-agenda-summary div{padding:13px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc}
+.admin-agenda-summary strong{display:block;font-size:22px;color:#172554}
+.admin-agenda-summary span{font-size:11px;color:#64748b}
+.admin-notify-panel{display:flex;flex-direction:column;gap:5px;margin:14px 0 20px;padding:15px;border:1px solid #dce7f5;border-radius:13px;background:#f7faff}.admin-notify-panel p{margin:5px 0}.admin-agenda-event{padding:14px;margin:9px 0;border:1px solid #e2e8f0;border-left:4px solid #2563eb;border-radius:11px;background:#fff}
+.admin-agenda-event.pregacao{border-left-color:#ea580c}.admin-agenda-event.estudo{border-left-color:#16a34a}
+.admin-agenda-event strong{display:block;margin:5px 0;color:#1e293b}
+.admin-agenda-event small{color:#64748b}
+@media(max-width:560px){.module-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.module-button{min-height:88px;padding:12px}.admin-access-item{align-items:flex-start;flex-direction:column}.admin-agenda-summary{gap:6px}.admin-agenda-summary div{padding:10px 8px}.admin-agenda-summary strong{font-size:19px}}
 
 </style>
 
@@ -472,6 +499,7 @@ footer{color:#8793a7}
 <button class="module-button" onclick="abrirModulo('pregacao')"><span>🎤</span><strong>Pregação</strong><small>Escala do pregador</small></button>
 <button class="module-button" onclick="abrirModulo('estudos')"><span>📚</span><strong>Estudos</strong><small>Aulas de Jovens e Crianças</small></button>
 <button class="module-button" onclick="abrirModulo('participantes')"><span>👥</span><strong>Participantes</strong><small>Cadastros e funções</small></button>
+<button class="module-button" onclick="abrirModulo('minha-agenda-admin')"><span>🗓️</span><strong>Minha agenda</strong><small>Minhas escalas e aulas</small></button>
 <button class="module-button" id="adminManagementNav" style="display:none" onclick="abrirModulo('administradores')"><span>🔐</span><strong>Administradores</strong><small>Gerenciar acessos ao aplicativo</small></button>
 </div>
 </section>
@@ -591,6 +619,14 @@ footer{color:#8793a7}
 <hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0">
 <h3>Participantes cadastrados</h3>
 <div id="memberList" class="empty">Entre no aplicativo para carregar os participantes.</div>
+</section>
+
+<!-- AGENDA PESSOAL DO ADMINISTRADOR -->
+<section class="panel module-section" id="adminPersonalAgendaSection" data-modulo="minha-agenda-admin" style="display:none">
+<button class="secondary module-back" onclick="mostrarInicio()">← Voltar ao início</button>
+<div class="personal-agenda-heading"><div><span class="personal-agenda-kicker">ÁREA PESSOAL</span><h2>🗓️ Minha agenda</h2><p class="study-note">Acompanhe suas participações sem precisar entrar com outro código.</p></div><button type="button" class="secondary" onclick="carregarMinhaAgendaAdmin()">Atualizar</button></div>
+<div id="adminAgendaLinkNotice" class="admin-agenda-notice">Sua conta ainda não está vinculada a um participante. Peça ao administrador principal para fazer o vínculo.</div>
+<div id="adminAgendaContent" style="display:none"><div class="admin-agenda-summary" id="adminAgendaSummary"></div><section class="admin-notify-panel"><div><strong>🔔 Avisos das suas atividades</strong><p class="study-note">Receba neste aparelho os lembretes das escalas e aulas vinculadas ao seu cadastro.</p></div><button type="button" id="adminEnableNotificationsButton" class="notification-button" onclick="ativarNotificacoesAdmin()">Ativar notificações</button><p id="adminNotificationStatus" class="notification-status" aria-live="polite">As notificações ainda não foram configuradas neste aparelho.</p></section><h3>Próximas atividades</h3><div id="adminAgendaList" class="empty">Carregando sua agenda...</div></div>
 </section>
 
 <!-- ADMINISTRADORES -->
@@ -736,7 +772,7 @@ footer{color:#8793a7}
 </div>
 
 <button id="shareAppButton" type="button" aria-label="Compartilhar aplicativo" title="Compartilhar aplicativo" onclick="compartilharAplicativo()">↗</button>
-<button id="logoutButton" style="display:none;position:fixed;top:10px;right:10px;z-index:1000;background:#dc2626" onclick="sair()">Sair</button>
+<button id="logoutButton" style="display:none;position:fixed;bottom:14px;right:14px;z-index:1000;background:#dc2626;box-shadow:0 5px 18px #17255433" onclick="sair()">Sair</button>
 
 <script>
 const supabaseUrl = "https://gxamrhgjfrurntytxjbg.supabase.co";
@@ -1831,6 +1867,7 @@ document.querySelectorAll(".module-section").forEach(secao=>{
 secao.style.display=secao.dataset.modulo===modulo ? "block" : "none";
 });
 if(modulo==="administradores") carregarAdministradores();
+if(modulo==="minha-agenda-admin") carregarMinhaAgendaAdmin();
 }
 
 async function mostrarAplicativo(){
@@ -1841,7 +1878,7 @@ mostrarLogin();
 return;
 }
 const {data:perfil,error:perfilError}=await supabaseClient
-.from("app_admins").select("role,active").eq("user_id",authData.user.id).maybeSingle();
+.from("app_admins").select("role,active,member_id").eq("user_id",authData.user.id).maybeSingle();
 if(perfilError || !perfil || perfil.active!==true || !["principal","admin"].includes(perfil.role)){
 await supabaseClient.auth.signOut();
 mostrarLogin();
@@ -1928,9 +1965,83 @@ const principal=admin.role==="principal";
 const status=admin.active ? "Ativo" : "Desativado";
 const tag=principal ? "Administrador principal" : "Administrador";
 const acoes=principal ? "" : `<div class="admin-access-actions"><button type="button" class="secondary" onclick="alterarStatusAdministrador(${JSON.stringify(admin.user_id)},${!admin.active})">${admin.active ? "Desativar" : "Reativar"}</button><button type="button" style="background:#dc2626" onclick="excluirAdministrador(${JSON.stringify(admin.user_id)},${JSON.stringify(admin.full_name || admin.email)})">Excluir</button></div>`;
-return `<article class="admin-access-item"><div class="admin-access-info"><strong>${escaparHTML(admin.full_name || "Administrador")}</strong><span>${escaparHTML(admin.email || "")}</span><span class="admin-access-tag ${admin.active ? "" : "inactive"}">${tag} · ${status}</span></div>${acoes}</article>`;
+const opcoesVinculo='<option value="">Sem vínculo de participante</option>'+participantesDisponiveis.map(p=>`<option value="${escaparHTML(p.id)}" ${admin.member_id===p.id?'selected':''}>${escaparHTML(p.full_name)}</option>`).join("");
+const vinculo=`<div class="admin-link-row"><select id="adminMember-${admin.user_id}" aria-label="Participante vinculado">${opcoesVinculo}</select><button type="button" class="secondary" onclick="vincularAgendaAdministrador(${JSON.stringify(admin.user_id)})">Vincular agenda</button></div>`;
+return `<article class="admin-access-item"><div class="admin-access-info"><strong>${escaparHTML(admin.full_name || "Administrador")}</strong><span>${escaparHTML(admin.email || "")}</span><span class="admin-access-tag ${admin.active ? "" : "inactive"}">${tag} · ${status}</span>${vinculo}</div>${acoes}</article>`;
 }).join("");
 }catch(error){console.error(error);lista.textContent="Erro ao carregar administradores: "+error.message;}
+}
+
+async function vincularAgendaAdministrador(userId){
+if(papelAdminAtual!=="principal") return;
+const select=document.getElementById("adminMember-"+userId);
+if(!select) return;
+try{
+const data=await chamarGerenciamentoAdmin({action:"link_member",user_id:userId,member_id:select.value || null});
+alert(data.message || "Vínculo atualizado.");
+await carregarAdministradores();
+if(usuarioAdminAtual?.id===userId) await carregarMinhaAgendaAdmin();
+}catch(error){alert("Não foi possível vincular: "+error.message);}
+}
+
+async function salvarInscricaoPushAdmin(subscription){
+const dados=subscription.toJSON();
+const {data,error}=await supabaseClient.rpc("save_admin_push_subscription",{p_endpoint:subscription.endpoint,p_p256dh:dados.keys.p256dh,p_auth:dados.keys.auth});
+if(error) throw error;
+if(!data || data.ok!==true) throw new Error(data?.error || "Não foi possível vincular as notificações.");
+}
+
+async function ativarNotificacoesAdmin(){
+const status=document.getElementById("adminNotificationStatus");
+const botao=document.getElementById("adminEnableNotificationsButton");
+if(!usuarioAdminAtual){status.textContent="Entre novamente como administrador.";return;}
+if(!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)){status.textContent="Este navegador não oferece suporte a notificações push.";return;}
+if(!window.isSecureContext){status.textContent="As notificações precisam de uma conexão segura HTTPS.";return;}
+if(Notification.permission==="denied"){status.textContent="As notificações estão bloqueadas nas configurações do navegador.";return;}
+botao.disabled=true;status.textContent="Preparando notificações...";
+try{
+if(Notification.permission!=="granted"){const permissao=await Notification.requestPermission();if(permissao!=="granted") throw new Error("A permissão para notificações não foi concedida.");}
+const registration=await registrarServiceWorker();if(!registration) throw new Error("Não foi possível iniciar o serviço de notificações.");
+let subscription=await registration.pushManager.getSubscription();
+if(!subscription) subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:base64UrlParaUint8Array(VAPID_PUBLIC_KEY)});
+await salvarInscricaoPushAdmin(subscription);
+status.textContent="✅ Notificações ativadas para as atividades vinculadas à sua conta.";botao.textContent="✅ Notificações ativadas";botao.disabled=true;
+}catch(error){console.error(error);status.textContent="Não foi possível ativar: "+error.message;botao.disabled=false;}
+}
+
+async function verificarNotificacoesAdmin(){
+const status=document.getElementById("adminNotificationStatus");const botao=document.getElementById("adminEnableNotificationsButton");
+if(!status || !botao) return;
+if(!("Notification" in window)){status.textContent="Este navegador não oferece suporte a notificações.";return;}
+if(Notification.permission==="denied"){status.textContent="As notificações estão bloqueadas nas configurações do navegador.";botao.textContent="Notificações bloqueadas";return;}
+try{const registration=await registrarServiceWorker();const subscription=registration?await registration.pushManager.getSubscription():null;
+if(subscription && Notification.permission==="granted"){await salvarInscricaoPushAdmin(subscription);status.textContent="✅ Notificações já estão ativadas neste aparelho.";botao.textContent="✅ Notificações ativadas";botao.disabled=true;}
+else{botao.disabled=false;botao.textContent="🔔 Ativar notificações";status.textContent="Ative para receber lembretes das atividades vinculadas à sua conta.";}
+}catch(error){console.warn("Não foi possível verificar notificações do administrador",error);botao.disabled=false;status.textContent="Toque em Ativar notificações para configurar este aparelho.";}
+}
+
+async function carregarMinhaAgendaAdmin(){
+const notice=document.getElementById("adminAgendaLinkNotice");
+const content=document.getElementById("adminAgendaContent");
+const list=document.getElementById("adminAgendaList");
+if(!usuarioAdminAtual) return;
+notice.style.display="block";content.style.display="none";notice.textContent="Verificando seu vínculo...";
+const {data:perfil,error:perfilError}=await supabaseClient.from("app_admins").select("member_id,full_name").eq("user_id",usuarioAdminAtual.id).maybeSingle();
+if(perfilError){notice.textContent="Não foi possível carregar seu perfil: "+perfilError.message;return;}
+if(!perfil?.member_id){notice.textContent="Sua conta ainda não está vinculada a um participante. O administrador principal deve abrir Administradores e selecionar seu cadastro em ‘Vincular agenda’.";return;}
+notice.style.display="none";content.style.display="block";list.textContent="Carregando suas atividades...";await verificarNotificacoesAdmin();
+const [assignRes,lessonRes]=await Promise.all([
+supabaseClient.from("assignments").select("role_name,schedule:schedules(id,event_date,event_time,description,team_id)").eq("member_id",perfil.member_id),
+supabaseClient.from("study_lessons").select("id,lesson_type,lesson_date,subject,description").eq("teacher_id",perfil.member_id)
+]);
+if(assignRes.error || lessonRes.error){list.textContent="Erro ao carregar agenda: "+(assignRes.error?.message || lessonRes.error?.message);return;}
+const eventos=[];
+(assignRes.data||[]).forEach(a=>{const sc=a.schedule;if(!sc)return;const preg=String(sc.team_id||"").toLowerCase()===TEAM_PREGAÇÃO.toLowerCase() || normalizarChave(a.role_name||"").includes("preg");eventos.push({tipo:preg?"Pregação":"Louvor",data:String(sc.event_date||"").slice(0,10),hora:sc.event_time||"",titulo:a.role_name||(preg?"Pregação":"Participação no Louvor"),descricao:sc.description||""});});
+(lessonRes.data||[]).forEach(a=>eventos.push({tipo:"Estudo",data:String(a.lesson_date||"").slice(0,10),hora:"",titulo:a.subject||(a.lesson_type==="criancas"?"Aula — Crianças":"Aula — Jovens"),descricao:a.description||""}));
+eventos.sort((a,b)=>(a.data+a.hora).localeCompare(b.data+b.hora));
+const hoje=dataLocalISO();const futuras=eventos.filter(e=>e.data>=hoje);
+document.getElementById("adminAgendaSummary").innerHTML=[['Louvor',eventos.filter(e=>e.tipo==='Louvor').length],['Pregação',eventos.filter(e=>e.tipo==='Pregação').length],['Estudos',eventos.filter(e=>e.tipo==='Estudo').length]].map(x=>`<div><strong>${x[1]}</strong><span>${x[0]}</span></div>`).join("");
+list.innerHTML=futuras.length?futuras.map(e=>`<article class="admin-agenda-event ${e.tipo==='Pregação'?'pregacao':e.tipo==='Estudo'?'estudo':''}"><small>${e.tipo==='Louvor'?'🎵':e.tipo==='Pregação'?'🎤':'📚'} ${e.tipo} · ${escaparHTML(formatarData(e.data))}${e.hora?' · '+escaparHTML(String(e.hora).slice(0,5)):''}</small><strong>${escaparHTML(e.titulo)}</strong>${e.descricao?`<small>${escaparHTML(e.descricao)}</small>`:''}</article>`).join(""):'<p class="empty">Você não tem atividades futuras cadastradas.</p>';
 }
 
 async function salvarNovoAdministrador(){
