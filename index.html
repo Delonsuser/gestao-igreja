@@ -416,6 +416,18 @@ footer{color:#8793a7}
 .participant-next-empty{padding:16px;border:1px dashed #cbd7e7;border-radius:13px;background:#fff;color:#64748b;font-size:13px;line-height:1.5}
 @media(max-width:640px){.participant-next-card{grid-template-columns:1fr;gap:13px;padding:16px}.participant-next-card-head h4{font-size:19px}}
 
+
+/* COMPARTILHAR: AÇÃO DISCRETA AO LADO DO BOTÃO SAIR */
+#shareAppButton{
+  display:none;align-items:center;justify-content:center;position:fixed;top:10px;right:69px;z-index:1000;
+  width:38px;height:38px;padding:0;border:1px solid #dbe5f5;border-radius:11px;
+  background:#fff;color:#244b91;font-size:19px;font-weight:700;
+  box-shadow:0 4px 13px #17255420;cursor:pointer
+}
+#shareAppButton:hover{background:#f1f5ff;transform:translateY(-1px)}
+#logoutButton{width:48px;height:38px;padding:0!important;border-radius:11px!important;font-size:13px}
+@media(max-width:600px){#shareAppButton{top:9px;right:66px;width:36px;height:36px}#logoutButton{top:9px!important;right:10px!important;width:48px;height:36px}}
+
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -687,6 +699,7 @@ footer{color:#8793a7}
 </section>
 </div>
 
+<button id="shareAppButton" type="button" aria-label="Compartilhar aplicativo" title="Compartilhar aplicativo" onclick="compartilharAplicativo()">↗</button>
 <button id="logoutButton" style="display:none;position:fixed;top:10px;right:10px;z-index:1000;background:#dc2626" onclick="sair()">Sair</button>
 
 <script>
@@ -719,6 +732,44 @@ const loginScreen = document.getElementById("loginScreen");
 const loginStatus = document.getElementById("loginStatus");
 const loginButton = document.getElementById("loginButton");
 const logoutButton = document.getElementById("logoutButton");
+const shareAppButton = document.getElementById("shareAppButton");
+
+async function compartilharAplicativo(){
+const url = window.location.origin + window.location.pathname;
+const titulo = "Gestão Igreja";
+const texto = "Conheça o Gestão Igreja! Um aplicativo para organizar e facilitar a administração da igreja. Acesse pelo link:";
+
+if(navigator.share){
+try{
+await navigator.share({title:titulo,text:texto,url});
+return;
+}catch(error){
+if(error && error.name === "AbortError") return;
+console.warn("Compartilhamento nativo indisponível:",error);
+}
+}
+
+try{
+if(navigator.clipboard && window.isSecureContext){
+await navigator.clipboard.writeText(url);
+}else{
+const campo=document.createElement("textarea");
+campo.value=url;
+campo.setAttribute("readonly","");
+campo.style.position="fixed";
+campo.style.opacity="0";
+document.body.appendChild(campo);
+campo.select();
+const copiou=document.execCommand("copy");
+campo.remove();
+if(!copiou) throw new Error("Não foi possível copiar automaticamente.");
+}
+alert("Link do Gestão Igreja copiado! Agora é só compartilhar pelo WhatsApp ou outro aplicativo.");
+}catch(error){
+console.error("Erro ao copiar o link:",error);
+window.prompt("Copie o link do Gestão Igreja:",url);
+}
+}
 
 function escaparHTML(valor){
 return String(valor ?? "").replace(/[&<>"']/g,function(c){
@@ -1746,6 +1797,7 @@ secao.style.display=secao.dataset.modulo===modulo ? "block" : "none";
 async function mostrarAplicativo(){
 loginScreen.style.display="none";
 logoutButton.style.display="block";
+shareAppButton.style.display="flex";
 document.querySelector("main").style.display="block";
 mostrarInicio();
 await carregarParticipantes();
@@ -1759,6 +1811,7 @@ codigoParticipanteAtual=null;
 funcoesParticipanteAtual=[];
 loginScreen.style.display="flex";
 logoutButton.style.display="none";
+shareAppButton.style.display="none";
 document.getElementById("participantDashboard").style.display="none";
 document.querySelector("main").style.display="block";
 }
@@ -1870,6 +1923,7 @@ status.textContent="";
 loginScreen.style.display="none";
 document.querySelector("main").style.display="none";
 logoutButton.style.display="block";
+shareAppButton.style.display="flex";
 document.getElementById("participantDashboard").style.display="block";
 
 mostrarPerfilParticipante(data.member, data.schedules || [], data.lessons || []);
@@ -2091,6 +2145,7 @@ codigoParticipanteAtual=codigoSalvo;
 loginScreen.style.display="none";
 document.querySelector("main").style.display="none";
 logoutButton.style.display="block";
+shareAppButton.style.display="flex";
 document.getElementById("participantDashboard").style.display="block";
 mostrarPerfilParticipante(data.member, data.schedules || [], data.lessons || []);
 renderizarEscalasParticipante(data.schedules || []);
