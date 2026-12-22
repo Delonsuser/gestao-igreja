@@ -477,6 +477,24 @@ footer{color:#8793a7}
 .admin-access-info .share-access-button{width:max-content;margin-top:7px}
 @media(max-width:600px){.share-access-button{white-space:normal}}
 
+
+/* REFINAMENTO DA TELA INICIAL — somente apresentação */
+#resumoDashboard{gap:14px;margin:8px 0 18px}
+#resumoDashboard .dashboard-card{min-height:142px;padding:20px 19px 17px;border-radius:20px;background:linear-gradient(145deg,#fff 0%,#f8faff 100%);border:1px solid #e3eaf6;box-shadow:0 8px 22px rgba(23,37,84,.055);overflow:hidden;font-size:14px;color:#52627d;font-weight:700}
+#resumoDashboard .dashboard-card:before{content:"";position:absolute;right:-28px;top:-34px;width:104px;height:104px;border-radius:50%;background:linear-gradient(135deg,#eaf1ff,#f5f8ff);opacity:.95}
+#resumoDashboard .dashboard-card strong{position:relative;z-index:1;margin-top:16px;font-size:34px;letter-spacing:-1.2px;color:#172554}
+#resumoDashboard .dashboard-card small{position:relative;z-index:1;font-size:12px;line-height:1.45}
+#menuModulos{padding:25px 24px 26px;border-radius:22px;background:linear-gradient(180deg,#fff,#fbfcff);box-shadow:0 10px 30px rgba(23,37,84,.06)}
+#menuModulos>h2{font-size:20px;letter-spacing:-.35px;color:#172554;margin:0 0 17px}
+.module-nav{gap:13px;margin-top:0}
+.module-button{min-height:132px;padding:19px 17px;border:1px solid #e6ebf4;border-radius:18px;background:linear-gradient(145deg,#fff 0%,#f9fbff 100%);box-shadow:0 5px 16px rgba(23,37,84,.045);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.module-button:hover{transform:translateY(-3px);border-color:#b9cbed;box-shadow:0 12px 25px rgba(37,74,145,.11)}
+.module-button span{width:43px;height:43px;display:flex;align-items:center;justify-content:center;margin:0 0 13px;border-radius:14px;background:#edf3ff;font-size:23px}
+.module-button strong{font-size:15px;letter-spacing:-.15px;color:#1b2b4c}
+.module-button small{font-size:12px;line-height:1.45;margin-top:5px}
+@media(min-width:850px){#resumoDashboard{grid-template-columns:repeat(5,minmax(0,1fr))}.module-nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){#menuModulos{padding:19px 15px;border-radius:18px}#resumoDashboard .dashboard-card{min-height:126px;padding:16px}#resumoDashboard .dashboard-card strong{font-size:29px}.module-button{min-height:116px;padding:14px}.module-button span{width:38px;height:38px;font-size:20px;margin-bottom:10px}}
+
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -505,7 +523,7 @@ footer{color:#8793a7}
 <button class="module-button" onclick="abrirModulo('pregacao')"><span>🎤</span><strong>Pregação</strong><small>Escala do pregador</small></button>
 <button class="module-button" onclick="abrirModulo('estudos')"><span>📚</span><strong>Estudos</strong><small>Aulas de Jovens e Crianças</small></button>
 <button class="module-button" onclick="abrirModulo('participantes')"><span>👥</span><strong>Participantes</strong><small>Cadastros e funções</small></button>
-<button class="module-button" onclick="abrirModulo('minha-agenda-admin')"><span>🗓️</span><strong>Minha agenda</strong><small>Minhas escalas e aulas</small></button>
+<button class="module-button" onclick="abrirModulo('minha-agenda-admin')"><span>🗓️</span><strong>Minha área</strong><small>Minha agenda de participante vinculada</small></button>
 <button class="module-button" id="adminManagementNav" style="display:none" onclick="abrirModulo('administradores')"><span>🔐</span><strong>Administradores</strong><small>Gerenciar acessos ao aplicativo</small></button>
 </div>
 </section>
@@ -838,6 +856,12 @@ alert("Mensagem de acesso copiada! Agora é só colar no WhatsApp ou em outro ap
 async function compartilharAcessoParticipante(id){
 const pessoa=participantesDisponiveis.find(p=>String(p.id)===String(id));
 if(!pessoa || pessoa.active!==true){alert("Este participante não está ativo ou não foi encontrado.");return;}
+/* Se o cadastro pertence a uma conta administrativa vinculada, compartilhar o login administrativo, nunca o código de participante. */
+try{
+const {data:admins,error}=await supabaseClient.from("app_admins").select("full_name,email,active,role").eq("member_id",pessoa.id).eq("active",true).limit(1);
+if(error){console.error("Falha ao verificar vínculo administrativo:",error);alert("Não foi possível confirmar se este participante está vinculado a um administrador. Por segurança, o código não será compartilhado. Tente novamente.");return;}
+if(Array.isArray(admins) && admins.length){if(!admins[0].email){alert("A conta administrativa vinculada não possui e-mail cadastrado.");return;}const admin=admins[0];await compartilharAcessoAdministrador(admin.full_name || pessoa.full_name || "Administrador",admin.email);return;}
+}catch(error){console.error("Falha ao verificar vínculo administrativo:",error);alert("Não foi possível verificar o vínculo administrativo. Por segurança, o código não será compartilhado.");return;}
 const codigo=String(pessoa.access_code || "").trim();
 if(!/^[0-9]{4}$/.test(codigo)){alert("Este participante ainda não possui um código de acesso válido. Gere um novo código antes de compartilhar.");return;}
 const url=window.location.origin+window.location.pathname+"#codigo="+encodeURIComponent(codigo);
@@ -1357,10 +1381,10 @@ const futuras=escalas.filter(e=>e.data>=hoje).sort((a,b)=>a.data.localeCompare(b
 const louvorFuturo=futuras.filter(e=>e.equipe==="Louvor");
 const pregacaoFutura=futuras.filter(e=>e.equipe==="Pregação");
 
-document.getElementById("total").textContent=escalas.length;
-document.getElementById("louvor").textContent=escalas.filter(e=>e.equipe==="Louvor").length;
-document.getElementById("pregacoes").textContent=escalas.filter(e=>e.equipe==="Pregação").length;
-document.getElementById("equipes").textContent=new Set(escalas.map(e=>e.equipe)).size;
+document.getElementById("total").textContent=futuras.length;
+document.getElementById("louvor").textContent=louvorFuturo.length;
+document.getElementById("pregacoes").textContent=pregacaoFutura.length;
+document.getElementById("equipes").textContent=new Set(futuras.map(e=>e.equipe)).size;
 document.getElementById("lembretes").textContent=futuras.length;
 
 function cartaoEscala(e){
@@ -2063,7 +2087,7 @@ const eventos=[];
 (lessonRes.data||[]).forEach(a=>eventos.push({tipo:"Estudo",data:String(a.lesson_date||"").slice(0,10),hora:"",titulo:a.subject||(a.lesson_type==="criancas"?"Aula — Crianças":"Aula — Jovens"),descricao:a.description||""}));
 eventos.sort((a,b)=>(a.data+a.hora).localeCompare(b.data+b.hora));
 const hoje=dataLocalISO();const futuras=eventos.filter(e=>e.data>=hoje);
-document.getElementById("adminAgendaSummary").innerHTML=[['Louvor',eventos.filter(e=>e.tipo==='Louvor').length],['Pregação',eventos.filter(e=>e.tipo==='Pregação').length],['Estudos',eventos.filter(e=>e.tipo==='Estudo').length]].map(x=>`<div><strong>${x[1]}</strong><span>${x[0]}</span></div>`).join("");
+document.getElementById("adminAgendaSummary").innerHTML=[['Louvor',futuras.filter(e=>e.tipo==='Louvor').length],['Pregação',futuras.filter(e=>e.tipo==='Pregação').length],['Estudos',futuras.filter(e=>e.tipo==='Estudo').length]].map(x=>`<div><strong>${x[1]}</strong><span>${x[0]}</span></div>`).join("");
 list.innerHTML=futuras.length?futuras.map(e=>`<article class="admin-agenda-event ${e.tipo==='Pregação'?'pregacao':e.tipo==='Estudo'?'estudo':''}"><small>${e.tipo==='Louvor'?'🎵':e.tipo==='Pregação'?'🎤':'📚'} ${e.tipo} · ${escaparHTML(formatarData(e.data))}${e.hora?' · '+escaparHTML(String(e.hora).slice(0,5)):''}</small><strong>${escaparHTML(e.titulo)}</strong>${e.descricao?`<small>${escaparHTML(e.descricao)}</small>`:''}</article>`).join(""):'<p class="empty">Você não tem atividades futuras cadastradas.</p>';
 }
 
