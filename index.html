@@ -471,6 +471,12 @@ footer{color:#8793a7}
 .admin-agenda-event small{color:#64748b}
 @media(max-width:560px){.module-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.module-button{min-height:88px;padding:12px}.admin-access-item{align-items:flex-start;flex-direction:column}.admin-agenda-summary{gap:6px}.admin-agenda-summary div{padding:10px 8px}.admin-agenda-summary strong{font-size:19px}}
 
+/* COMPARTILHAMENTO DE ACESSO INDIVIDUAL */
+.share-access-button{background:#eaf2ff!important;color:#244b91!important;border:1px solid #d6e4ff!important;box-shadow:none!important;padding:9px 12px!important;font-size:12px!important}
+.share-access-button:hover{background:#dceaff!important}
+.admin-access-info .share-access-button{width:max-content;margin-top:7px}
+@media(max-width:600px){.share-access-button{white-space:normal}}
+
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -809,42 +815,57 @@ const logoutButton = document.getElementById("logoutButton");
 const shareAppButton = document.getElementById("shareAppButton");
 
 async function compartilharAplicativo(){
-const url = window.location.origin + window.location.pathname;
-const titulo = "Gestão Igreja";
-const texto = "Conheça o Gestão Igreja! Um aplicativo para organizar e facilitar a administração da igreja. Acesse pelo link:";
+const url=window.location.origin+window.location.pathname;
+await compartilharConteudo("Gestão Igreja","Conheça o Gestão Igreja! Um aplicativo para organizar e facilitar a administração da igreja. Acesse pelo link:",url);
+}
 
+async function compartilharConteudo(titulo,texto,url){
+const mensagem=texto+"\n\n"+url;
 if(navigator.share){
-try{
-await navigator.share({title:titulo,text:texto,url});
-return;
-}catch(error){
-if(error && error.name === "AbortError") return;
-console.warn("Compartilhamento nativo indisponível:",error);
+try{await navigator.share({title:titulo,text:texto,url});return;}
+catch(error){if(error && error.name==="AbortError") return;console.warn("Compartilhamento nativo indisponível:",error);}
 }
+try{
+if(navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(mensagem);
+else{
+const campo=document.createElement("textarea");campo.value=mensagem;campo.setAttribute("readonly","");campo.style.position="fixed";campo.style.opacity="0";document.body.appendChild(campo);campo.select();
+const copiou=document.execCommand("copy");campo.remove();if(!copiou) throw new Error("Não foi possível copiar automaticamente.");
+}
+alert("Mensagem de acesso copiada! Agora é só colar no WhatsApp ou em outro aplicativo.");
+}catch(error){console.error("Erro ao compartilhar acesso:",error);window.prompt("Copie a mensagem de acesso:",mensagem);}
 }
 
-try{
-if(navigator.clipboard && window.isSecureContext){
-await navigator.clipboard.writeText(url);
-}else{
-const campo=document.createElement("textarea");
-campo.value=url;
-campo.setAttribute("readonly","");
-campo.style.position="fixed";
-campo.style.opacity="0";
-document.body.appendChild(campo);
-campo.select();
-const copiou=document.execCommand("copy");
-campo.remove();
-if(!copiou) throw new Error("Não foi possível copiar automaticamente.");
-}
-alert("Link do Gestão Igreja copiado! Agora é só compartilhar pelo WhatsApp ou outro aplicativo.");
-}catch(error){
-console.error("Erro ao copiar o link:",error);
-window.prompt("Copie o link do Gestão Igreja:",url);
-}
+async function compartilharAcessoParticipante(id){
+const pessoa=participantesDisponiveis.find(p=>String(p.id)===String(id));
+if(!pessoa || pessoa.active!==true){alert("Este participante não está ativo ou não foi encontrado.");return;}
+const codigo=String(pessoa.access_code || "").trim();
+if(!/^[0-9]{4}$/.test(codigo)){alert("Este participante ainda não possui um código de acesso válido. Gere um novo código antes de compartilhar.");return;}
+const url=window.location.origin+window.location.pathname+"#codigo="+encodeURIComponent(codigo);
+const texto="Olá, "+(pessoa.full_name || "tudo bem")+"!\n\nVocê já pode acessar sua área no Gestão Igreja. Toque no link abaixo; seu código de acesso já estará preenchido.\n\nCódigo de acesso: "+codigo;
+await compartilharConteudo("Seu acesso ao Gestão Igreja",texto,url);
 }
 
+async function compartilharAcessoAdministrador(nome,email){
+if(!email){alert("Este administrador não possui um e-mail cadastrado.");return;}
+const url=window.location.origin+window.location.pathname+"?admin=1&email="+encodeURIComponent(email);
+const texto="Olá, "+nome+"!\n\nVocê recebeu acesso administrativo ao Gestão Igreja. Acesse pelo link abaixo e entre com o e-mail cadastrado e a sua própria senha.\n\nE-mail de acesso: "+email+"\n\nPor segurança, a senha não é incluída nesta mensagem.";
+await compartilharConteudo("Seu acesso administrativo ao Gestão Igreja",texto,url);
+}
+
+function prepararAcessoCompartilhado(){
+const params=new URLSearchParams(window.location.search);
+const fragmento=new URLSearchParams(window.location.hash.replace(/^#/,""));
+const codigo=fragmento.get("codigo");
+const email=params.get("email");
+if(codigo && /^[0-9]{4}$/.test(codigo)){
+mostrarFormularioLogin("participant");
+const campo=document.getElementById("participantCode");if(campo) campo.value=codigo;
+}
+if(params.get("admin")==="1" && email){
+mostrarFormularioLogin("admin");
+const campo=document.getElementById("loginEmail");if(campo) campo.value=email;
+}
+}
 function escaparHTML(valor){
 return String(valor ?? "").replace(/[&<>"']/g,function(c){
 return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];
@@ -1433,6 +1454,7 @@ return `<div class="scale">
 <div class="actions">
 <button class="secondary" onclick="editarParticipante('${p.id}')">Editar</button>
 <button onclick="gerarNovoCodigo('${p.id}')">Gerar novo código</button>
+<button type="button" class="share-access-button" onclick='compartilharAcessoParticipante(${JSON.stringify(p.id)})'>↗ Compartilhar acesso</button>
 <button style="background:#dc2626" onclick="desativarParticipante('${p.id}')">Desativar</button>
 </div>
 </div>`;
@@ -1964,10 +1986,11 @@ lista.innerHTML=data.admins.map(admin=>{
 const principal=admin.role==="principal";
 const status=admin.active ? "Ativo" : "Desativado";
 const tag=principal ? "Administrador principal" : "Administrador";
-const acoes=principal ? "" : `<div class="admin-access-actions"><button type="button" class="secondary" onclick="alterarStatusAdministrador(${JSON.stringify(admin.user_id)},${!admin.active})">${admin.active ? "Desativar" : "Reativar"}</button><button type="button" style="background:#dc2626" onclick="excluirAdministrador(${JSON.stringify(admin.user_id)},${JSON.stringify(admin.full_name || admin.email)})">Excluir</button></div>`;
+const acoes=principal ? "" : `<div class="admin-access-actions"><button type="button" class="secondary" onclick='alterarStatusAdministrador(${JSON.stringify(admin.user_id)},${!admin.active})'>${admin.active ? "Desativar" : "Reativar"}</button><button type="button" style="background:#dc2626" onclick='excluirAdministrador(${JSON.stringify(admin.user_id)},${JSON.stringify(admin.full_name || admin.email)})'>Excluir</button></div>`;
+const compartilhar=admin.active ? `<button type="button" class="share-access-button" onclick='compartilharAcessoAdministrador(${JSON.stringify(admin.full_name || "Administrador")},${JSON.stringify(admin.email || "")})'>↗ Compartilhar acesso</button>` : "";
 const opcoesVinculo='<option value="">Sem vínculo de participante</option>'+participantesDisponiveis.map(p=>`<option value="${escaparHTML(p.id)}" ${admin.member_id===p.id?'selected':''}>${escaparHTML(p.full_name)}</option>`).join("");
 const vinculo=`<div class="admin-link-row"><select id="adminMember-${admin.user_id}" aria-label="Participante vinculado">${opcoesVinculo}</select><button type="button" class="secondary" onclick='vincularAgendaAdministrador(${JSON.stringify(admin.user_id)})'>Vincular agenda</button></div>`;
-return `<article class="admin-access-item"><div class="admin-access-info"><strong>${escaparHTML(admin.full_name || "Administrador")}</strong><span>${escaparHTML(admin.email || "")}</span><span class="admin-access-tag ${admin.active ? "" : "inactive"}">${tag} · ${status}</span>${vinculo}</div>${acoes}</article>`;
+return `<article class="admin-access-item"><div class="admin-access-info"><strong>${escaparHTML(admin.full_name || "Administrador")}</strong><span>${escaparHTML(admin.email || "")}</span><span class="admin-access-tag ${admin.active ? "" : "inactive"}">${tag} · ${status}</span>${vinculo}${compartilhar}</div>${acoes}</article>`;
 }).join("");
 }catch(error){console.error(error);lista.textContent="Erro ao carregar administradores: "+error.message;}
 }
@@ -2412,6 +2435,7 @@ await carregarEscalas();
 
 atualizar();
 registrarServiceWorker();
+prepararAcessoCompartilhado();
 verificarLogin();
 </script>
 </body>
