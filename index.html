@@ -670,27 +670,6 @@ body:not(.admin-app-active) #adminQuickAccess{display:none!important}
 #calendarUpcoming .admin-agenda-event.estudo{border-color:#d5eadb;border-left-color:#31945a;background:linear-gradient(115deg,#eff9f1,#fff 75%)}
 @media(max-width:600px){.admin-quick-access{right:12px;bottom:102px}.admin-quick-button{padding:10px 13px}.admin-next-toast{width:min(250px,calc(100vw - 34px))}}
 
-
-/* Menu do administrador: barra que se expande a partir da lateral */
-.admin-quick-access{width:58px;height:58px;overflow:visible}
-.admin-quick-menu{
- position:absolute;top:0;bottom:auto;right:66px;left:auto;
- display:grid;gap:7px;width:238px;max-width:calc(100vw - 82px);
- padding:10px;border:1px solid #dce6f4;border-radius:18px;
- background:rgba(255,255,255,.98);box-shadow:0 14px 36px #1725542b;
- opacity:0;transform:translateX(14px) scaleX(.88);transform-origin:right center;
- pointer-events:none;transition:opacity .22s ease,transform .22s ease;
- touch-action:pan-y;
-}
-.admin-quick-menu.open{opacity:1;transform:translateX(0) scaleX(1);pointer-events:auto}
-.admin-quick-access.dock-left .admin-quick-menu{left:66px;right:auto;transform-origin:left center;transform:translateX(-14px) scaleX(.88)}
-.admin-quick-access.dock-left .admin-quick-menu.open{transform:translateX(0) scaleX(1)}
-.admin-quick-access.opens-down .admin-quick-menu{top:0;bottom:auto}
-.admin-next-toast{z-index:2;animation:adminToastPulse 1.8s ease-in-out infinite}
-.admin-next-toast.show{animation:adminToastEnter .42s cubic-bezier(.2,.8,.2,1),adminToastPulse 1.8s ease-in-out .42s infinite}
-@keyframes adminToastEnter{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
-@keyframes adminToastPulse{0%,100%{box-shadow:0 14px 36px #17255422}50%{box-shadow:0 16px 38px #315da044}}
-
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1441,14 +1420,10 @@ const locaisPendentes=escalas.filter(e=>!e.supabaseId || e.syncStatus!=="synced"
 const remotas=(registros || []).map(r=>{
 const vinculosEscala=(vinculos || []).filter(a=>a.schedule_id===r.id);
 const pessoasEscala=vinculosEscala.map(a=>mapaMembros.get(a.member_id)).filter(Boolean);
-const funcoesEscala=vinculosEscala.map(a=>String(a.role_name||"").trim()).filter(Boolean);
-const funcao=funcoesEscala.join(", ") || "Ministrar";
-const papeisNormalizados=funcoesEscala.map(normalizarChave);
-const ehPregacao=String(r.team_id||"").toLowerCase()===TEAM_PREGAÇÃO.toLowerCase()
-  || papeisNormalizados.some(p=>p.includes("preg"));
-const ehLouvor=String(r.team_id||"").toLowerCase()===TEAM_LOUVOR.toLowerCase()
-  || papeisNormalizados.some(p=>p.includes("ministr") || p.includes("toc") || p.includes("louvor") || p.includes("vocal") || p.includes("instrument") || p.includes("musico"));
-const equipeDetectada=ehPregacao ? "Pregação" : (ehLouvor ? "Louvor" : (equipesNomes[String(r.team_id||"").toLowerCase()] || equipesNomes[r.team_id] || r.team_name || "Outro"));
+const funcao=vinculosEscala[0]?.role_name || "Ministrar";
+const equipeDetectada=(String(r.team_id||"").toLowerCase()===TEAM_PREGAÇÃO.toLowerCase() || vinculosEscala.some(a=>normalizarChave(a.role_name||"").includes("preg")))
+? "Pregação"
+: (equipesNomes[r.team_id] || "Outro");
 return {
 id:r.id,supabaseId:r.id,syncStatus:"synced",team_id:r.team_id || null,
 equipe:equipeDetectada,
@@ -1604,22 +1579,29 @@ const funcao=normalizarChave(escala?.funcao || escala?.role_name || "");
 const descricao=normalizarChave(escala?.descricao || escala?.description || "");
 const teamId=String(escala?.team_id || "").toLowerCase();
 if(teamId===TEAM_PREGAÇÃO.toLowerCase() || equipe.includes("preg") || funcao.includes("preg") || descricao.startsWith("pregacao") || descricao.startsWith("pregar")) return "Pregação";
-if(teamId===TEAM_LOUVOR.toLowerCase() || equipe.includes("louvor") || funcao.includes("ministrar") || funcao.includes("tocar") || funcao.includes("louvor") || funcao.includes("vocal") || funcao.includes("instrument") || funcao.includes("musico")) return "Louvor";
+if(teamId===TEAM_LOUVOR.toLowerCase() || equipe.includes("louvor") || funcao.includes("ministrar") || funcao.includes("tocar") || funcao.includes("louvor")) return "Louvor";
 return escala?.equipe || escala?.team_name || "Outro";
 }
 function atualizar(){
 const lista=document.getElementById("lista");
 const listaPregacao=document.getElementById("preachingList");
 const hoje=dataLocalISO();
-const futuras=escalas.filter(e=>String(e.data||"").slice(0,10)>=hoje).sort((a,b)=>String(a.data).localeCompare(String(b.data)));
+
+// Os cards e as listas mostram somente atividades de hoje em diante.
+const futuras=escalas.filter(e=>String(e.data||"").slice(0,10)>=hoje)
+.sort((a,b)=>String(a.data||"").localeCompare(String(b.data||"")));
 const louvorFuturo=futuras.filter(e=>identificarTipoEscala(e)==="Louvor");
 const pregacaoFutura=futuras.filter(e=>identificarTipoEscala(e)==="Pregação");
 const aulasFuturas=aulasEstudo.filter(a=>String(a.lesson_date||"").slice(0,10)>=hoje);
 
-document.getElementById("total").textContent=futuras.length;
-document.getElementById("louvor").textContent=louvorFuturo.length;
-document.getElementById("pregacoes").textContent=pregacaoFutura.length;
-document.getElementById("estudos").textContent=aulasFuturas.length;
+const totalEl=document.getElementById("total");
+const louvorEl=document.getElementById("louvor");
+const pregacaoEl=document.getElementById("pregacoes");
+const estudosEl=document.getElementById("estudos");
+if(totalEl) totalEl.textContent=futuras.length;
+if(louvorEl) louvorEl.textContent=louvorFuturo.length;
+if(pregacaoEl) pregacaoEl.textContent=pregacaoFutura.length;
+if(estudosEl) estudosEl.textContent=aulasFuturas.length;
 
 function cartaoEscala(e){
 const ehPregacao=identificarTipoEscala(e)==="Pregação";
@@ -1639,8 +1621,8 @@ ${ehPregacao ? `<button onclick="editarPregacao('${e.id}')">Editar</button>` : "
 </div>`;
 }
 
-lista.innerHTML=louvorFuturo.length ? louvorFuturo.map(cartaoEscala).join("") : '<p class="empty">Nenhuma escala futura de Louvor.</p>';
-listaPregacao.innerHTML=pregacaoFutura.length ? pregacaoFutura.map(cartaoEscala).join("") : '<p class="empty">Nenhuma pregação futura cadastrada.</p>';
+if(lista) lista.innerHTML=louvorFuturo.length ? louvorFuturo.map(cartaoEscala).join("") : '<p class="empty">Nenhuma escala futura de Louvor.</p>';
+if(listaPregacao) listaPregacao.innerHTML=pregacaoFutura.length ? pregacaoFutura.map(cartaoEscala).join("") : '<p class="empty">Nenhuma pregação futura cadastrada.</p>';
 renderizarCalendario();
 }
 
@@ -2143,7 +2125,7 @@ nav.querySelectorAll("button[data-nav]").forEach(botao=>botao.classList.toggle("
 
 function mostrarInicio(){
 if(document.body.classList.contains("admin-app-active")) atualizarNavegacaoAdmin("inicio");
-document.getElementById("menuModulos").style.display="block";
+document.getElementById("menuModulos").style.display="none";
 document.getElementById("resumoDashboard").style.display="grid";
 document.querySelectorAll(".module-section").forEach(secao=>{
 secao.style.display=secao.id==="calendarPanel" ? "block" : "none";
