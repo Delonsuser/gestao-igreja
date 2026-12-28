@@ -767,6 +767,33 @@ body:not(.admin-app-active) #adminQuickAccess{display:none!important}
 #participantRows .participant-details{padding:9px 13px 12px;background:#fcfcff}
 .participant-list-footer{display:flex;justify-content:center;margin:10px 0 2px}
 
+
+/* Ajustes solicitados: seletor suspenso do Louvor e listas futuras sempre visíveis */
+.member-dropdown{position:relative;width:100%;max-width:520px;margin:5px 0 14px}
+.member-dropdown-trigger{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px!important;border:1px solid #dce3ed!important;border-radius:12px!important;background:#fff!important;color:#24334d!important;text-align:left;font-size:14px;font-weight:500!important;box-shadow:0 1px 2px rgba(25,42,70,.025)!important}
+.member-dropdown-trigger:hover{border-color:#bdcadd!important;transform:none!important}
+.member-dropdown-chevron{color:#718096;font-size:17px;transition:transform .15s}
+.member-dropdown.is-open .member-dropdown-chevron{transform:rotate(180deg)}
+.member-dropdown-menu{position:absolute;z-index:30;top:calc(100% + 5px);left:0;right:0;padding:7px;border:1px solid #dce3ed;border-radius:13px;background:#fff;box-shadow:0 14px 32px rgba(24,39,71,.16)}
+.member-dropdown-menu[hidden]{display:none}
+.member-dropdown-list{max-height:235px;overflow:auto;display:grid;gap:2px}
+.member-dropdown-option{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;color:#34445e;font-size:13px;cursor:pointer}
+.member-dropdown-option:hover{background:#f4f7fb}
+.member-dropdown-option input{width:16px;height:16px;margin:0;accent-color:#356bb5;flex:none}
+.member-dropdown-empty{margin:0;padding:10px;color:#8491a3;font-size:12px}
+.module-section #lista,.module-section #preachingList,.module-section #studyUpcoming{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:8px;align-items:stretch}
+.module-section #lista .admin-agenda-event,.module-section #preachingList .admin-agenda-event,.module-section #studyUpcoming .admin-agenda-event{margin:0;padding:10px 12px;border-left-width:4px;border-radius:11px;box-shadow:0 2px 8px #17255409;min-width:0}
+.module-section #lista .admin-agenda-event.louvor{border-color:#d7e5ff;border-left-color:#2874d0;background:linear-gradient(115deg,#eff5ff,#fff 75%)}
+.module-section #lista .admin-agenda-event.pregacao,.module-section #preachingList .admin-agenda-event.pregacao{border-color:#f5dfc9;border-left-color:#e87924;background:linear-gradient(115deg,#fff4e9,#fff 75%)}
+.module-section #studyUpcoming .admin-agenda-event.estudo{border-color:#d5eadb;border-left-color:#31945a;background:linear-gradient(115deg,#eff9f1,#fff 75%)}
+.module-section .admin-agenda-event .upcoming-event-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.module-section .admin-agenda-event .upcoming-event-head strong{display:inline-block;margin:0;font-size:13px;line-height:1.3}
+.module-section .admin-agenda-event .upcoming-event-head small{font-size:11px;line-height:1.35;color:#64748b}
+.module-section .admin-agenda-event p{margin:4px 0 0;font-size:11px;line-height:1.35;color:#526176}
+.module-section .admin-agenda-event .actions{margin:9px 0 0;display:flex;flex-wrap:wrap;gap:7px}
+.module-section .admin-agenda-event .actions button{padding:7px 10px;font-size:11px}
+@media(max-width:600px){.module-section #lista,.module-section #preachingList,.module-section #studyUpcoming{grid-template-columns:1fr;gap:7px}.member-dropdown{max-width:none}}
+
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -837,13 +864,18 @@ body:not(.admin-app-active) #adminQuickAccess{display:none!important}
 </select>
 <label>Data do culto</label>
 <input type="date" id="data">
-<label for="memberSelection">Participantes do Louvor</label><select id="memberSelection" multiple size="4" aria-label="Selecione um ou mais participantes do Louvor"><option disabled>Entre no aplicativo para carregar os participantes.</option></select><p class="fold-hint">Selecione um ou mais nomes. Use Ctrl para marcar mais de um no computador.</p>
+<label for="memberDropdownButton">Participantes do Louvor</label>
+<div class="member-dropdown" id="memberDropdown">
+  <button type="button" id="memberDropdownButton" class="member-dropdown-trigger" aria-expanded="false" onclick="alternarDropdownLouvor()"><span id="memberDropdownLabel">Selecione os participantes</span><span class="member-dropdown-chevron">▾</span></button>
+  <div class="member-dropdown-menu" id="memberDropdownMenu" hidden><div class="member-dropdown-list" id="memberDropdownList"><p class="member-dropdown-empty">Entre no aplicativo para carregar os participantes.</p></div></div>
+  <select id="memberSelection" multiple aria-label="Participantes selecionados do Louvor" hidden></select>
+</div>
 <label>Descrição / Observações</label>
 <textarea id="descricao" rows="2" placeholder="Ex.: Vocal, teclado e violão"></textarea>
 <p class="study-note">Lembretes automáticos: 15, 7, 4 e 2 dias antes da data do culto.</p>
 <button onclick="salvar()">Salvar escala</button>
 <hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0">
-<details class="module-fold"><summary><span>📅 Próximas escalas de Louvor<span class="fold-hint">Lista resumida — abra para ver e gerenciar as escalas</span></span></summary><div class="module-fold-body"><div id="lista" class="empty">Nenhuma escala cadastrada.</div></div></details>
+<h3>📅 Próximas escalas de Louvor</h3><div id="lista" class="empty">Nenhuma escala cadastrada.</div>
 </section>
 
 <!-- PREGAÇÃO -->
@@ -864,7 +896,7 @@ body:not(.admin-app-active) #adminQuickAccess{display:none!important}
 </div>
 <p id="preachingStatus" class="empty"></p>
 <hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0">
-<details class="module-fold"><summary><span>📅 Próximas pregações<span class="fold-hint">Abra para consultar e gerenciar as próximas datas</span></span></summary><div class="module-fold-body"><div id="preachingList" class="empty">Nenhuma pregação cadastrada.</div></div></details>
+<h3>📅 Próximas pregações</h3><div id="preachingList" class="empty">Nenhuma pregação cadastrada.</div>
 </section>
 
 <!-- PARTICIPANTES -->
@@ -954,7 +986,7 @@ body:not(.admin-app-active) #adminQuickAccess{display:none!important}
 </div>
 <p id="studyStatus" class="empty"></p>
 <hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0">
-<details class="module-fold"><summary><span>📅 Próximas aulas<span class="fold-hint">Abra para consultar e gerenciar as aulas</span></span></summary><div class="module-fold-body"><div id="studyUpcoming" class="empty">Carregando aulas...</div></div></details>
+<h3>📅 Próximas aulas</h3><div id="studyUpcoming" class="empty">Carregando aulas...</div>
 <hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0">
 <h3>📖 Histórico de aulas</h3>
 <p class="study-note">Aulas realizadas nos últimos 12 meses.</p>
@@ -1409,6 +1441,8 @@ escalas.push(escala);
 localStorage.setItem("escalas",JSON.stringify(escalas));
 document.getElementById("descricao").value="";
 Array.from(document.getElementById("memberSelection").options).forEach(o => o.selected=false);
+document.querySelectorAll("#memberDropdownList input[type=checkbox]").forEach(c=>c.checked=false);
+atualizarTextoDropdownLouvor();
 document.getElementById("funcaoLouvor").value="Ministrar";
 atualizar();
 
@@ -1703,16 +1737,14 @@ const ehPregacao=identificarTipoEscala(e)==="Pregação";
 const classe=ehPregacao?"pregacao":"louvor";
 const descricaoLimpa=limparDescricaoEscala(e.descricao);
 const tipo=ehPregacao?"Pregação":"Louvor";
-return `<details class="admin-agenda-event ${classe} scale-fold">
-<summary><div class="upcoming-event-head"><strong>${ehPregacao?"🎤":"🎵"} ${tipo}</strong><small>📅 ${escaparHTML(formatarData(e.data))}${e.hora ? ` · 🕒 ${escaparHTML(String(e.hora).slice(0,5))}` : ""}</small></div></summary>
-<div class="scale-fold-body">
+return `<article class="admin-agenda-event ${classe}">
+<div class="upcoming-event-head"><strong>${ehPregacao?"🎤":"🎵"} ${tipo}</strong><small>📅 ${escaparHTML(formatarData(e.data))}${e.hora ? ` · 🕒 ${escaparHTML(String(e.hora).slice(0,5))}` : ""}</small></div>
 ${!ehPregacao ? `<p>🎤 Função: ${escaparHTML(e.funcao || "Ministrar")}</p>` : ""}
 <p>👥 ${escaparHTML(e.pessoas || "Participantes não informados")}</p>
 ${descricaoLimpa ? `<p>📝 ${escaparHTML(descricaoLimpa)}</p>` : ""}
-<p>🔔 Lembretes automáticos: 15, 7, 4 e 2 dias antes.</p>
-<p>${e.syncStatus==="synced" || e.supabaseId ? "☁️ Sincronizada" : "📱 Aguardando sincronização"}</p>
+<p>🔔 Lembretes: 15, 7, 4 e 2 dias antes.</p>
 <div class="actions">${ehPregacao ? `<button onclick="editarPregacao('${e.id}')">Editar</button>` : ""}<button class="secondary" onclick="excluir('${e.id}')">Excluir</button></div>
-</div></details>`;
+</article>`;
 }
 
 if(lista) lista.innerHTML=louvorFuturo.length ? louvorFuturo.map(cartaoEscala).join("") : '<p class="empty">Nenhuma escala futura de Louvor.</p>';
@@ -1722,16 +1754,48 @@ renderizarCalendario();
 
 function renderizarSelecaoParticipantes(){
 const area=document.getElementById("memberSelection");
+const menu=document.getElementById("memberDropdownList");
+if(!area || !menu) return;
 const selecionados=new Set(Array.from(area.selectedOptions||[]).map(o=>String(o.value)));
 const aptos=participantesDisponiveis.filter(p=>obterFuncoes(p).includes("louvor"));
 area.innerHTML="";
+menu.innerHTML="";
 if(!aptos.length){
-const option=document.createElement("option");option.disabled=true;option.textContent="Nenhum participante ativo com função Louvor";area.appendChild(option);return;
+const option=document.createElement("option");option.disabled=true;option.textContent="Nenhum participante ativo com função Louvor";area.appendChild(option);
+menu.innerHTML='<p class="member-dropdown-empty">Nenhum participante ativo com função Louvor.</p>';
+atualizarTextoDropdownLouvor();return;
 }
 aptos.forEach(p=>{
-const option=document.createElement("option");option.value=p.id;option.textContent=p.full_name;
-option.selected=selecionados.has(String(p.id));area.appendChild(option);
+const option=document.createElement("option");option.value=p.id;option.textContent=p.full_name;option.selected=selecionados.has(String(p.id));area.appendChild(option);
+const label=document.createElement("label");label.className="member-dropdown-option";
+const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.value=p.id;checkbox.checked=selecionados.has(String(p.id));
+checkbox.addEventListener("change",()=>{
+const opt=Array.from(area.options).find(o=>String(o.value)===String(p.id));
+if(opt)opt.selected=checkbox.checked;
+atualizarTextoDropdownLouvor();
 });
+const nome=document.createElement("span");nome.textContent=p.full_name;
+label.appendChild(checkbox);label.appendChild(nome);menu.appendChild(label);
+});
+atualizarTextoDropdownLouvor();
+}
+
+function atualizarTextoDropdownLouvor(){
+const area=document.getElementById("memberSelection");
+const label=document.getElementById("memberDropdownLabel");
+if(!area || !label)return;
+const nomes=Array.from(area.selectedOptions||[]).filter(o=>!o.disabled).map(o=>o.textContent);
+label.textContent=nomes.length===0?"Selecione os participantes":nomes.length===1?nomes[0]:`${nomes.length} participantes selecionados`;
+}
+
+function alternarDropdownLouvor(){
+const dropdown=document.getElementById("memberDropdown");
+const menu=document.getElementById("memberDropdownMenu");
+const botao=document.getElementById("memberDropdownButton");
+if(!dropdown || !menu || !botao)return;
+const aberto=dropdown.classList.toggle("is-open");
+menu.hidden=!aberto;
+botao.setAttribute("aria-expanded",String(aberto));
 }
 
 /* PARTICIPANTES */
@@ -1822,6 +1886,14 @@ renderizarLinhasParticipantes();
 }
 
 document.addEventListener("click",function(event){
+const dropdown=document.getElementById("memberDropdown");
+if(dropdown && !dropdown.contains(event.target)){
+ dropdown.classList.remove("is-open");
+ const menu=document.getElementById("memberDropdownMenu");
+ const botao=document.getElementById("memberDropdownButton");
+ if(menu)menu.hidden=true;
+ if(botao)botao.setAttribute("aria-expanded","false");
+}
 const lista=document.getElementById("memberList");
 if(!lista)return;
 if(event.target.closest(".participant-fold"))return;
@@ -1955,7 +2027,7 @@ const classe=criancas ? "study-children" : "study-youth";
 const tipo=criancas ? "Crianças" : "Jovens";
 
 if(passado)return `<div class="scale ${classe}"><h3>${criancas ? "🟢" : "🔵"} ${tipo}</h3><p>📅 ${escaparHTML(formatarData(aula.lesson_date))}</p><p>👨‍🏫 Professor: ${escaparHTML(nomeProfessor)}</p><p>📖 Assunto: ${escaparHTML(aula.subject || "Não informado")}</p><p>${escaparHTML(aula.description || "")}</p></div>`;
-return `<details class="admin-agenda-event estudo scale-fold"><summary><div class="upcoming-event-head"><strong>📚 Estudo — ${tipo}</strong><small>📅 ${escaparHTML(formatarData(aula.lesson_date))}</small></div></summary><div class="scale-fold-body"><p>👨‍🏫 Professor: ${escaparHTML(nomeProfessor)}</p><p>📖 Assunto: ${escaparHTML(aula.subject || "Não informado")}</p>${aula.description ? `<p>${escaparHTML(aula.description)}</p>` : ""}<div class="actions"><button onclick="editarAula('${aula.id}')">Editar</button><button class="secondary" onclick="excluirAula('${aula.id}')">Excluir</button></div></div></details>`;
+return `<article class="admin-agenda-event estudo"><div class="upcoming-event-head"><strong>📚 Estudo — ${tipo}</strong><small>📅 ${escaparHTML(formatarData(aula.lesson_date))}</small></div><p>👨‍🏫 Professor: ${escaparHTML(nomeProfessor)}</p><p>📖 Assunto: ${escaparHTML(aula.subject || "Não informado")}</p>${aula.description ? `<p>${escaparHTML(aula.description)}</p>` : ""}<div class="actions"><button onclick="editarAula('${aula.id}')">Editar</button><button class="secondary" onclick="excluirAula('${aula.id}')">Excluir</button></div></article>`;
 }
 
 futurasArea.innerHTML=futuras.length ? futuras.map(a=>montarCartao(a,false)).join("") : '<p class="empty">Nenhuma aula futura cadastrada.</p>';
