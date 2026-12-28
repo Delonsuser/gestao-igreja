@@ -755,8 +755,7 @@ body:not(.admin-app-active) #adminQuickAccess{display:none!important}
 .module-section .scale-fold .scale-fold-body{padding:10px 12px;border-top:1px solid #e8edf4;background:#fff}
 .module-section .scale-fold .scale-fold-body p{margin:5px 0;font-size:12px;color:#526176}
 .module-section .scale-fold .scale-fold-body .actions{margin:10px 0 0}
-.module-section #memberSelection{display:block;width:100%;min-height:112px;max-height:190px;padding:8px 10px;border:1px solid #dce3ed;border-radius:12px;background:#fff;color:#24334d;font-size:14px;box-shadow:0 1px 2px rgba(25,42,70,.025)}
-.module-section #memberSelection option{padding:7px 8px;border-radius:6px}
+.module-section #memberSelection{display:none!important}
 .participant-list-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;padding:11px 13px;border:1px solid #e4e8f0;border-radius:12px;background:#f8faff}
 .participant-list-toolbar strong{font-size:13px;color:#34445e}
 .participant-list-toolbar button,.participant-more-button{padding:8px 12px;border:1px solid #dedff0;background:#f1efff;color:#574a91;border-radius:9px;font-size:12px;font-weight:750}
@@ -793,6 +792,36 @@ body:not(.admin-app-active) #adminQuickAccess{display:none!important}
 .module-section .admin-agenda-event .actions{margin:9px 0 0;display:flex;flex-wrap:wrap;gap:7px}
 .module-section .admin-agenda-event .actions button{padding:7px 10px;font-size:11px}
 @media(max-width:600px){.module-section #lista,.module-section #preachingList,.module-section #studyUpcoming{grid-template-columns:1fr;gap:7px}.member-dropdown{max-width:none}}
+
+
+/* Refinamento final: dropdown de Louvor e cartões resumidos/expansíveis */
+.module-section #memberSelection{display:none!important;visibility:hidden!important;position:absolute!important;pointer-events:none!important}
+.member-dropdown{max-width:100%;margin:7px 0 16px}
+.member-dropdown-trigger{min-height:48px;padding:12px 15px!important;border:1px solid #d7deea!important;border-radius:13px!important;background:linear-gradient(180deg,#fff,#f9fbff)!important;color:#334155!important;font-size:14px!important;font-weight:650!important;box-shadow:0 2px 7px rgba(31,51,84,.055)!important;transition:border-color .15s,box-shadow .15s}
+.member-dropdown-trigger:focus-visible{outline:3px solid #dbeafe;outline-offset:2px}
+.member-dropdown.is-open .member-dropdown-trigger{border-color:#8eabe0!important;box-shadow:0 0 0 3px rgba(59,130,246,.10)!important}
+.member-dropdown-chevron{display:grid;place-items:center;width:25px;height:25px;border-radius:8px;background:#eef3fb;color:#526b91;font-size:15px}
+.member-dropdown-menu{padding:8px;border-color:#dfe6f0;border-radius:14px;box-shadow:0 16px 36px rgba(25,42,70,.17)}
+.member-dropdown-list{max-height:250px;gap:3px}
+.member-dropdown-option{min-height:42px;padding:9px 11px;border:1px solid transparent;border-radius:10px;font-size:13px;font-weight:600;transition:background .12s,border-color .12s}
+.member-dropdown-option:hover{background:#f3f6fc;border-color:#e5ebf5}
+.member-dropdown-option:has(input:checked){background:#edf4ff;border-color:#d8e6ff;color:#244d88}
+.member-dropdown-option input{width:17px;height:17px;accent-color:#3974c8}
+.agenda-collapsible{cursor:pointer;overflow:hidden;transition:box-shadow .15s,border-color .15s}
+.agenda-collapsible>summary{display:block;list-style:none;padding:0;cursor:pointer}
+.agenda-collapsible>summary::-webkit-details-marker{display:none}
+.agenda-collapsible>summary:after{content:'＋';float:right;margin-top:-20px;color:#718096;font-size:16px;font-weight:700}
+.agenda-collapsible[open]>summary:after{content:'−'}
+.agenda-collapsible .upcoming-event-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-right:19px}
+#calendarUpcoming .agenda-collapsible .upcoming-event-head strong,.module-section .agenda-collapsible .upcoming-event-head strong{font-size:16px;line-height:1.35;font-weight:800;color:#26364f}
+#calendarUpcoming .agenda-collapsible .upcoming-event-head small,.module-section .agenda-collapsible .upcoming-event-head small{font-size:12px;line-height:1.4;font-weight:650;color:#60718a}
+.agenda-summary-hint{display:block;margin-top:5px;color:#8794a8;font-size:10px;font-weight:600;letter-spacing:.1px}
+.agenda-event-details{margin-top:10px;padding-top:9px;border-top:1px solid rgba(148,163,184,.22)}
+.agenda-event-details p{margin:5px 0!important;font-size:12px!important;line-height:1.5!important;color:#526176}
+.agenda-event-details .actions{margin-top:10px!important}
+#calendarUpcoming .agenda-collapsible{padding:12px 14px}
+.module-section #lista .agenda-collapsible,.module-section #preachingList .agenda-collapsible,.module-section #studyUpcoming .agenda-collapsible{padding:12px 13px}
+@media(max-width:600px){#calendarUpcoming .agenda-collapsible,.module-section #lista .agenda-collapsible,.module-section #preachingList .agenda-collapsible,.module-section #studyUpcoming .agenda-collapsible{padding:12px}}
 
 </style>
 
@@ -1737,14 +1766,14 @@ const ehPregacao=identificarTipoEscala(e)==="Pregação";
 const classe=ehPregacao?"pregacao":"louvor";
 const descricaoLimpa=limparDescricaoEscala(e.descricao);
 const tipo=ehPregacao?"Pregação":"Louvor";
-return `<article class="admin-agenda-event ${classe}">
-<div class="upcoming-event-head"><strong>${ehPregacao?"🎤":"🎵"} ${tipo}</strong><small>📅 ${escaparHTML(formatarData(e.data))}${e.hora ? ` · 🕒 ${escaparHTML(String(e.hora).slice(0,5))}` : ""}</small></div>
-${!ehPregacao ? `<p>🎤 Função: ${escaparHTML(e.funcao || "Ministrar")}</p>` : ""}
+return `<details class="admin-agenda-event ${classe} agenda-collapsible">
+<summary><div class="upcoming-event-head"><strong>${ehPregacao?"🎤":"🎵"} ${tipo}</strong><small>📅 ${escaparHTML(formatarData(e.data))}${e.hora ? ` · 🕒 ${escaparHTML(String(e.hora).slice(0,5))}` : ""}</small></div><span class="agenda-summary-hint">Toque para ver detalhes</span></summary>
+<div class="agenda-event-details">${!ehPregacao ? `<p>🎤 Função: ${escaparHTML(e.funcao || "Ministrar")}</p>` : ""}
 <p>👥 ${escaparHTML(e.pessoas || "Participantes não informados")}</p>
 ${descricaoLimpa ? `<p>📝 ${escaparHTML(descricaoLimpa)}</p>` : ""}
 <p>🔔 Lembretes: 15, 7, 4 e 2 dias antes.</p>
-<div class="actions">${ehPregacao ? `<button onclick="editarPregacao('${e.id}')">Editar</button>` : ""}<button class="secondary" onclick="excluir('${e.id}')">Excluir</button></div>
-</article>`;
+<div class="actions">${ehPregacao ? `<button onclick="editarPregacao('${e.id}')">Editar</button>` : ""}<button class="secondary" onclick="excluir('${e.id}')">Excluir</button></div></div>
+</details>`;
 }
 
 if(lista) lista.innerHTML=louvorFuturo.length ? louvorFuturo.map(cartaoEscala).join("") : '<p class="empty">Nenhuma escala futura de Louvor.</p>';
@@ -2027,7 +2056,7 @@ const classe=criancas ? "study-children" : "study-youth";
 const tipo=criancas ? "Crianças" : "Jovens";
 
 if(passado)return `<div class="scale ${classe}"><h3>${criancas ? "🟢" : "🔵"} ${tipo}</h3><p>📅 ${escaparHTML(formatarData(aula.lesson_date))}</p><p>👨‍🏫 Professor: ${escaparHTML(nomeProfessor)}</p><p>📖 Assunto: ${escaparHTML(aula.subject || "Não informado")}</p><p>${escaparHTML(aula.description || "")}</p></div>`;
-return `<article class="admin-agenda-event estudo"><div class="upcoming-event-head"><strong>📚 Estudo — ${tipo}</strong><small>📅 ${escaparHTML(formatarData(aula.lesson_date))}</small></div><p>👨‍🏫 Professor: ${escaparHTML(nomeProfessor)}</p><p>📖 Assunto: ${escaparHTML(aula.subject || "Não informado")}</p>${aula.description ? `<p>${escaparHTML(aula.description)}</p>` : ""}<div class="actions"><button onclick="editarAula('${aula.id}')">Editar</button><button class="secondary" onclick="excluirAula('${aula.id}')">Excluir</button></div></article>`;
+return `<details class="admin-agenda-event estudo agenda-collapsible"><summary><div class="upcoming-event-head"><strong>📚 Estudo — ${tipo}</strong><small>📅 ${escaparHTML(formatarData(aula.lesson_date))}</small></div><span class="agenda-summary-hint">Toque para ver detalhes</span></summary><div class="agenda-event-details"><p>👨‍🏫 Professor: ${escaparHTML(nomeProfessor)}</p><p>📖 Assunto: ${escaparHTML(aula.subject || "Não informado")}</p>${aula.description ? `<p>${escaparHTML(aula.description)}</p>` : ""}<div class="actions"><button onclick="editarAula('${aula.id}')">Editar</button><button class="secondary" onclick="excluirAula('${aula.id}')">Excluir</button></div></div></details>`;
 }
 
 futurasArea.innerHTML=futuras.length ? futuras.map(a=>montarCartao(a,false)).join("") : '<p class="empty">Nenhuma aula futura cadastrada.</p>';
@@ -2291,7 +2320,7 @@ if(!proximos.length){area.innerHTML='<p class="empty">Nenhum compromisso futuro 
 
 area.innerHTML=proximos.map(e=>{
 const classe=String(e.tipo).startsWith("Louvor")?"louvor":String(e.tipo).startsWith("Pregação")?"pregacao":"estudo";
-return `<article class="admin-agenda-event ${classe}"><div class="upcoming-event-head"><strong>${escaparHTML(e.tipo)}</strong><small>📅 ${escaparHTML(formatarData(e.data))}${e.hora ? ` · 🕒 ${escaparHTML(String(e.hora).slice(0,5))}` : ""}</small></div><p>👥 ${escaparHTML(e.pessoas || "")}</p>${e.descricao ? `<p>${escaparHTML(e.descricao)}</p>` : ""}</article>`;
+return `<details class="admin-agenda-event ${classe} agenda-collapsible"><summary><div class="upcoming-event-head"><strong>${escaparHTML(e.tipo)}</strong><small>📅 ${escaparHTML(formatarData(e.data))}${e.hora ? ` · 🕒 ${escaparHTML(String(e.hora).slice(0,5))}` : ""}</small></div><span class="agenda-summary-hint">Toque para ver detalhes</span></summary><div class="agenda-event-details"><p>👥 ${escaparHTML(e.pessoas || "")}</p>${e.funcao ? `<p>🎤 Função: ${escaparHTML(e.funcao)}</p>` : ""}${e.descricao ? `<p>📝 ${escaparHTML(e.descricao)}</p>` : ""}</div></details>`;
 }).join("");
 }
 
