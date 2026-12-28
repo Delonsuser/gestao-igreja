@@ -722,6 +722,30 @@ body:not(.admin-app-active) #adminQuickAccess{display:none!important}
 @media(min-width:800px){.module-section[data-modulo="louvor"] #funcaoLouvor,.module-section[data-modulo="louvor"] #data{max-width:420px}.module-section[data-modulo="pregacao"] #preacherSelect,.module-section[data-modulo="pregacao"] #preachingDate,.module-section[data-modulo="estudos"] #studyType,.module-section[data-modulo="estudos"] #studyTeacher,.module-section[data-modulo="estudos"] #studyDate{max-width:520px}}
 @media(max-width:600px){.module-section{margin:14px 8px 24px;padding:17px 14px;border-radius:17px}.module-section>h2{font-size:20px;margin-bottom:17px;padding-bottom:14px}.module-section>h3{padding:11px 12px}.module-section .actions{display:grid;grid-template-columns:1fr}.module-section .actions button{width:100%}}
 
+
+/* Organização compacta dos módulos */
+.module-fold{border:1px solid #e5eaf1;border-radius:14px;background:#fff;margin:14px 0;overflow:hidden}
+.module-fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;font-weight:700;color:#243247;background:linear-gradient(180deg,#fff,#f8fafc)}
+.module-fold>summary::-webkit-details-marker{display:none}
+.module-fold>summary:after{content:'＋';font-size:18px;color:#64748b;flex:none}
+.module-fold[open]>summary:after{content:'−'}
+.module-fold .fold-hint{display:block;font-size:12px;font-weight:400;color:#8793a4;margin-top:3px}
+.module-fold-body{padding:12px 14px;border-top:1px solid #edf0f4}
+.module-fold-body>.scale{margin:0 0 9px;padding:12px;border:1px solid #edf0f4;border-radius:12px;background:#fff}
+.module-fold-body>.scale:last-child{margin-bottom:0}
+.member-option{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:10px}
+.member-option:nth-child(even){background:#f8fafc}
+.member-option span{font-weight:600}
+.member-list{max-height:230px;overflow:auto}
+.participant-fold{border:1px solid #e8edf3;border-radius:12px;margin:8px 0;background:#fff;overflow:hidden}
+.participant-fold>summary{cursor:pointer;list-style:none;padding:13px 14px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.participant-fold>summary::-webkit-details-marker{display:none}
+.participant-fold>summary:after{content:'⌄';color:#718096;font-size:18px}
+.participant-fold[open]>summary:after{content:'⌃'}
+.participant-fold .participant-details{padding:0 14px 14px;border-top:1px solid #edf0f4}
+.service-options{display:flex;flex-wrap:wrap;gap:8px}
+.service-option{padding:9px 12px;border:1px solid #e3e9f1;border-radius:10px;background:#f9fbfd}
+
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -792,15 +816,13 @@ body:not(.admin-app-active) #adminQuickAccess{display:none!important}
 </select>
 <label>Data do culto</label>
 <input type="date" id="data">
-<label>Participantes</label>
-<div id="memberSelection" class="member-list empty">Entre no aplicativo para carregar os participantes.</div>
+<details class="module-fold"><summary><span>Participantes do Louvor<span class="fold-hint">Toque para escolher quem participa da escala</span></span></summary><div class="module-fold-body"><div id="memberSelection" class="member-list empty">Entre no aplicativo para carregar os participantes.</div></div></details>
 <label>Descrição / Observações</label>
 <textarea id="descricao" rows="2" placeholder="Ex.: Vocal, teclado e violão"></textarea>
 <p class="study-note">Lembretes automáticos: 15, 7, 4 e 2 dias antes da data do culto.</p>
 <button onclick="salvar()">Salvar escala</button>
 <hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0">
-<h2>📅 Próximas escalas de Louvor</h2>
-<div id="lista" class="empty">Nenhuma escala cadastrada.</div>
+<details class="module-fold"><summary><span>📅 Próximas escalas de Louvor<span class="fold-hint">Lista resumida — abra para ver e gerenciar as escalas</span></span></summary><div class="module-fold-body"><div id="lista" class="empty">Nenhuma escala cadastrada.</div></div></details>
 </section>
 
 <!-- PREGAÇÃO -->
@@ -821,14 +843,14 @@ body:not(.admin-app-active) #adminQuickAccess{display:none!important}
 </div>
 <p id="preachingStatus" class="empty"></p>
 <hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0">
-<h2>📅 Próximas pregações</h2>
-<div id="preachingList" class="empty">Nenhuma pregação cadastrada.</div>
+<details class="module-fold"><summary><span>📅 Próximas pregações<span class="fold-hint">Abra para consultar e gerenciar as próximas datas</span></span></summary><div class="module-fold-body"><div id="preachingList" class="empty">Nenhuma pregação cadastrada.</div></div></details>
 </section>
 
 <!-- PARTICIPANTES -->
 <section class="panel module-section" data-modulo="participantes">
 <button class="secondary module-back" onclick="mostrarInicio()">← Voltar ao início</button>
 <h2>👥 Participantes</h2>
+<details class="module-fold"><summary><span>＋ Cadastrar novo participante<span class="fold-hint">Toque para abrir o formulário</span></span></summary><div class="module-fold-body">
 <label>Nome completo</label>
 <input id="memberName" type="text" placeholder="Nome do participante">
 <label>Funções na igreja</label>
@@ -852,7 +874,7 @@ body:not(.admin-app-active) #adminQuickAccess{display:none!important}
 <button class="secondary" onclick="cancelarEdicao()" id="memberCancelButton" style="display:none">Cancelar</button>
 </div>
 <p id="memberStatus" class="empty"></p>
-<hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0">
+</div></details>
 <h3>Participantes cadastrados</h3>
 <div id="memberList" class="empty">Entre no aplicativo para carregar os participantes.</div>
 </section>
@@ -911,8 +933,7 @@ body:not(.admin-app-active) #adminQuickAccess{display:none!important}
 </div>
 <p id="studyStatus" class="empty"></p>
 <hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0">
-<h3>📅 Próximas aulas</h3>
-<div id="studyUpcoming" class="empty">Carregando aulas...</div>
+<details class="module-fold"><summary><span>📅 Próximas aulas<span class="fold-hint">Abra para consultar e gerenciar as aulas</span></span></summary><div class="module-fold-body"><div id="studyUpcoming" class="empty">Carregando aulas...</div></div></details>
 <hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0">
 <h3>📖 Histórico de aulas</h3>
 <p class="study-note">Aulas realizadas nos últimos 12 meses.</p>
@@ -1738,8 +1759,7 @@ const etiquetas=funcoes.length
 ? funcoes.map(f=>`<span style="display:inline-block;background:#dbeafe;color:#1e40af;padding:5px 9px;border-radius:20px;font-size:12px;margin:3px 4px 3px 0">${escaparHTML(nomeFuncao(f))}</span>`).join("")
 : '<span style="color:#94a3b8;font-size:12px">Nenhuma função marcada</span>';
 
-return `<div class="scale">
-<strong>${escaparHTML(p.full_name)}</strong>
+return `<details class="participant-fold"><summary>${escaparHTML(p.full_name)}<span class="fold-hint">Ver dados e opções</span></summary><div class="participant-details">
 <p>🔑 Código de acesso: <strong>${escaparHTML(p.access_code || "Não gerado")}</strong></p>
 <div style="margin:8px 0">${etiquetas}</div>
 <div class="actions">
@@ -1747,8 +1767,7 @@ return `<div class="scale">
 <button onclick="gerarNovoCodigo('${p.id}')">Gerar novo código</button>
 <button type="button" class="share-access-button" onclick='compartilharAcessoParticipante(${JSON.stringify(p.id)})'>↗ Compartilhar acesso</button>
 <button style="background:#dc2626" onclick="desativarParticipante('${p.id}')">Desativar</button>
-</div>
-</div>`;
+</div></div></details>`;
 }).join("");
 }
 
