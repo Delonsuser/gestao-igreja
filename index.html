@@ -863,6 +863,200 @@ body:not(.admin-app-active) #adminQuickAccess{display:none!important}
 #calendarDayDetails .calendar-event-description{margin:5px 0 0;color:#718096;font-size:11px;line-height:1.4}
 @media(max-width:600px){#calendarDayDetails{padding:9px;margin-top:9px}#calendarDayDetails .calendar-event-compact{padding:8px 9px}#calendarDayDetails .calendar-event-person{font-size:15px}#calendarUpcoming .upcoming-info-main span{font-size:15px}}
 
+
+/* ==========================================================
+   IDENTIDADE VISUAL PREMIUM — SOMENTE APARÊNCIA (CSS)
+   Nenhum seletor, evento, dado ou fluxo funcional é alterado.
+   ========================================================== */
+:root{
+  --ui-ink:#18243b;
+  --ui-muted:#71809a;
+  --ui-line:#e5eaf3;
+  --ui-surface:#ffffff;
+  --ui-canvas:#f3f6fc;
+  --ui-navy:#14264f;
+  --ui-blue:#3568bd;
+  --ui-blue-soft:#edf4ff;
+  --ui-green:#25845a;
+  --ui-orange:#c87532;
+  --ui-shadow:0 12px 32px rgba(24,43,82,.075);
+}
+html{background:var(--ui-canvas);scroll-padding-top:16px}
+body{
+  color:var(--ui-ink);
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(216,229,255,.48),transparent 32rem),
+    linear-gradient(180deg,#f6f8fd 0%,#eff3f9 100%);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+header{
+  padding-top:34px;padding-bottom:34px;
+  background:linear-gradient(116deg,#101a38 0%,#192f63 48%,#315da9 100%);
+  border-radius:0 0 30px 30px;
+  box-shadow:0 16px 38px rgba(17,35,76,.2);
+}
+header::after{opacity:.85}
+header h1{font-size:clamp(25px,4vw,31px);letter-spacing:-1px}
+header p{font-size:13px;letter-spacing:.25px;color:#dbe7ff!important}
+main{max-width:1160px;padding:28px 24px 46px}
+#resumoDashboard{gap:15px;margin-bottom:18px}
+#resumoDashboard .dashboard-card{
+  position:relative;isolation:isolate;overflow:hidden;min-height:132px;
+  padding:19px 20px;border:1px solid rgba(220,228,241,.95);
+  border-radius:20px;background:linear-gradient(145deg,#fff 0%,#f9fbff 100%);
+  box-shadow:0 7px 22px rgba(25,45,84,.055);
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+}
+#resumoDashboard .dashboard-card::after{
+  content:"";position:absolute;z-index:-1;width:112px;height:112px;right:-38px;bottom:-54px;
+  border:1px solid currentColor;border-radius:50%;opacity:.07;
+  box-shadow:0 0 0 15px currentColor,0 0 0 31px currentColor;
+}
+#resumoDashboard .dashboard-card:hover{transform:translateY(-4px);box-shadow:0 15px 30px rgba(25,45,84,.11)}
+#resumoDashboard .dashboard-card-title{display:flex;align-items:center;gap:8px;color:#52627c;font-size:13px;font-weight:800;letter-spacing:.1px}
+#resumoDashboard .dashboard-card-title>span{display:grid;place-items:center;width:31px;height:31px;border-radius:10px;background:#eef3fb;font-size:17px}
+#resumoDashboard .dashboard-card strong{margin-top:13px;font-size:32px;line-height:1;color:var(--ui-navy);letter-spacing:-1.2px}
+#resumoDashboard .dashboard-card small{margin-top:8px;color:#8490a4;font-size:11px}
+#resumoDashboard .dashboard-card-louvor{color:#3977c8;border-top:3px solid #3977c8}
+#resumoDashboard .dashboard-card-louvor .dashboard-card-title>span{background:#eaf2ff}
+#resumoDashboard .dashboard-card-pregacao{color:#d98543;border-top:3px solid #d98543}
+#resumoDashboard .dashboard-card-pregacao .dashboard-card-title>span{background:#fff1e5}
+#resumoDashboard .dashboard-card-estudos{color:#41976a;border-top:3px solid #41976a}
+#resumoDashboard .dashboard-card-estudos .dashboard-card-title>span{background:#eaf7ef}
+.panel,.card{
+  background:rgba(255,255,255,.96);border:1px solid var(--ui-line);
+  border-radius:21px;box-shadow:var(--ui-shadow);
+}
+.panel{padding:25px;margin-top:22px}
+.panel h2{color:#1b2b4a;font-size:20px;font-weight:800;letter-spacing:-.45px}
+.panel h3{color:#263957;font-weight:750;letter-spacing:-.2px}
+.module-section>h2{display:flex;align-items:center;gap:9px;margin:5px 0 20px;padding-bottom:14px;border-bottom:1px solid #edf0f6}
+.module-back{display:inline-flex;align-items:center;gap:7px;margin-bottom:16px!important;padding:9px 13px!important;border:1px solid #e2e8f2!important;background:#f6f8fc!important;color:#53627a!important;box-shadow:none!important;font-size:12px!important}
+.module-back:hover{background:#edf3fc!important;border-color:#d5e1f3!important}
+.module-nav{gap:15px;margin-top:22px}
+.module-button{
+  min-height:140px;padding:21px;border:1px solid #e5eaf3;border-radius:19px;
+  background:linear-gradient(145deg,#fff 0%,#f8faff 100%);
+  box-shadow:0 7px 20px rgba(26,47,87,.055);text-align:left;
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+}
+.module-button:hover{transform:translateY(-4px);box-shadow:0 15px 28px rgba(26,47,87,.1);border-color:#cbd8ed}
+.module-button span{display:grid;place-items:center;width:43px;height:43px;margin-bottom:14px;border-radius:14px;background:#edf3ff;font-size:23px}
+.module-button strong{color:#1d3154;font-size:15px;font-weight:800}
+.module-button small{margin-top:6px;color:#7b879a;font-size:11px;line-height:1.45}
+button{
+  border-radius:12px;background:linear-gradient(115deg,#1a3268,#3568bd);
+  box-shadow:0 5px 12px rgba(35,73,143,.16);font-weight:750;
+  transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;
+}
+button:not(:disabled):active{transform:translateY(1px)}
+button:not(.secondary):not(.member-dropdown-trigger):hover{box-shadow:0 8px 17px rgba(35,73,143,.2);filter:brightness(1.04)}
+button.secondary{background:#f0f3f8;color:#45546c;border:1px solid #e2e8f1;box-shadow:none}
+button.secondary:hover{background:#e8eef7;border-color:#d5dfed}
+input,select,textarea{
+  min-height:45px;padding:11px 13px;border:1px solid #dce3ee;border-radius:12px;
+  background:#fbfcff;color:#263650;font:inherit;font-size:14px;
+  box-shadow:inset 0 1px 2px rgba(25,43,75,.025);
+}
+textarea{min-height:82px;resize:vertical;line-height:1.5}
+input::placeholder,textarea::placeholder{color:#a0aabc}
+label{display:block;margin:13px 0 5px;color:#45536b;font-size:12px;font-weight:800;letter-spacing:.1px}
+.study-note,.empty{color:#7a879b;font-size:12px;line-height:1.6}
+.scale,.admin-agenda-event,.participant-agenda-event{
+  border-radius:14px;box-shadow:0 4px 13px rgba(26,47,87,.045);
+}
+.scale{padding:15px;border-color:#e7ecf4}
+.actions{gap:9px;margin-top:14px}
+.actions button{min-height:39px;padding:9px 14px;font-size:12px}
+hr{border-color:#edf0f5!important}
+.module-fold{border:1px solid #e4eaf3;border-radius:16px;box-shadow:0 4px 14px rgba(26,47,87,.035)}
+.module-fold>summary{padding:16px 18px;background:linear-gradient(120deg,#fff,#f7f9fd);color:#273957;font-weight:800}
+.module-fold[open]>summary{border-bottom:1px solid #edf0f5;background:#f8faff}
+.module-fold-body{padding:17px}
+.service-option{border-color:#e3e9f2;border-radius:13px;background:#fbfcff;transition:background .15s,border-color .15s}
+.service-option:has(input:checked){border-color:#b9cbed;background:#eff5ff;color:#284f8e}
+.member-dropdown-trigger{border-radius:13px!important}
+.member-dropdown-menu{border-color:#e1e7f0;box-shadow:0 18px 38px rgba(25,42,70,.16)}
+.participant-list-toolbar{border-radius:13px;background:linear-gradient(110deg,#f7f8ff,#f3f6fc);border-color:#e2e7f0}
+.participant-list-toolbar strong{color:#34496c}
+#participantRows .participant-fold{border-radius:12px}
+.calendar-heading{margin-bottom:13px}
+.calendar-home-label{padding:7px 12px;background:#edf3ff;color:#345d9f;border:1px solid #dfe9fb;letter-spacing:.15px}
+.calendar-filter{max-width:300px}
+.month-summary{gap:11px;margin:17px 0}
+.month-summary div{padding:15px 10px;border:1px solid #e6ebf3;border-radius:14px;background:linear-gradient(145deg,#fbfcff,#f4f7fc)}
+.month-summary strong{font-size:25px;color:#1d3564;letter-spacing:-.6px}
+.month-summary small{display:block;margin-top:4px;color:#78869c;font-size:10px;font-weight:750}
+.calendar-top{margin:18px 0 13px;padding:10px 12px;border:1px solid #e7ecf4;border-radius:14px;background:#f8faff}
+.calendar-top h3{font-size:17px;color:#23385d;font-weight:800}
+.calendar-nav button,.calendar-top button{width:36px;height:36px;padding:0;border-radius:11px;font-size:19px}
+.calendar-grid{gap:6px}
+.calendar-weekday{padding:9px 0;color:#8290a5;font-size:10px;text-transform:uppercase;letter-spacing:.5px}
+.calendar-day{min-height:82px;padding:8px 7px;border:1px solid #e9edf4;border-radius:12px;background:#fff;box-shadow:0 2px 5px rgba(25,45,80,.025);transition:background .15s,border-color .15s,transform .15s}
+.calendar-day:hover{transform:translateY(-1px);border-color:#b9cbed;background:#f5f8ff}
+.calendar-day.selected{border:2px solid #4777c6;background:#edf4ff;box-shadow:0 0 0 3px rgba(71,119,198,.09)}
+.calendar-day.today .day-number{background:#1d3564;width:27px;height:27px;box-shadow:0 3px 8px rgba(23,47,95,.2)}
+.day-dots{gap:4px}
+.day-dot{width:7px;height:7px;box-shadow:0 0 0 2px #fff}
+.calendar-legend{gap:15px;margin:14px 0;color:#77859b;font-size:11px}
+.calendar-detail{padding:15px;border:1px solid #e5eaf3;border-radius:15px;background:linear-gradient(145deg,#f9fbff,#f5f8fd)}
+#calendarDayDetails .calendar-event-compact{box-shadow:0 3px 10px rgba(25,45,80,.045)}
+#calendarDayDetails .calendar-event-person{font-size:17px;color:#1d3154}
+#calendarUpcoming .upcoming-info-card{border-radius:15px;box-shadow:0 5px 15px rgba(25,45,80,.055)}
+#calendarUpcoming .upcoming-info-main span{font-size:16px;font-weight:850;color:#20385f}
+.participant-dashboard{max-width:980px;padding:20px;margin:24px auto 48px}
+.participant-hero{border-radius:25px;box-shadow:0 17px 38px rgba(17,35,76,.2)}
+.participant-dashboard .panel,.participant-agenda{border-radius:20px;box-shadow:var(--ui-shadow)}
+.participant-agenda{border-color:#e4eaf3}
+.participant-agenda-head h2{font-size:20px;font-weight:850}
+.participant-calendar-top{padding:9px 11px;border:1px solid #e7ecf4;border-radius:13px;background:#f8faff}
+.participant-calendar-top button{width:36px;height:36px;padding:0;border-radius:10px}
+.participant-calendar-day{border-radius:11px;border-color:#e8edf4}
+.participant-calendar-day.selected{box-shadow:0 0 0 3px rgba(71,119,198,.1)}
+.participant-calendar-detail{border-radius:14px}
+.participant-dashboard .participant-agenda-event{border-radius:15px;box-shadow:0 5px 15px rgba(25,45,80,.05)}
+.notification-button{border-radius:12px}
+.admin-notify-panel{border-radius:15px;background:linear-gradient(120deg,#f7faff,#eef4ff);border-color:#dfe8f6}
+.admin-agenda-event{border-radius:14px;box-shadow:0 4px 13px rgba(26,47,87,.045)}
+.admin-bottom-nav{
+  padding-top:9px;padding-bottom:calc(9px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.94);border-top:1px solid rgba(224,231,242,.9);
+  box-shadow:0 -10px 30px rgba(24,43,82,.09);
+}
+.admin-bottom-nav button{border:1px solid transparent;box-shadow:none}
+.admin-bottom-nav button.active{background:#edf3ff;color:#244f94;border-color:#e1eafb}
+.admin-quick-button{box-shadow:0 7px 18px rgba(20,38,79,.24)}
+.admin-quick-menu{border:1px solid #e2e8f2;border-radius:16px;box-shadow:0 18px 42px rgba(18,35,72,.2)}
+.admin-next-toast{border-radius:16px;box-shadow:0 14px 35px rgba(18,35,72,.18)}
+footer{color:#94a0b2}
+:focus-visible{outline:3px solid rgba(78,128,207,.42);outline-offset:3px}
+@media(max-width:700px){
+  main{padding:17px 13px 34px}
+  header{padding:25px 18px 27px;border-radius:0 0 23px 23px}
+  .panel{padding:18px 15px;margin-top:16px;border-radius:18px}
+  .panel h2{font-size:18px}
+  #resumoDashboard{gap:8px}
+  #resumoDashboard .dashboard-card{min-height:112px;padding:13px 10px;border-radius:15px}
+  #resumoDashboard .dashboard-card-title{gap:5px;font-size:11px}
+  #resumoDashboard .dashboard-card-title>span{width:26px;height:26px;font-size:14px;border-radius:8px}
+  #resumoDashboard .dashboard-card strong{font-size:25px;margin-top:10px}
+  #resumoDashboard .dashboard-card small{font-size:9px;line-height:1.3}
+  .module-nav{gap:10px}
+  .module-button{min-height:122px;padding:15px;border-radius:16px}
+  .module-button span{width:37px;height:37px;margin-bottom:10px;font-size:20px}
+  .month-summary{gap:6px}
+  .month-summary div{padding:12px 4px}
+  .month-summary strong{font-size:21px}
+  .calendar-day{min-height:65px;padding:6px 4px;border-radius:9px}
+  .calendar-grid{gap:3px}
+  .calendar-weekday{font-size:9px;padding:7px 0}
+  .calendar-legend{gap:10px;font-size:10px}
+  .participant-dashboard{padding:12px;margin-top:14px}
+  .participant-hero{padding:22px 19px;border-radius:20px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
