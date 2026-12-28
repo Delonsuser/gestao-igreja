@@ -495,6 +495,49 @@ footer{color:#8793a7}
 @media(min-width:850px){#resumoDashboard{grid-template-columns:repeat(5,minmax(0,1fr))}.module-nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){#menuModulos{padding:19px 15px;border-radius:18px}#resumoDashboard .dashboard-card{min-height:126px;padding:16px}#resumoDashboard .dashboard-card strong{font-size:29px}.module-button{min-height:116px;padding:14px}.module-button span{width:38px;height:38px;font-size:20px;margin-bottom:10px}}
 
+
+/* NOTIFICACOES ATIVADAS: SINO DISCRETO NO TOPO */
+.notification-button.notification-enabled {
+    position: fixed !important;
+    top: 14px;
+    right: 16px;
+    z-index: 10001;
+    width: 42px !important;
+    height: 42px;
+    min-width: 42px;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #ffffff55;
+    border-radius: 50%;
+    background: #172554 !important;
+    color: white;
+    font-size: 0 !important;
+    box-shadow: 0 4px 14px #07132f35;
+}
+.notification-button.notification-enabled::before {
+    content: "🔔";
+    font-size: 19px;
+}
+.notification-button.notification-enabled:disabled {
+    opacity: 1;
+    cursor: pointer;
+}
+.notification-status.notification-status-enabled {
+    display: none !important;
+}
+@media(max-width:600px) {
+    .notification-button.notification-enabled {
+        top: 10px;
+        right: 12px;
+        width: 39px !important;
+        height: 39px;
+        min-width: 39px;
+    }
+}
+
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -992,6 +1035,26 @@ return false;
 }
 }
 
+function marcarNotificacoesAtivadas(botao, status){
+if(!botao) return;
+botao.classList.add("notification-enabled");
+botao.textContent="Notificações ativadas";
+botao.title="Notificações ativadas";
+botao.setAttribute("aria-label","Notificações ativadas");
+botao.disabled=false;
+if(status) status.classList.add("notification-status-enabled");
+}
+
+function restaurarBotaoNotificacoes(botao, status){
+if(!botao) return;
+botao.classList.remove("notification-enabled");
+botao.textContent="🔔 Ativar notificações";
+botao.title="Ativar notificações";
+botao.removeAttribute("aria-label");
+botao.disabled=false;
+if(status) status.classList.remove("notification-status-enabled");
+}
+
 /* NOTIFICAÇÕES DO PARTICIPANTE */
 async function ativarNotificacoes(){
 const status = document.getElementById("notificationStatus");
@@ -1034,13 +1097,11 @@ p_auth:dados.keys.auth
 if(error) throw error;
 if(!data || data.ok !== true) throw new Error(data?.error || "Não foi possível vincular a inscrição.");
 
-status.textContent = "✅ Notificações ativadas e vinculadas ao seu cadastro neste celular!";
-botao.textContent = "✅ Notificações ativadas";
-botao.disabled = true;
+marcarNotificacoesAtivadas(botao, status);
 }catch(error){
 console.error("Erro nas notificações:",error);
+restaurarBotaoNotificacoes(botao, status);
 status.textContent = "Não foi possível ativar: " + (error.message || "Erro desconhecido.");
-botao.disabled = false;
 }
 }
 
@@ -1070,18 +1131,15 @@ p_auth:dados.keys.auth
 });
 if(error) throw error;
 if(!data || data.ok !== true) throw new Error(data?.error || "Não foi possível confirmar o vínculo.");
-status.textContent="✅ Notificações já estão ativadas neste celular!";
-botao.textContent="✅ Notificações ativadas";
-botao.disabled=true;
+marcarNotificacoesAtivadas(botao, status);
 return;
 }
 
-botao.disabled=false;
-botao.textContent="🔔 Ativar notificações";
+restaurarBotaoNotificacoes(botao, status);
 status.textContent="Ative as notificações para receber seus lembretes individuais.";
 }catch(error){
 console.error("Erro ao verificar notificações:",error);
-botao.disabled=false;
+restaurarBotaoNotificacoes(botao, status);
 botao.textContent="Confirmar notificações";
 status.textContent="Não foi possível verificar automaticamente. Toque no botão para tentar novamente.";
 }
@@ -2046,8 +2104,8 @@ const registration=await registrarServiceWorker();if(!registration) throw new Er
 let subscription=await registration.pushManager.getSubscription();
 if(!subscription) subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:base64UrlParaUint8Array(VAPID_PUBLIC_KEY)});
 await salvarInscricaoPushAdmin(subscription);
-status.textContent="✅ Notificações ativadas para as atividades vinculadas à sua conta.";botao.textContent="✅ Notificações ativadas";botao.disabled=true;
-}catch(error){console.error(error);status.textContent="Não foi possível ativar: "+error.message;botao.disabled=false;}
+marcarNotificacoesAtivadas(botao, status);
+}catch(error){console.error(error);restaurarBotaoNotificacoes(botao, status);status.textContent="Não foi possível ativar: "+error.message;}
 }
 
 async function verificarNotificacoesAdmin(){
@@ -2056,8 +2114,13 @@ if(!status || !botao) return;
 if(!("Notification" in window)){status.textContent="Este navegador não oferece suporte a notificações.";return;}
 if(Notification.permission==="denied"){status.textContent="As notificações estão bloqueadas nas configurações do navegador.";botao.textContent="Notificações bloqueadas";return;}
 try{const registration=await registrarServiceWorker();const subscription=registration?await registration.pushManager.getSubscription():null;
-if(subscription && Notification.permission==="granted"){await salvarInscricaoPushAdmin(subscription);status.textContent="✅ Notificações já estão ativadas neste aparelho.";botao.textContent="✅ Notificações ativadas";botao.disabled=true;}
-else{botao.disabled=false;botao.textContent="🔔 Ativar notificações";status.textContent="Ative para receber lembretes das atividades vinculadas à sua conta.";}
+if(subscription && Notification.permission==="granted"){
+await salvarInscricaoPushAdmin(subscription);
+marcarNotificacoesAtivadas(botao, status);
+}else{
+restaurarBotaoNotificacoes(botao, status);
+status.textContent="Ative para receber lembretes das atividades vinculadas à sua conta.";
+}
 }catch(error){console.warn("Não foi possível verificar notificações do administrador",error);botao.disabled=false;status.textContent="Toque em Ativar notificações para configurar este aparelho.";}
 }
 
