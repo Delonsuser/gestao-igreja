@@ -830,6 +830,22 @@ body:not(.admin-app-active) #adminQuickAccess{display:none!important}
 .module-section #lista .agenda-collapsible,.module-section #preachingList .agenda-collapsible,.module-section #studyUpcoming .agenda-collapsible{padding:12px 13px}
 @media(max-width:600px){#calendarUpcoming .agenda-collapsible,.module-section #lista .agenda-collapsible,.module-section #preachingList .agenda-collapsible,.module-section #studyUpcoming .agenda-collapsible{padding:12px}}
 
+
+/* Próximos compromissos da página inicial: informativo, sem expansão */
+#calendarUpcoming{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px;align-items:stretch}
+#calendarUpcoming .upcoming-info-card{display:flex;align-items:center;gap:12px;min-width:0;margin:0;padding:12px 14px;border:1px solid #e5eaf2;border-left:4px solid #94a3b8;border-radius:14px;background:linear-gradient(115deg,#fff,#f9fbff);box-shadow:0 3px 11px #1725540a}
+#calendarUpcoming .upcoming-info-card.louvor{border-color:#d9e6fb;border-left-color:#3977c8;background:linear-gradient(115deg,#f0f6ff,#fff 82%)}
+#calendarUpcoming .upcoming-info-card.pregacao{border-color:#f3e0cf;border-left-color:#df853b;background:linear-gradient(115deg,#fff5ec,#fff 82%)}
+#calendarUpcoming .upcoming-info-card.estudo{border-color:#dcecdf;border-left-color:#459565;background:linear-gradient(115deg,#f1faf3,#fff 82%)}
+#calendarUpcoming .upcoming-info-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:12px;background:#ffffffc9;font-size:18px;box-shadow:0 2px 7px #1725540b}
+#calendarUpcoming .upcoming-info-main{display:grid;gap:3px;min-width:0;flex:1}
+#calendarUpcoming .upcoming-info-main strong{color:#253653;font-size:13px;font-weight:850;line-height:1.3}
+#calendarUpcoming .upcoming-info-main span{overflow-wrap:anywhere;color:#64748b;font-size:12px;font-weight:650;line-height:1.35}
+#calendarUpcoming .upcoming-info-date{display:grid;gap:3px;flex:0 0 auto;text-align:right;color:#344766}
+#calendarUpcoming .upcoming-info-date strong{font-size:11px;font-weight:850;white-space:nowrap}
+#calendarUpcoming .upcoming-info-date small{color:#8290a3;font-size:10px;font-weight:700}
+@media(max-width:600px){#calendarUpcoming{grid-template-columns:1fr;gap:8px}#calendarUpcoming .upcoming-info-card{padding:11px 12px}}
+
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -2325,27 +2341,44 @@ if(!area) return;
 const hoje=dataLocalISO();
 const eventos=[];
 
-escalas.filter(e=>e.data>=hoje).forEach(e=>{
-eventos.push({data:e.data,hora:e.hora||"",tipo:identificarTipoEscala(e),pessoas:e.pessoas,descricao:e.descricao,funcao:e.funcao});
+escalas.filter(e=>String(e.data||"").slice(0,10)>=hoje).forEach(e=>{
+const tipo=identificarTipoEscala(e);
+eventos.push({
+ data:String(e.data||"").slice(0,10),
+ hora:e.hora||"",
+ tipo:tipo==="Louvor"?(e.funcao||"Ministrar"):"Pregação",
+ pessoas:e.pessoas||"Participante não informado",
+ classe:tipo==="Louvor"?"louvor":"pregacao"
+});
 });
 
-aulasEstudo.filter(a=>a.lesson_date>=hoje).forEach(a=>{
+aulasEstudo.filter(a=>String(a.lesson_date||"").slice(0,10)>=hoje).forEach(a=>{
 const professor=participantesDisponiveis.find(p=>p.id===a.teacher_id);
 eventos.push({
-data:a.lesson_date,tipo:a.lesson_type==="criancas"?"Estudo — Crianças":"Estudo — Jovens",
-pessoas:professor?.full_name || "Professor não encontrado",
-descricao:a.subject || a.description || "",funcao:"Professor"
+ data:String(a.lesson_date||"").slice(0,10),
+ tipo:a.lesson_type==="criancas"?"Estudo · Crianças":"Estudo · Jovens",
+ pessoas:professor?.full_name||"Professor não informado",
+ classe:"estudo"
 });
 });
 
-eventos.sort((a,b)=>a.data.localeCompare(b.data));
+eventos.sort((a,b)=>a.data.localeCompare(b.data)||(a.hora||"").localeCompare(b.hora||""));
 const proximos=eventos.slice(0,8);
-
 if(!proximos.length){area.innerHTML='<p class="empty">Nenhum compromisso futuro cadastrado.</p>';return;}
 
 area.innerHTML=proximos.map(e=>{
-const classe=String(e.tipo).startsWith("Louvor")?"louvor":String(e.tipo).startsWith("Pregação")?"pregacao":"estudo";
-return `<details class="admin-agenda-event ${classe} agenda-collapsible"><summary><div class="upcoming-event-head"><strong>${escaparHTML(e.tipo)}${classe==="louvor"?` · ${escaparHTML(e.funcao||"Ministrar")}`:""}</strong><small>📅 ${escaparHTML(formatarData(e.data))}${e.hora ? ` · 🕒 ${escaparHTML(String(e.hora).slice(0,5))}` : ""}</small></div><span class="agenda-summary-person">${escaparHTML(e.pessoas || "Não informado")}</span><span class="agenda-summary-hint">Toque para ver detalhes</span></summary><div class="agenda-event-details">${e.descricao ? `<p>📝 ${escaparHTML(e.descricao)}</p>` : ""}</div></details>`;
+const icone=e.classe==="louvor"?"🎵":e.classe==="pregacao"?"🎤":"📚";
+return `<article class="upcoming-info-card ${e.classe}">
+ <div class="upcoming-info-icon" aria-hidden="true">${icone}</div>
+ <div class="upcoming-info-main">
+  <strong>${escaparHTML(e.tipo)}</strong>
+  <span>${escaparHTML(e.pessoas)}</span>
+ </div>
+ <div class="upcoming-info-date">
+  <strong>${escaparHTML(formatarData(e.data))}</strong>
+  ${e.hora?`<small>${escaparHTML(String(e.hora).slice(0,5))}</small>`:""}
+ </div>
+</article>`;
 }).join("");
 }
 
