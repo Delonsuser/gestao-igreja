@@ -756,9 +756,12 @@ body:not(.admin-app-active) #adminQuickAccess{display:none!important}
 .module-section .scale-fold .scale-fold-body p{margin:5px 0;font-size:12px;color:#526176}
 .module-section .scale-fold .scale-fold-body .actions{margin:10px 0 0}
 .module-section #memberSelection{display:none!important}
-.participant-list-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;padding:11px 13px;border:1px solid #e4e8f0;border-radius:12px;background:#f8faff}
-.participant-list-toolbar strong{font-size:13px;color:#34445e}
-.participant-list-toolbar button,.participant-more-button{padding:8px 12px;border:1px solid #dedff0;background:#f1efff;color:#574a91;border-radius:9px;font-size:12px;font-weight:750}
+.participant-list-toolbar{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;padding:13px 15px;border:1px solid #e4e8f0;border-radius:12px;background:#f8faff;color:#34445e;text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
+.participant-list-toolbar:hover{background:#f1efff;border-color:#d8d1f5}
+.participant-list-toolbar strong{font-size:15px;font-weight:800;color:#34445e}
+.participant-list-toolbar .participant-list-chevron{font-size:18px;color:#6b63a0;transition:transform .15s}
+.participant-list-toolbar[aria-expanded="true"] .participant-list-chevron{transform:rotate(180deg)}
+.participant-more-button{padding:8px 12px;border:1px solid #dedff0;background:#f1efff;color:#574a91;border-radius:9px;font-size:12px;font-weight:750}
 #participantRows{display:grid;gap:6px}
 #participantRows .participant-fold{margin:0;border-color:#e7eaf1;border-radius:11px;box-shadow:0 1px 3px #17255408}
 #participantRows .participant-fold>summary{padding:10px 13px;font-size:13px;background:#fff}
@@ -958,7 +961,6 @@ body:not(.admin-app-active) #adminQuickAccess{display:none!important}
 </div>
 <p id="memberStatus" class="empty"></p>
 </div></details>
-<h3>Participantes cadastrados</h3>
 <div id="memberList" class="empty">Entre no aplicativo para carregar os participantes.</div>
 </section>
 
@@ -1888,7 +1890,7 @@ preencherPregadores();
 if(!ativos.length){lista.textContent="Nenhum participante cadastrado.";return;}
 
 lista.classList.remove("empty");
-lista.innerHTML=`<div class="participant-list-toolbar"><strong>${ativos.length} participante${ativos.length===1?"":"s"} ativo${ativos.length===1?"":"s"}</strong><button type="button" id="toggleParticipantNames" onclick="alternarListaParticipantes()">Mostrar nomes</button></div><div id="participantRows" style="display:none"></div><div class="participant-list-footer" id="participantListFooter" style="display:none"><button type="button" class="participant-more-button" id="participantMoreButton" onclick="verMaisParticipantes()">Ver mais</button></div>`;
+lista.innerHTML=`<button type="button" class="participant-list-toolbar" id="toggleParticipantNames" aria-expanded="false" onclick="alternarListaParticipantes()"><strong>${ativos.length} participante${ativos.length===1?"":"s"} cadastrado${ativos.length===1?"":"s"}</strong><span class="participant-list-chevron" aria-hidden="true">⌄</span></button><div id="participantRows" style="display:none"></div><div class="participant-list-footer" id="participantListFooter" style="display:none"><button type="button" class="participant-more-button" id="participantMoreButton" onclick="verMaisParticipantes()">Ver mais</button></div>`;
 window.participantesListaRender=ativos.map(p=>{
 const funcoes=obterFuncoes(p);
 const etiquetas=funcoes.length
@@ -1926,7 +1928,7 @@ if(!area)return;
 window.participantesListaAberta=area.style.display==="none";
 area.style.display=window.participantesListaAberta?"grid":"none";
 if(!window.participantesListaAberta){window.participantesListaVisiveis=4;area.querySelectorAll("details[open]").forEach(d=>d.open=false);}
-if(botao)botao.textContent=window.participantesListaAberta?"Esconder nomes":"Mostrar nomes";
+if(botao)botao.setAttribute("aria-expanded",window.participantesListaAberta?"true":"false");
 renderizarLinhasParticipantes();
 }
 
