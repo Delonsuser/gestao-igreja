@@ -890,23 +890,20 @@ body:not(.admin-app-active) #adminQuickAccess{display:none!important}
 <section class="panel module-section" data-modulo="louvor">
 <button class="secondary module-back" onclick="mostrarInicio()">← Voltar ao início</button>
 <h2>➕ Nova escala de Louvor</h2>
-<label>Função na escala</label>
-<select id="funcaoLouvor">
-<option value="Ministrar">Ministrar</option>
-<option value="Tocar">Tocar</option>
-</select>
-<label>Data do culto</label>
-<input type="date" id="data">
 <label for="memberDropdownButton">Participantes do Louvor</label>
 <div class="member-dropdown" id="memberDropdown">
   <button type="button" id="memberDropdownButton" class="member-dropdown-trigger" aria-expanded="false" onclick="alternarDropdownLouvor()"><span id="memberDropdownLabel">Selecione os participantes</span><span class="member-dropdown-chevron">▾</span></button>
   <div class="member-dropdown-menu" id="memberDropdownMenu" hidden><div class="member-dropdown-list" id="memberDropdownList"><p class="member-dropdown-empty">Entre no aplicativo para carregar os participantes.</p></div></div>
   <select id="memberSelection" multiple aria-label="Participantes selecionados do Louvor" hidden></select>
 </div>
+<label>Função na escala</label>
+<select id="funcaoLouvor"><option value="Ministrar">Ministrar</option><option value="Tocar">Tocar</option></select>
+<label>Data do culto</label>
+<input type="date" id="data">
 <label>Descrição / Observações</label>
 <textarea id="descricao" rows="2" placeholder="Ex.: Vocal, teclado e violão"></textarea>
 <p class="study-note">Lembretes automáticos: 15, 7, 4 e 2 dias antes da data do culto.</p>
-<button onclick="salvar()">Salvar escala</button>
+<div class="actions"><button id="louvorSaveButton" onclick="salvar()">Salvar escala</button><button class="secondary" id="louvorCancelButton" onclick="cancelarEdicaoLouvor()" style="display:none">Cancelar edição</button></div>
 <hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0">
 <h3>📅 Próximas escalas de Louvor</h3><div id="lista" class="empty">Nenhuma escala cadastrada.</div>
 </section>
@@ -1150,6 +1147,7 @@ let codigoParticipanteAtual = null;
 let participanteEditando = null;
 let aulaEditando = null;
 let pregacaoEditando = null;
+let louvorEditando = null;
 let funcoesParticipanteAtual = [];
 let calendarioMes = new Date();
 let calendarioDiaSelecionado = dataLocalISO();
@@ -1453,41 +1451,67 @@ return e.equipe === "Pregação" ? TEAM_PREGAÇÃO : TEAM_LOUVOR;
 }
 
 async function salvar(){
-const funcao = document.getElementById("funcaoLouvor").value;
-const data = document.getElementById("data").value;
-const descricao = document.getElementById("descricao").value.trim();
-const selecionados = Array.from(document.getElementById("memberSelection").selectedOptions);
-const participantes = selecionados.map(o => participantesDisponiveis.find(p => String(p.id) === String(o.value))).filter(Boolean);
+const funcao=document.getElementById("funcaoLouvor").value;
+const data=document.getElementById("data").value;
+const descricao=document.getElementById("descricao").value.trim();
+const selecionados=Array.from(document.getElementById("memberSelection").selectedOptions);
+const participantes=selecionados.map(o=>participantesDisponiveis.find(p=>String(p.id)===String(o.value))).filter(Boolean);
+if(!data || participantes.length===0){alert("Preencha a data e selecione pelo menos um participante.");return;}
+if(data<dataLocalISO()){alert("A data do culto não pode ser anterior a hoje.");return;}
 
-if(!data || participantes.length === 0){alert("Preencha a data e selecione pelo menos um participante.");return;}
-if(data < dataLocalISO()){alert("A data do culto não pode ser anterior a hoje.");return;}
-
-const escala = {
-id:Date.now(),supabaseId:null,syncStatus:"pending",immediatePending:true,
-equipe:"Louvor",data,hora:null,
-pessoas:participantes.map(p => p.full_name).join(", "),
-participantes:participantes.map(p => ({id:p.id,full_name:p.full_name})),
-descricao,funcao
-};
-
-escalas.push(escala);
+let escala;
+if(louvorEditando!==null){
+  escala=escalas.find(e=>String(e.id)===String(louvorEditando));
+  if(!escala){alert("Não foi possível localizar esta escala para edição.");cancelarEdicaoLouvor();return;}
+  escala.equipe="Louvor";escala.data=data;escala.pessoas=participantes.map(p=>p.full_name).join(", ");
+  escala.participantes=participantes.map(p=>({id:p.id,full_name:p.full_name}));
+  escala.descricao=descricao;escala.funcao=funcao;
+  escala.syncStatus="pending";
+  escala.immediatePending=false;
+  escala._needsRemoteUpdate=!!escala.supabaseId;
+}else{
+  escala={id:Date.now(),supabaseId:null,syncStatus:"pending",immediatePending:true,equipe:"Louvor",data,hora:null,
+    pessoas:participantes.map(p=>p.full_name).join(", "),participantes:participantes.map(p=>({id:p.id,full_name:p.full_name})),descricao,funcao};
+  escalas.push(escala);
+}
 localStorage.setItem("escalas",JSON.stringify(escalas));
+atualizar();
+let sucesso=false;
+if(navigator.onLine) sucesso=await sincronizarEscala(escala);
+if(louvorEditando!==null){
+  alert(sucesso?"Escala atualizada com sucesso!":"Alteração salva neste dispositivo. A sincronização será tentada novamente quando possível.");
+}else{
+  alert(sucesso?"Escala salva e sincronizada com sucesso!":"Escala salva. A sincronização e a notificação serão tentadas novamente quando possível.");
+}
+cancelarEdicaoLouvor();atualizar();
+}
+
+function editarLouvor(id){
+const escala=escalas.find(e=>String(e.id)===String(id));if(!escala)return;
+louvorEditando=id;
+document.getElementById("funcaoLouvor").value=escala.funcao||"Ministrar";
+document.getElementById("data").value=String(escala.data||"").slice(0,10);
+document.getElementById("descricao").value=limparDescricaoEscala(escala.descricao);
+const ids=new Set((escala.participantes||[]).map(p=>String(p.id)));
+const select=document.getElementById("memberSelection");
+Array.from(select.options).forEach(o=>o.selected=ids.has(String(o.value)));
+document.querySelectorAll("#memberDropdownList input[type=checkbox]").forEach(c=>c.checked=ids.has(String(c.value)));
+atualizarTextoDropdownLouvor();
+document.getElementById("louvorSaveButton").textContent="Salvar alterações";
+document.getElementById("louvorCancelButton").style.display="inline-block";
+document.getElementById("memberDropdownButton").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+function cancelarEdicaoLouvor(){
+louvorEditando=null;
+document.getElementById("funcaoLouvor").value="Ministrar";
+document.getElementById("data").value="";
 document.getElementById("descricao").value="";
-Array.from(document.getElementById("memberSelection").options).forEach(o => o.selected=false);
+Array.from(document.getElementById("memberSelection").options).forEach(o=>o.selected=false);
 document.querySelectorAll("#memberDropdownList input[type=checkbox]").forEach(c=>c.checked=false);
 atualizarTextoDropdownLouvor();
-document.getElementById("funcaoLouvor").value="Ministrar";
-atualizar();
-
-if(navigator.onLine){
-const resultado=await sincronizarEscala(escala);
-alert(resultado
-? "Escala salva e sincronizada com sucesso!"
-: "Escala salva. A sincronização e a notificação serão tentadas novamente quando possível."
-);
-}else{
-alert("Escala salva neste dispositivo. Será sincronizada quando a conexão voltar.");
-}
+document.getElementById("louvorSaveButton").textContent="Salvar escala";
+document.getElementById("louvorCancelButton").style.display="none";
 }
 
 async function sincronizarEscala(e){
@@ -1495,18 +1519,14 @@ if(!navigator.onLine) return false;
 const teamId=equipeId(e);
 
 if(!e.supabaseId){
-const {data,error}=await supabaseClient.from("schedules").insert({
-team_id:teamId,
-event_date:e.data,
-event_time:null,
-participants:e.pessoas,
-description:limparDescricaoEscala(e.descricao) || null,
-reminder_days:2
-}).select("id").single();
-
+const {data,error}=await supabaseClient.from("schedules").insert({team_id:teamId,event_date:e.data,event_time:null,participants:e.pessoas,description:limparDescricaoEscala(e.descricao)||null,reminder_days:2}).select("id").single();
 if(error){console.error("Erro ao sincronizar escala:",error.message);return false;}
 e.supabaseId=data.id;
-localStorage.setItem("escalas",JSON.stringify(escalas));
+}else if(e._needsRemoteUpdate===true){
+const {error}=await supabaseClient.from("schedules").update({event_date:e.data,participants:e.pessoas,description:limparDescricaoEscala(e.descricao)||null}).eq("id",e.supabaseId);
+if(error){console.error("Erro ao atualizar escala:",error.message);return false;}
+const {error:erroRemover}=await supabaseClient.from("assignments").delete().eq("schedule_id",e.supabaseId);
+if(erroRemover){console.error("Erro ao atualizar participantes da escala:",erroRemover.message);return false;}
 }
 
 const {data:existentes,error:erroBusca}=await supabaseClient
@@ -1529,6 +1549,7 @@ if(error){console.error("Erro ao vincular integrantes:",error.message);return fa
 }
 
 e.syncStatus="synced";
+if(e._needsRemoteUpdate) delete e._needsRemoteUpdate;
 
 if(e.immediatePending===true){
 const tipo=e.equipe==="Pregação" ? "pregacao" : "louvor";
@@ -1771,12 +1792,10 @@ const classe=ehPregacao?"pregacao":"louvor";
 const descricaoLimpa=limparDescricaoEscala(e.descricao);
 const tipo=ehPregacao?"Pregação":"Louvor";
 return `<details class="admin-agenda-event ${classe} agenda-collapsible">
-<summary><div class="upcoming-event-head"><strong>${ehPregacao?"🎤":"🎵"} ${tipo}</strong><small>📅 ${escaparHTML(formatarData(e.data))}${e.hora ? ` · 🕒 ${escaparHTML(String(e.hora).slice(0,5))}` : ""}</small></div><span class="agenda-summary-person"><span class="agenda-person-label">${ehPregacao?"Pregador:":"Participantes:"}</span>${escaparHTML(e.pessoas || "Não informado")}</span><span class="agenda-summary-hint">Toque para ver detalhes</span></summary>
-<div class="agenda-event-details">${!ehPregacao ? `<p>🎤 Função: ${escaparHTML(e.funcao || "Ministrar")}</p>` : ""}
-<p>👥 ${escaparHTML(e.pessoas || "Participantes não informados")}</p>
-${descricaoLimpa ? `<p>📝 ${escaparHTML(descricaoLimpa)}</p>` : ""}
+<summary><div class="upcoming-event-head"><strong>${ehPregacao?"🎤 Pregação":"🎵 Louvor · "+escaparHTML(e.funcao||"Ministrar")}</strong><small>📅 ${escaparHTML(formatarData(e.data))}${e.hora ? ` · 🕒 ${escaparHTML(String(e.hora).slice(0,5))}` : ""}</small></div><span class="agenda-summary-person">${escaparHTML(e.pessoas || "Não informado")}</span><span class="agenda-summary-hint">Toque para ver detalhes</span></summary>
+<div class="agenda-event-details">${descricaoLimpa ? `<p>📝 ${escaparHTML(descricaoLimpa)}</p>` : ""}
 <p>🔔 Lembretes: 15, 7, 4 e 2 dias antes.</p>
-<div class="actions">${ehPregacao ? `<button onclick="editarPregacao('${e.id}')">Editar</button>` : ""}<button class="secondary" onclick="excluir('${e.id}')">Excluir</button></div></div>
+<div class="actions"><button onclick="${ehPregacao?`editarPregacao('${e.id}')`:`editarLouvor('${e.id}')`}">Editar</button><button class="secondary" onclick="excluir('${e.id}')">Excluir</button></div></div>
 </details>`;
 }
 
@@ -2060,7 +2079,7 @@ const classe=criancas ? "study-children" : "study-youth";
 const tipo=criancas ? "Crianças" : "Jovens";
 
 if(passado)return `<div class="scale ${classe}"><h3>${criancas ? "🟢" : "🔵"} ${tipo}</h3><p>📅 ${escaparHTML(formatarData(aula.lesson_date))}</p><p>👨‍🏫 Professor: ${escaparHTML(nomeProfessor)}</p><p>📖 Assunto: ${escaparHTML(aula.subject || "Não informado")}</p><p>${escaparHTML(aula.description || "")}</p></div>`;
-return `<details class="admin-agenda-event estudo agenda-collapsible"><summary><div class="upcoming-event-head"><strong>📚 Estudo — ${tipo}</strong><small>📅 ${escaparHTML(formatarData(aula.lesson_date))}</small></div><span class="agenda-summary-person"><span class="agenda-person-label">Professor:</span>${escaparHTML(nomeProfessor)}</span><span class="agenda-summary-hint">Toque para ver detalhes</span></summary><div class="agenda-event-details"><p>👨‍🏫 Professor: ${escaparHTML(nomeProfessor)}</p><p>📖 Assunto: ${escaparHTML(aula.subject || "Não informado")}</p>${aula.description ? `<p>${escaparHTML(aula.description)}</p>` : ""}<div class="actions"><button onclick="editarAula('${aula.id}')">Editar</button><button class="secondary" onclick="excluirAula('${aula.id}')">Excluir</button></div></div></details>`;
+return `<details class="admin-agenda-event estudo agenda-collapsible"><summary><div class="upcoming-event-head"><strong>📚 Estudo — ${tipo}</strong><small>📅 ${escaparHTML(formatarData(aula.lesson_date))}</small></div><span class="agenda-summary-person"><span class="agenda-person-label">Professor:</span>${escaparHTML(nomeProfessor)}</span><span class="agenda-summary-hint">Toque para ver detalhes</span></summary><div class="agenda-event-details"><p>📖 Assunto: ${escaparHTML(aula.subject || "Não informado")}</p>${aula.description ? `<p>${escaparHTML(aula.description)}</p>` : ""}<div class="actions"><button onclick="editarAula('${aula.id}')">Editar</button><button class="secondary" onclick="excluirAula('${aula.id}')">Excluir</button></div></div></details>`;
 }
 
 futurasArea.innerHTML=futuras.length ? futuras.map(a=>montarCartao(a,false)).join("") : '<p class="empty">Nenhuma aula futura cadastrada.</p>';
@@ -2324,7 +2343,7 @@ if(!proximos.length){area.innerHTML='<p class="empty">Nenhum compromisso futuro 
 
 area.innerHTML=proximos.map(e=>{
 const classe=String(e.tipo).startsWith("Louvor")?"louvor":String(e.tipo).startsWith("Pregação")?"pregacao":"estudo";
-return `<details class="admin-agenda-event ${classe} agenda-collapsible"><summary><div class="upcoming-event-head"><strong>${escaparHTML(e.tipo)}</strong><small>📅 ${escaparHTML(formatarData(e.data))}${e.hora ? ` · 🕒 ${escaparHTML(String(e.hora).slice(0,5))}` : ""}</small></div><span class="agenda-summary-person"><span class="agenda-person-label">${String(e.tipo).startsWith("Estudo")?"Professor:":String(e.tipo).startsWith("Pregação")?"Pregador:":"Participantes:"}</span>${escaparHTML(e.pessoas || "Não informado")}</span><span class="agenda-summary-hint">Toque para ver detalhes</span></summary><div class="agenda-event-details"><p>👥 ${escaparHTML(e.pessoas || "")}</p>${e.funcao ? `<p>🎤 Função: ${escaparHTML(e.funcao)}</p>` : ""}${e.descricao ? `<p>📝 ${escaparHTML(e.descricao)}</p>` : ""}</div></details>`;
+return `<details class="admin-agenda-event ${classe} agenda-collapsible"><summary><div class="upcoming-event-head"><strong>${escaparHTML(e.tipo)}${classe==="louvor"?` · ${escaparHTML(e.funcao||"Ministrar")}`:""}</strong><small>📅 ${escaparHTML(formatarData(e.data))}${e.hora ? ` · 🕒 ${escaparHTML(String(e.hora).slice(0,5))}` : ""}</small></div><span class="agenda-summary-person">${escaparHTML(e.pessoas || "Não informado")}</span><span class="agenda-summary-hint">Toque para ver detalhes</span></summary><div class="agenda-event-details">${e.descricao ? `<p>📝 ${escaparHTML(e.descricao)}</p>` : ""}</div></details>`;
 }).join("");
 }
 
