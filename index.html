@@ -538,6 +538,39 @@ footer{color:#8793a7}
     }
 }
 
+/* Quando ativadas, remover também o espaço dos painéis de notificação. */
+#participantNotificationsSection:has(#enableNotificationsButton.notification-enabled) {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    height: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+}
+#participantNotificationsSection:has(#enableNotificationsButton.notification-enabled) > h2,
+#participantNotificationsSection:has(#enableNotificationsButton.notification-enabled) > #participantNotificationDescription,
+#participantNotificationsSection:has(#enableNotificationsButton.notification-enabled) > #notificationStatus {
+    display: none !important;
+}
+.admin-notify-panel:has(#adminEnableNotificationsButton.notification-enabled) {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+}
+.admin-notify-panel:has(#adminEnableNotificationsButton.notification-enabled) > div,
+.admin-notify-panel:has(#adminEnableNotificationsButton.notification-enabled) > #adminNotificationStatus {
+    display: none !important;
+}
+
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
