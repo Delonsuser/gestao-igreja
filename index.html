@@ -668,19 +668,7 @@ body:not(.admin-app-active) #adminQuickAccess{display:none!important}
 #calendarUpcoming .admin-agenda-event.louvor{border-color:#d7e5ff;border-left-color:#2874d0;background:linear-gradient(115deg,#eff5ff,#fff 75%)}
 #calendarUpcoming .admin-agenda-event.pregacao{border-color:#f5dfc9;border-left-color:#e87924;background:linear-gradient(115deg,#fff4e9,#fff 75%)}
 #calendarUpcoming .admin-agenda-event.estudo{border-color:#d5eadb;border-left-color:#31945a;background:linear-gradient(115deg,#eff9f1,#fff 75%)}
-/* MENU LATERAL: abre como uma pequena barra que sai do canto */
-.admin-quick-access{width:58px;height:58px;transition:width .24s ease}
-.admin-quick-access.menu-open{width:286px}
-.admin-quick-button{left:auto;right:0;top:0}
-.admin-quick-menu{top:50%;bottom:auto;left:0;right:auto;width:218px;transform:translate(8px,-50%) scale(.96);transform-origin:right center;z-index:2}
-.admin-quick-menu.open{transform:translate(0,-50%) scale(1)}
-.admin-quick-access.dock-left .admin-quick-button{left:0;right:auto}
-.admin-quick-access.dock-left .admin-quick-menu{left:calc(100% - 218px);right:auto;transform:translate(-8px,-50%) scale(.96);transform-origin:left center}
-.admin-quick-access.dock-left .admin-quick-menu.open{transform:translate(0,-50%) scale(1)}
-.admin-quick-access.opens-down .admin-quick-menu,.admin-quick-access.opens-down.dock-left .admin-quick-menu{top:50%;bottom:auto}
-.admin-quick-button{z-index:3}
-.admin-quick-access.menu-open .admin-quick-button{box-shadow:0 8px 26px #101c3c55}
-@media(max-width:600px){.admin-quick-access{width:54px;height:54px;right:12px;bottom:102px}.admin-quick-access.menu-open{width:278px}.admin-quick-button{padding:10px 13px;width:54px;height:54px;min-width:54px}.admin-quick-menu{width:210px}.admin-next-toast{width:min(250px,calc(100vw - 34px))}}
+@media(max-width:600px){.admin-quick-access{right:12px;bottom:102px}.admin-quick-button{padding:10px 13px}.admin-next-toast{width:min(250px,calc(100vw - 34px))}}
 
 </style>
 
@@ -700,7 +688,7 @@ body:not(.admin-app-active) #adminQuickAccess{display:none!important}
 <div class="card dashboard-card dashboard-card-estudos" role="button" tabindex="0" onclick="abrirCalendarioFiltrado('Estudos')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirCalendarioFiltrado('Estudos')}"><span class="dashboard-card-title"><span>📚</span> Estudos</span><strong id="estudos">0</strong><small>Aulas cadastradas</small></div>
 </div>
 
-<section id="menuModulos" class="admin-utility-menu" aria-hidden="true" style="display:none"><span id="adminManagementNav" hidden></span></section>
+<section id="menuModulos" class="admin-utility-menu" aria-hidden="true" style="display:none"><button id="adminManagementNav" style="display:none" type="button">Administradores</button></section>
 
 <!-- CALENDÁRIO ADMINISTRATIVO -->
 <section id="calendarPanel" class="panel module-section" data-modulo="calendario">
@@ -1433,12 +1421,9 @@ const remotas=(registros || []).map(r=>{
 const vinculosEscala=(vinculos || []).filter(a=>a.schedule_id===r.id);
 const pessoasEscala=vinculosEscala.map(a=>mapaMembros.get(a.member_id)).filter(Boolean);
 const funcao=vinculosEscala[0]?.role_name || "Ministrar";
-const teamIdNormalizado=String(r.team_id||"").trim().toLowerCase();
-const nomesVinculos=vinculosEscala.map(a=>normalizarChave(a.role_name||""));
-const nomeEquipe=normalizarChave(r.team_name || r.team?.name || r.equipe || equipesNomes[r.team_id] || "");
-const ehPregacao=teamIdNormalizado===TEAM_PREGAÇÃO.toLowerCase() || nomeEquipe.includes("preg") || nomesVinculos.some(n=>n.includes("preg"));
-const ehLouvor=teamIdNormalizado===TEAM_LOUVOR.toLowerCase() || nomeEquipe.includes("louvor") || nomesVinculos.some(n=>n.includes("louvor") || n.includes("ministr") || n.includes("tocar") || n.includes("vocal") || n.includes("instrument") || n.includes("musico"));
-const equipeDetectada=ehPregacao ? "Pregação" : ehLouvor ? "Louvor" : (equipesNomes[r.team_id] || r.team_name || "Outro");
+const equipeDetectada=(String(r.team_id||"").toLowerCase()===TEAM_PREGAÇÃO.toLowerCase() || vinculosEscala.some(a=>normalizarChave(a.role_name||"").includes("preg")))
+? "Pregação"
+: (equipesNomes[r.team_id] || "Outro");
 return {
 id:r.id,supabaseId:r.id,syncStatus:"synced",team_id:r.team_id || null,
 equipe:equipeDetectada,
@@ -1589,28 +1574,27 @@ document.getElementById("preachingCancelButton").style.display="none";
 
 /* PAINEL E LISTAS */
 function identificarTipoEscala(escala){
-const equipe=normalizarChave(escala?.equipe || escala?.team_name || escala?.team?.name || "");
+const equipe=normalizarChave(escala?.equipe || escala?.team_name || "");
 const funcao=normalizarChave(escala?.funcao || escala?.role_name || "");
 const descricao=normalizarChave(escala?.descricao || escala?.description || "");
-const teamId=String(escala?.team_id || escala?.team?.id || "").trim().toLowerCase();
+const teamId=String(escala?.team_id || "").toLowerCase();
 if(teamId===TEAM_PREGAÇÃO.toLowerCase() || equipe.includes("preg") || funcao.includes("preg") || descricao.startsWith("pregacao") || descricao.startsWith("pregar")) return "Pregação";
-if(teamId===TEAM_LOUVOR.toLowerCase() || equipe.includes("louvor") || funcao.includes("ministr") || funcao.includes("tocar") || funcao.includes("louvor") || funcao.includes("vocal") || funcao.includes("instrument") || funcao.includes("musico")) return "Louvor";
-return escala?.equipe || escala?.team_name || escala?.team?.name || "Outro";
+if(teamId===TEAM_LOUVOR.toLowerCase() || equipe.includes("louvor") || funcao.includes("ministrar") || funcao.includes("tocar") || funcao.includes("louvor")) return "Louvor";
+return escala?.equipe || escala?.team_name || "Outro";
 }
 function atualizar(){
 const lista=document.getElementById("lista");
 const listaPregacao=document.getElementById("preachingList");
 const hoje=dataLocalISO();
 
-const futuras=escalas.filter(e=>String(e.data||"").slice(0,10)>=hoje).sort((a,b)=>String(a.data).localeCompare(String(b.data)));
-const louvorCadastrado=futuras.filter(e=>identificarTipoEscala(e)==="Louvor");
-const pregacaoCadastrada=futuras.filter(e=>identificarTipoEscala(e)==="Pregação");
-const estudosFuturos=aulasEstudo.filter(a=>String(a.lesson_date||"").slice(0,10)>=hoje);
+const futuras=escalas.filter(e=>e.data>=hoje).sort((a,b)=>a.data.localeCompare(b.data));
+const louvorCadastrado=escalas.filter(e=>identificarTipoEscala(e)==="Louvor");
+const pregacaoCadastrada=escalas.filter(e=>identificarTipoEscala(e)==="Pregação");
 
 document.getElementById("total").textContent=futuras.length;
 document.getElementById("louvor").textContent=louvorCadastrado.length;
 document.getElementById("pregacoes").textContent=pregacaoCadastrada.length;
-document.getElementById("estudos").textContent=estudosFuturos.length;
+document.getElementById("estudos").textContent=aulasEstudo.length;
 
 function cartaoEscala(e){
 const ehPregacao=identificarTipoEscala(e)==="Pregação";
@@ -1630,8 +1614,8 @@ ${ehPregacao ? `<button onclick="editarPregacao('${e.id}')">Editar</button>` : "
 </div>`;
 }
 
-lista.innerHTML=louvorCadastrado.length ? louvorCadastrado.map(cartaoEscala).join("") : '<p class="empty">Nenhuma escala futura de Louvor.</p>';
-listaPregacao.innerHTML=pregacaoCadastrada.length ? pregacaoCadastrada.map(cartaoEscala).join("") : '<p class="empty">Nenhuma pregação futura cadastrada.</p>';
+lista.innerHTML=louvorFuturo.length ? louvorFuturo.map(cartaoEscala).join("") : '<p class="empty">Nenhuma escala futura de Louvor.</p>';
+listaPregacao.innerHTML=pregacaoFutura.length ? pregacaoFutura.map(cartaoEscala).join("") : '<p class="empty">Nenhuma pregação futura cadastrada.</p>';
 
 renderizarCalendario();
 }
@@ -2135,7 +2119,6 @@ nav.querySelectorAll("button[data-nav]").forEach(botao=>botao.classList.toggle("
 
 function mostrarInicio(){
 if(document.body.classList.contains("admin-app-active")) atualizarNavegacaoAdmin("inicio");
-atualizar();
 document.getElementById("menuModulos").style.display="block";
 document.getElementById("resumoDashboard").style.display="grid";
 document.querySelectorAll(".module-section").forEach(secao=>{
