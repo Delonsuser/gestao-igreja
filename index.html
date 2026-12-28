@@ -481,6 +481,12 @@ footer{color:#8793a7}
 /* REFINAMENTO DA TELA INICIAL — somente apresentação */
 #resumoDashboard{gap:14px;margin:8px 0 18px}
 #resumoDashboard .dashboard-card{min-height:142px;padding:20px 19px 17px;border-radius:20px;background:linear-gradient(145deg,#fff 0%,#f8faff 100%);border:1px solid #e3eaf6;box-shadow:0 8px 22px rgba(23,37,84,.055);overflow:hidden;font-size:14px;color:#52627d;font-weight:700}
+#resumoDashboard .dashboard-card{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:5px}
+#resumoDashboard .dashboard-card:before{z-index:0;pointer-events:none}
+#resumoDashboard .dashboard-card .dashboard-card-title{position:relative;z-index:2;display:flex;align-items:center;gap:7px;font-size:14px;font-weight:800;line-height:1.25}
+#resumoDashboard .dashboard-card .dashboard-card-title span{font-size:19px}
+#resumoDashboard .dashboard-card strong{display:block;position:relative;z-index:2;margin:7px 0 0;font-size:36px;line-height:1.05;font-weight:850}
+#resumoDashboard .dashboard-card small{position:relative;z-index:2;display:block;margin-top:2px;font-size:11px;font-weight:650;color:inherit;opacity:.82}
 #resumoDashboard .dashboard-card:before{content:"";position:absolute;right:-28px;top:-34px;width:104px;height:104px;border-radius:50%;background:linear-gradient(135deg,#eaf1ff,#f5f8ff);opacity:.95}
 #resumoDashboard .dashboard-card strong{position:relative;z-index:1;margin-top:16px;font-size:34px;letter-spacing:-1.2px;color:#172554}
 #resumoDashboard .dashboard-card small{position:relative;z-index:1;font-size:12px;line-height:1.45}
@@ -495,14 +501,14 @@ footer{color:#8793a7}
 }
 #resumoDashboard .dashboard-card-louvor strong{color:#24569a}
 #resumoDashboard .dashboard-card-pregacao{
-  background:linear-gradient(145deg,#f2fbf6 0%,#eaf7ef 100%);
-  border-color:#d5eddd;
-  color:#326b4a;
+  background:linear-gradient(145deg,#fff7ed 0%,#ffeddc 100%);
+  border-color:#f5d7b8;
+  color:#9a5422;
 }
 #resumoDashboard .dashboard-card-pregacao:before{
-  background:linear-gradient(135deg,#d9f0e1,#edf8f1);
+  background:linear-gradient(135deg,#ffe2c4,#fff2e5);
 }
-#resumoDashboard .dashboard-card-pregacao strong{color:#24633e}
+#resumoDashboard .dashboard-card-pregacao strong{color:#b85c1b}
 #menuModulos{padding:25px 24px 26px;border-radius:22px;background:linear-gradient(180deg,#fff,#fbfcff);box-shadow:0 10px 30px rgba(23,37,84,.06)}
 #menuModulos>h2{font-size:20px;letter-spacing:-.35px;color:#172554;margin:0 0 17px}
 .module-nav{gap:13px;margin-top:0}
@@ -626,8 +632,34 @@ body.admin-app-active{padding-bottom:94px}
 .calendar-day.event-pregacao .day-number{color:#a65319}
 .calendar-day.event-estudos .day-number{color:#287342}
 .calendar-day.selected{outline:2px solid #315fc0;outline-offset:1px}
-@media(max-width:600px){#resumoDashboard{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#resumoDashboard .dashboard-card{min-height:112px;padding:13px 10px;font-size:12px}#resumoDashboard .dashboard-card strong{font-size:25px;margin-top:12px}#resumoDashboard .dashboard-card small{font-size:10px}.admin-bottom-nav{display:grid}.admin-utility-nav .module-button{flex:1 1 100%}}
+@media(max-width:600px){#resumoDashboard{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#resumoDashboard .dashboard-card{min-height:112px;padding:13px 10px;font-size:12px;gap:4px}#resumoDashboard .dashboard-card strong{font-size:25px;margin-top:12px}#resumoDashboard .dashboard-card small{font-size:10px}.admin-bottom-nav{display:grid}.admin-utility-nav .module-button{flex:1 1 100%}}
 @media(max-width:370px){#resumoDashboard .dashboard-card{font-size:11px;padding:11px 8px}#resumoDashboard .dashboard-card strong{font-size:22px}}
+
+
+/* ATALHO FLUTUANTE DO ADMINISTRADOR */
+#menuModulos{display:none!important}
+.admin-quick-access{position:fixed;right:16px;bottom:108px;z-index:8990;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.admin-quick-button{display:flex;align-items:center;gap:9px;padding:11px 16px;border:1px solid #d8e3f4;border-radius:999px;background:linear-gradient(135deg,#172554,#315a9f);color:#fff;font-size:13px;font-weight:800;box-shadow:0 8px 24px #17255435;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease}
+.admin-quick-button:hover{transform:translateY(-2px);box-shadow:0 12px 28px #17255440}
+.admin-quick-icon{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#ffffff22;font-size:16px}
+.admin-quick-menu{display:grid;gap:7px;width:220px;padding:9px;border:1px solid #e2eaf5;border-radius:17px;background:rgba(255,255,255,.97);box-shadow:0 12px 32px #17255422;opacity:0;transform:translateY(10px) scale(.96);transform-origin:bottom right;pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+.admin-quick-menu.open{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
+.admin-quick-menu button{display:flex;align-items:center;gap:11px;width:100%;padding:11px;border:0;border-radius:12px;background:#f7f9fd;color:#1e3155;text-align:left}
+.admin-quick-menu button>span:first-child{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:#eaf1ff;font-size:18px}
+.admin-quick-menu button strong,.admin-quick-menu button small{display:block}
+.admin-quick-menu button strong{font-size:13px}.admin-quick-menu button small{margin-top:2px;color:#718096;font-size:10px}
+.admin-next-toast{width:250px;padding:13px 15px;border:1px solid #d9e6f7;border-radius:15px;background:linear-gradient(135deg,#fff,#f2f7ff);box-shadow:0 9px 26px #17255420;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .35s ease,transform .35s ease}
+.admin-next-toast.show{opacity:1;transform:translateY(0)}
+.admin-next-toast.hide{opacity:0;transform:translateY(8px)}
+.admin-next-kicker{display:block;margin-bottom:5px;color:#647da5;font-size:9px;font-weight:900;letter-spacing:1px}
+.admin-next-toast strong{display:block;color:#1d3155;font-size:13px;line-height:1.35}.admin-next-toast small{display:block;margin-top:5px;color:#64748b;font-size:11px}
+.admin-quick-access.menu-open .admin-next-toast{display:none}
+/* CORES NOS PRÓXIMOS COMPROMISSOS */
+#calendarUpcoming .admin-agenda-event{margin:10px 0;padding:15px 16px;border:1px solid #e4eaf3;border-left:5px solid #cbd5e1;border-radius:14px;background:#fff;box-shadow:0 5px 15px #1725540b}
+#calendarUpcoming .admin-agenda-event.louvor{border-color:#d7e5ff;border-left-color:#2874d0;background:linear-gradient(115deg,#eff5ff,#fff 75%)}
+#calendarUpcoming .admin-agenda-event.pregacao{border-color:#f5dfc9;border-left-color:#e87924;background:linear-gradient(115deg,#fff4e9,#fff 75%)}
+#calendarUpcoming .admin-agenda-event.estudo{border-color:#d5eadb;border-left-color:#31945a;background:linear-gradient(115deg,#eff9f1,#fff 75%)}
+@media(max-width:600px){.admin-quick-access{right:12px;bottom:102px}.admin-quick-button{padding:10px 13px}.admin-next-toast{width:min(250px,calc(100vw - 34px))}}
 
 </style>
 
@@ -642,18 +674,12 @@ body.admin-app-active{padding-bottom:94px}
 
 <main>
 <div class="cards" id="resumoDashboard">
-<div class="card dashboard-card dashboard-card-louvor" role="button" tabindex="0" onclick="abrirModulo('louvor')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirModulo('louvor')}">🎵 Louvor<strong id="louvor">0</strong><small>Escalas futuras</small></div>
-<div class="card dashboard-card dashboard-card-pregacao" role="button" tabindex="0" onclick="abrirModulo('pregacao')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirModulo('pregacao')}">🎤 Pregação<strong id="pregacoes">0</strong><small>Pregações futuras</small></div>
-<div class="card dashboard-card dashboard-card-estudos" role="button" tabindex="0" onclick="abrirModulo('estudos')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirModulo('estudos')}">📚 Estudos<strong id="estudos">0</strong><small>Aulas futuras</small></div>
+<div class="card dashboard-card dashboard-card-louvor" role="button" tabindex="0" onclick="abrirModulo('louvor')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirModulo('louvor')}"><span class="dashboard-card-title"><span>🎵</span> Louvor</span><strong id="louvor">0</strong><small>Escalas futuras</small></div>
+<div class="card dashboard-card dashboard-card-pregacao" role="button" tabindex="0" onclick="abrirModulo('pregacao')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirModulo('pregacao')}"><span class="dashboard-card-title"><span>🎤</span> Pregação</span><strong id="pregacoes">0</strong><small>Pregações futuras</small></div>
+<div class="card dashboard-card dashboard-card-estudos" role="button" tabindex="0" onclick="abrirModulo('estudos')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirModulo('estudos')}"><span class="dashboard-card-title"><span>📚</span> Estudos</span><strong id="estudos">0</strong><small>Aulas futuras</small></div>
 </div>
 
-<section id="menuModulos" class="panel admin-utility-menu">
-<h2>Outras opções</h2>
-<div class="module-nav admin-utility-nav">
-<button class="module-button" onclick="abrirModulo('minha-agenda-admin')"><span>🗓️</span><strong>Minha área</strong><small>Minha agenda de participante vinculada</small></button>
-<button class="module-button" id="adminManagementNav" style="display:none" onclick="abrirModulo('administradores')"><span>🔐</span><strong>Administradores</strong><small>Gerenciar acessos ao aplicativo</small></button>
-</div>
-</section>
+<section id="menuModulos" class="admin-utility-menu" aria-hidden="true" style="display:none"><button id="adminManagementNav" style="display:none" type="button">Administradores</button></section>
 
 <!-- CALENDÁRIO ADMINISTRATIVO -->
 <section id="calendarPanel" class="panel module-section" data-modulo="calendario">
@@ -833,6 +859,19 @@ body.admin-app-active{padding-bottom:94px}
 </section>
 </main>
 
+<div id="adminQuickAccess" class="admin-quick-access" style="display:none">
+  <div id="adminNextShiftToast" class="admin-next-toast" aria-live="polite">
+    <span class="admin-next-kicker">SUA PRÓXIMA ESCALA</span>
+    <strong id="adminNextShiftTitle">Consultando sua agenda...</strong>
+    <small id="adminNextShiftDate"></small>
+  </div>
+  <div id="adminQuickMenu" class="admin-quick-menu" aria-hidden="true">
+    <button type="button" onclick="abrirAtalhoAdmin('minha-agenda-admin')"><span>🗓️</span><span><strong>Minha área</strong><small>Ver minha agenda</small></span></button>
+    <button type="button" id="adminQuickManagement" style="display:none" onclick="abrirAtalhoAdmin('administradores')"><span>🔐</span><span><strong>Administradores</strong><small>Gerenciar acessos</small></span></button>
+  </div>
+  <button type="button" id="adminQuickButton" class="admin-quick-button" aria-expanded="false" aria-label="Abrir opções do administrador" onclick="alternarMenuAdmin()"><span class="admin-quick-icon">☰</span><span>Opções</span></button>
+</div>
+
 <nav id="adminBottomNav" class="admin-bottom-nav" aria-label="Navegação principal" style="display:none">
 <button type="button" class="active" data-nav="inicio" onclick="mostrarInicio()"><span>⌂</span><small>Início</small></button>
 <button type="button" data-nav="louvor" onclick="abrirModulo('louvor')"><span>♫</span><small>Louvor</small></button>
@@ -953,6 +992,8 @@ let calendarioParticipanteDia = dataLocalISO();
 let calendarioParticipanteInicializado = false;
 let usuarioAdminAtual = null;
 let papelAdminAtual = null;
+let adminToastTimer = null;
+let adminProximaAtividade = null;
 
 const CHAVE_SESSAO_PARTICIPANTE = "gestaoIgrejaSessaoParticipante";
 let escalas = JSON.parse(localStorage.getItem("escalas") || "[]");
@@ -1739,6 +1780,8 @@ return;
 aulasEstudo=data || [];
 renderizarAulas();
 renderizarCalendario();
+atualizar();
+await atualizarProximaEscalaAdmin();
 status.textContent="";
 }
 
@@ -2029,11 +2072,13 @@ const proximos=eventos.slice(0,8);
 
 if(!proximos.length){area.innerHTML='<p class="empty">Nenhum compromisso futuro cadastrado.</p>';return;}
 
-area.innerHTML=proximos.map(e=>`
-<div class="scale"><strong>${escaparHTML(e.tipo)}</strong>
-<p>📅 ${escaparHTML(formatarData(e.data))}</p><p>👥 ${escaparHTML(e.pessoas || "")}</p>
+area.innerHTML=proximos.map(e=>{
+const classe=String(e.tipo).startsWith("Louvor")?"louvor":String(e.tipo).startsWith("Pregação")?"pregacao":"estudo";
+return `<article class="admin-agenda-event ${classe}"><strong>${escaparHTML(e.tipo)}</strong>
+<small>📅 ${escaparHTML(formatarData(e.data))}</small><p>👥 ${escaparHTML(e.pessoas || "")}</p>
 ${e.descricao ? `<p>${escaparHTML(e.descricao)}</p>` : ""}
-</div>`).join("");
+</article>`;
+}).join("");
 }
 
 /* NAVEGAÇÃO */
@@ -2087,6 +2132,7 @@ return;
 usuarioAdminAtual=authData.user;
 papelAdminAtual=perfil.role;
 document.getElementById("adminManagementNav").style.display=papelAdminAtual==="principal" ? "flex" : "none";
+const quickAdmin=document.getElementById("adminQuickManagement");if(quickAdmin)quickAdmin.style.display=papelAdminAtual==="principal"?"flex":"none";
 loginScreen.style.display="none";
 document.body.classList.add("admin-app-active");
 document.getElementById("adminBottomNav").style.display="grid";
@@ -2097,6 +2143,49 @@ mostrarInicio();
 await carregarParticipantes();
 await carregarEscalas();
 await carregarAulas();
+const quick=document.getElementById("adminQuickAccess");
+if(quick) quick.style.display="flex";
+mostrarAvisoProximaEscala();
+}
+
+
+async function atualizarProximaEscalaAdmin(){
+  const titulo=document.getElementById("adminNextShiftTitle");
+  const dataEl=document.getElementById("adminNextShiftDate");
+  if(!usuarioAdminAtual || !titulo || !dataEl) return;
+  try{
+    const {data:perfil}=await supabaseClient.from("app_admins").select("member_id").eq("user_id",usuarioAdminAtual.id).maybeSingle();
+    if(!perfil?.member_id){adminProximaAtividade=null;titulo.textContent="Sua agenda ainda não está vinculada";dataEl.textContent="Peça ao administrador principal para vincular seu participante.";return;}
+    const hoje=dataLocalISO();
+    const [assignRes,lessonRes]=await Promise.all([
+      supabaseClient.from("assignments").select("role_name,schedule:schedules(event_date,event_time,team_id)").eq("member_id",perfil.member_id),
+      supabaseClient.from("study_lessons").select("lesson_date,subject,lesson_type").eq("teacher_id",perfil.member_id).gte("lesson_date",hoje)
+    ]);
+    const itens=[];
+    (assignRes.data||[]).forEach(a=>{const sc=a.schedule;if(!sc || !sc.event_date || sc.event_date<hoje)return;const preg=String(sc.team_id||"").toLowerCase()===TEAM_PREGAÇÃO.toLowerCase() || normalizarChave(a.role_name||"").includes("preg");itens.push({tipo:preg?"Pregação":"Louvor",titulo:a.role_name||(preg?"Pregação":"Louvor"),data:String(sc.event_date).slice(0,10),hora:sc.event_time||""});});
+    (lessonRes.data||[]).forEach(a=>itens.push({tipo:"Estudo",titulo:a.subject||(a.lesson_type==="criancas"?"Aula — Crianças":"Aula — Jovens"),data:String(a.lesson_date).slice(0,10),hora:""}));
+    itens.sort((a,b)=>(a.data+a.hora).localeCompare(b.data+b.hora));
+    adminProximaAtividade=itens[0]||null;
+    if(adminProximaAtividade){titulo.textContent=adminProximaAtividade.tipo+" · "+adminProximaAtividade.titulo;dataEl.textContent=formatarData(adminProximaAtividade.data)+(adminProximaAtividade.hora?" às "+String(adminProximaAtividade.hora).slice(0,5):"");}
+    else{titulo.textContent="Nenhuma escala próxima";dataEl.textContent="Quando houver uma atividade vinculada, ela aparecerá aqui.";}
+  }catch(err){console.error("Erro ao consultar próxima escala do administrador:",err);titulo.textContent="Não foi possível consultar sua agenda";dataEl.textContent="Abra Minha área para atualizar.";}
+}
+function mostrarAvisoProximaEscala(){
+  const toast=document.getElementById("adminNextShiftToast");
+  if(!toast || !document.body.classList.contains("admin-app-active"))return;
+  clearTimeout(adminToastTimer);toast.classList.remove("hide");toast.classList.add("show");
+  adminToastTimer=setTimeout(()=>{toast.classList.remove("show");toast.classList.add("hide");},5200);
+}
+function alternarMenuAdmin(){
+  const menu=document.getElementById("adminQuickMenu");const button=document.getElementById("adminQuickButton");const holder=document.getElementById("adminQuickAccess");
+  if(!menu||!button||!holder)return;
+  const abrir=!menu.classList.contains("open");menu.classList.toggle("open",abrir);holder.classList.toggle("menu-open",abrir);menu.setAttribute("aria-hidden",String(!abrir));button.setAttribute("aria-expanded",String(abrir));
+  if(abrir){const adminBtn=document.getElementById("adminQuickManagement");if(adminBtn)adminBtn.style.display=papelAdminAtual==="principal"?"flex":"none";}
+}
+function abrirAtalhoAdmin(modulo){
+  const menu=document.getElementById("adminQuickMenu");const button=document.getElementById("adminQuickButton");const holder=document.getElementById("adminQuickAccess");
+  if(menu){menu.classList.remove("open");menu.setAttribute("aria-hidden","true");}if(button){button.setAttribute("aria-expanded","false");}if(holder)holder.classList.remove("menu-open");
+  abrirModulo(modulo);
 }
 
 /* LOGIN */
@@ -2109,6 +2198,7 @@ document.getElementById("adminManagementNav").style.display="none";
 loginScreen.style.display="flex";
 document.body.classList.remove("admin-app-active");
 document.getElementById("adminBottomNav").style.display="none";
+const quick=document.getElementById("adminQuickAccess");if(quick)quick.style.display="none";
 logoutButton.style.display="none";
 shareAppButton.style.display="none";
 document.getElementById("participantDashboard").style.display="none";
