@@ -1630,8 +1630,8 @@ ${ehPregacao ? `<button onclick="editarPregacao('${e.id}')">Editar</button>` : "
 </div>`;
 }
 
-lista.innerHTML=louvorFuturo.length ? louvorFuturo.map(cartaoEscala).join("") : '<p class="empty">Nenhuma escala futura de Louvor.</p>';
-listaPregacao.innerHTML=pregacaoFutura.length ? pregacaoFutura.map(cartaoEscala).join("") : '<p class="empty">Nenhuma pregação futura cadastrada.</p>';
+lista.innerHTML=louvorCadastrado.length ? louvorCadastrado.map(cartaoEscala).join("") : '<p class="empty">Nenhuma escala futura de Louvor.</p>';
+listaPregacao.innerHTML=pregacaoCadastrada.length ? pregacaoCadastrada.map(cartaoEscala).join("") : '<p class="empty">Nenhuma pregação futura cadastrada.</p>';
 
 renderizarCalendario();
 }
