@@ -1104,20 +1104,21 @@ footer{color:#94a0b2}
 }
 
 
-/* CALENDARIO DA AREA PESSOAL — MESMO PADRAO VISUAL DO CALENDARIO ADMINISTRATIVO */
-.participant-calendar-day.has-louvor{background:#eaf2ff!important;border-color:#c7dcff!important}
-.participant-calendar-day.has-pregacao{background:#fff0e1!important;border-color:#f3d1ad!important}
-.participant-calendar-day.has-estudo{background:#eaf7ee!important;border-color:#c9e6d1!important}
-.participant-calendar-day.has-louvor.has-pregacao{background:linear-gradient(135deg,#eaf2ff 0%,#eaf2ff 49%,#fff0e1 51%,#fff0e1 100%)!important}
-.participant-calendar-day.has-louvor.has-estudo{background:linear-gradient(135deg,#eaf2ff 0%,#eaf2ff 49%,#eaf7ee 51%,#eaf7ee 100%)!important}
-.participant-calendar-day.has-pregacao.has-estudo{background:linear-gradient(135deg,#fff0e1 0%,#fff0e1 49%,#eaf7ee 51%,#eaf7ee 100%)!important}
-.participant-calendar-day.has-louvor.has-pregacao.has-estudo{background:linear-gradient(135deg,#eaf2ff 0%,#eaf2ff 33%,#fff0e1 33%,#fff0e1 66%,#eaf7ee 66%,#eaf7ee 100%)!important}
-.participant-calendar-day.has-louvor .participant-day-number{color:#24569a}
-.participant-calendar-day.has-pregacao .participant-day-number{color:#a65319}
-.participant-calendar-day.has-estudo .participant-day-number{color:#287342}
+/* CALENDARIOS DE MINHA AREA — QUADRADO INTEIRO COLORIDO, COMO NO CALENDARIO ADMINISTRATIVO */
+.participant-calendar-day.has-louvor:not(.has-pregacao):not(.has-estudo){background-color:#dceaff!important;background-image:none!important;border-color:#9fc2f5!important}
+.participant-calendar-day.has-pregacao:not(.has-louvor):not(.has-estudo){background-color:#ffe6cf!important;background-image:none!important;border-color:#efbd91!important}
+.participant-calendar-day.has-estudo:not(.has-louvor):not(.has-pregacao){background-color:#dff2e4!important;background-image:none!important;border-color:#a9d8b6!important}
+.participant-calendar-day.has-louvor.has-pregacao:not(.has-estudo){background:linear-gradient(135deg,#dceaff 0 49.5%,#ffe6cf 50.5% 100%)!important;border-color:#b7c9e5!important}
+.participant-calendar-day.has-louvor.has-estudo:not(.has-pregacao){background:linear-gradient(135deg,#dceaff 0 49.5%,#dff2e4 50.5% 100%)!important;border-color:#b7d8ce!important}
+.participant-calendar-day.has-pregacao.has-estudo:not(.has-louvor){background:linear-gradient(135deg,#ffe6cf 0 49.5%,#dff2e4 50.5% 100%)!important;border-color:#ddcbb0!important}
+.participant-calendar-day.has-louvor.has-pregacao.has-estudo{background:linear-gradient(135deg,#dceaff 0 33%,#ffe6cf 33% 66%,#dff2e4 66% 100%)!important;border-color:#c5cedc!important}
+.participant-calendar-day.has-louvor .participant-day-number{color:#194f9a!important}
+.participant-calendar-day.has-pregacao .participant-day-number{color:#98480d!important}
+.participant-calendar-day.has-estudo .participant-day-number{color:#176638!important}
 .participant-calendar-day.today .participant-day-number{background:#172554!important;color:#fff!important}
 .participant-calendar-day.selected{outline:2px solid #315fc0!important;outline-offset:1px;box-shadow:0 4px 12px #17255418}
-.participant-day-dots{opacity:.9}
+/* A cor ocupa todo o botão do dia; os pontos internos deixam de ser necessários. */
+.participant-calendar-day .participant-day-dots{display:none!important}
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
