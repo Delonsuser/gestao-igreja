@@ -746,6 +746,27 @@ body:not(.admin-app-active) #adminQuickAccess{display:none!important}
 .service-options{display:flex;flex-wrap:wrap;gap:8px}
 .service-option{padding:9px 12px;border:1px solid #e3e9f1;border-radius:10px;background:#f9fbfd}
 
+/* Listas administrativas no mesmo padrão visual de Próximos compromissos */
+.module-section .scale-fold{margin:0;padding:0;overflow:hidden;cursor:default}
+.module-section .scale-fold>summary{list-style:none;cursor:pointer;padding:10px 12px}
+.module-section .scale-fold>summary::-webkit-details-marker{display:none}
+.module-section .scale-fold>summary:after{content:'＋';font-size:16px;color:#718096;margin-left:auto}
+.module-section .scale-fold[open]>summary:after{content:'−'}
+.module-section .scale-fold .scale-fold-body{padding:10px 12px;border-top:1px solid #e8edf4;background:#fff}
+.module-section .scale-fold .scale-fold-body p{margin:5px 0;font-size:12px;color:#526176}
+.module-section .scale-fold .scale-fold-body .actions{margin:10px 0 0}
+.module-section #memberSelection{display:block;width:100%;min-height:112px;max-height:190px;padding:8px 10px;border:1px solid #dce3ed;border-radius:12px;background:#fff;color:#24334d;font-size:14px;box-shadow:0 1px 2px rgba(25,42,70,.025)}
+.module-section #memberSelection option{padding:7px 8px;border-radius:6px}
+.participant-list-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;padding:11px 13px;border:1px solid #e4e8f0;border-radius:12px;background:#f8faff}
+.participant-list-toolbar strong{font-size:13px;color:#34445e}
+.participant-list-toolbar button,.participant-more-button{padding:8px 12px;border:1px solid #dedff0;background:#f1efff;color:#574a91;border-radius:9px;font-size:12px;font-weight:750}
+#participantRows{display:grid;gap:6px}
+#participantRows .participant-fold{margin:0;border-color:#e7eaf1;border-radius:11px;box-shadow:0 1px 3px #17255408}
+#participantRows .participant-fold>summary{padding:10px 13px;font-size:13px;background:#fff}
+#participantRows .participant-fold[open]>summary{background:#f8f7ff;color:#4d4386}
+#participantRows .participant-details{padding:9px 13px 12px;background:#fcfcff}
+.participant-list-footer{display:flex;justify-content:center;margin:10px 0 2px}
+
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -816,7 +837,7 @@ body:not(.admin-app-active) #adminQuickAccess{display:none!important}
 </select>
 <label>Data do culto</label>
 <input type="date" id="data">
-<details class="module-fold"><summary><span>Participantes do Louvor<span class="fold-hint">Toque para escolher quem participa da escala</span></span></summary><div class="module-fold-body"><div id="memberSelection" class="member-list empty">Entre no aplicativo para carregar os participantes.</div></div></details>
+<label for="memberSelection">Participantes do Louvor</label><select id="memberSelection" multiple size="4" aria-label="Selecione um ou mais participantes do Louvor"><option disabled>Entre no aplicativo para carregar os participantes.</option></select><p class="fold-hint">Selecione um ou mais nomes. Use Ctrl para marcar mais de um no computador.</p>
 <label>Descrição / Observações</label>
 <textarea id="descricao" rows="2" placeholder="Ex.: Vocal, teclado e violão"></textarea>
 <p class="study-note">Lembretes automáticos: 15, 7, 4 e 2 dias antes da data do culto.</p>
@@ -1370,8 +1391,8 @@ async function salvar(){
 const funcao = document.getElementById("funcaoLouvor").value;
 const data = document.getElementById("data").value;
 const descricao = document.getElementById("descricao").value.trim();
-const selecionados = Array.from(document.querySelectorAll(".member-check:checked"));
-const participantes = selecionados.map(c => participantesDisponiveis.find(p => p.id === c.value)).filter(Boolean);
+const selecionados = Array.from(document.getElementById("memberSelection").selectedOptions);
+const participantes = selecionados.map(o => participantesDisponiveis.find(p => String(p.id) === String(o.value))).filter(Boolean);
 
 if(!data || participantes.length === 0){alert("Preencha a data e selecione pelo menos um participante.");return;}
 if(data < dataLocalISO()){alert("A data do culto não pode ser anterior a hoje.");return;}
@@ -1387,7 +1408,7 @@ descricao,funcao
 escalas.push(escala);
 localStorage.setItem("escalas",JSON.stringify(escalas));
 document.getElementById("descricao").value="";
-document.querySelectorAll(".member-check").forEach(c => c.checked=false);
+Array.from(document.getElementById("memberSelection").options).forEach(o => o.selected=false);
 document.getElementById("funcaoLouvor").value="Ministrar";
 atualizar();
 
@@ -1679,20 +1700,19 @@ if(estudosEl) estudosEl.textContent=aulasFuturas.length;
 
 function cartaoEscala(e){
 const ehPregacao=identificarTipoEscala(e)==="Pregação";
+const classe=ehPregacao?"pregacao":"louvor";
 const descricaoLimpa=limparDescricaoEscala(e.descricao);
-return `<div class="scale">
-<strong>${escaparHTML(e.equipe)}</strong>
-<p>📅 ${escaparHTML(formatarData(e.data))}</p>
+const tipo=ehPregacao?"Pregação":"Louvor";
+return `<details class="admin-agenda-event ${classe} scale-fold">
+<summary><div class="upcoming-event-head"><strong>${ehPregacao?"🎤":"🎵"} ${tipo}</strong><small>📅 ${escaparHTML(formatarData(e.data))}${e.hora ? ` · 🕒 ${escaparHTML(String(e.hora).slice(0,5))}` : ""}</small></div></summary>
+<div class="scale-fold-body">
 ${!ehPregacao ? `<p>🎤 Função: ${escaparHTML(e.funcao || "Ministrar")}</p>` : ""}
-<p>👥 ${escaparHTML(e.pessoas)}</p>
+<p>👥 ${escaparHTML(e.pessoas || "Participantes não informados")}</p>
 ${descricaoLimpa ? `<p>📝 ${escaparHTML(descricaoLimpa)}</p>` : ""}
 <p>🔔 Lembretes automáticos: 15, 7, 4 e 2 dias antes.</p>
 <p>${e.syncStatus==="synced" || e.supabaseId ? "☁️ Sincronizada" : "📱 Aguardando sincronização"}</p>
-<div class="actions">
-${ehPregacao ? `<button onclick="editarPregacao('${e.id}')">Editar</button>` : ""}
-<button class="secondary" onclick="excluir('${e.id}')">Excluir</button>
-</div>
-</div>`;
+<div class="actions">${ehPregacao ? `<button onclick="editarPregacao('${e.id}')">Editar</button>` : ""}<button class="secondary" onclick="excluir('${e.id}')">Excluir</button></div>
+</div></details>`;
 }
 
 if(lista) lista.innerHTML=louvorFuturo.length ? louvorFuturo.map(cartaoEscala).join("") : '<p class="empty">Nenhuma escala futura de Louvor.</p>';
@@ -1702,18 +1722,16 @@ renderizarCalendario();
 
 function renderizarSelecaoParticipantes(){
 const area=document.getElementById("memberSelection");
+const selecionados=new Set(Array.from(area.selectedOptions||[]).map(o=>String(o.value)));
 const aptos=participantesDisponiveis.filter(p=>obterFuncoes(p).includes("louvor"));
-
+area.innerHTML="";
 if(!aptos.length){
-area.textContent="Nenhum participante ativo está marcado com a função Louvor. Atualize o cadastro dos participantes.";
-return;
+const option=document.createElement("option");option.disabled=true;option.textContent="Nenhum participante ativo com função Louvor";area.appendChild(option);return;
 }
-
-area.innerHTML=aptos.map(p=>`
-<label class="member-option">
-<input type="checkbox" class="member-check" value="${escaparHTML(p.id)}">
-<span>${escaparHTML(p.full_name)}</span>
-</label>`).join("");
+aptos.forEach(p=>{
+const option=document.createElement("option");option.value=p.id;option.textContent=p.full_name;
+option.selected=selecionados.has(String(p.id));area.appendChild(option);
+});
 }
 
 /* PARTICIPANTES */
@@ -1753,13 +1771,14 @@ preencherPregadores();
 
 if(!ativos.length){lista.textContent="Nenhum participante cadastrado.";return;}
 
-lista.innerHTML=ativos.map(p=>{
+lista.classList.remove("empty");
+lista.innerHTML=`<div class="participant-list-toolbar"><strong>${ativos.length} participante${ativos.length===1?"":"s"} ativo${ativos.length===1?"":"s"}</strong><button type="button" id="toggleParticipantNames" onclick="alternarListaParticipantes()">Mostrar nomes</button></div><div id="participantRows" style="display:none"></div><div class="participant-list-footer" id="participantListFooter" style="display:none"><button type="button" class="participant-more-button" id="participantMoreButton" onclick="verMaisParticipantes()">Ver mais</button></div>`;
+window.participantesListaRender=ativos.map(p=>{
 const funcoes=obterFuncoes(p);
 const etiquetas=funcoes.length
-? funcoes.map(f=>`<span style="display:inline-block;background:#dbeafe;color:#1e40af;padding:5px 9px;border-radius:20px;font-size:12px;margin:3px 4px 3px 0">${escaparHTML(nomeFuncao(f))}</span>`).join("")
+? funcoes.map(f=>`<span style="display:inline-block;background:#eeeaff;color:#55488e;padding:5px 9px;border-radius:20px;font-size:12px;margin:3px 4px 3px 0">${escaparHTML(nomeFuncao(f))}</span>`).join("")
 : '<span style="color:#94a3b8;font-size:12px">Nenhuma função marcada</span>';
-
-return `<details class="participant-fold"><summary>${escaparHTML(p.full_name)}<span class="fold-hint">Ver dados e opções</span></summary><div class="participant-details">
+return `<details class="participant-fold" onclick="event.stopPropagation()"><summary>${escaparHTML(p.full_name)}</summary><div class="participant-details">
 <p>🔑 Código de acesso: <strong>${escaparHTML(p.access_code || "Não gerado")}</strong></p>
 <div style="margin:8px 0">${etiquetas}</div>
 <div class="actions">
@@ -1768,8 +1787,47 @@ return `<details class="participant-fold"><summary>${escaparHTML(p.full_name)}<s
 <button type="button" class="share-access-button" onclick='compartilharAcessoParticipante(${JSON.stringify(p.id)})'>↗ Compartilhar acesso</button>
 <button style="background:#dc2626" onclick="desativarParticipante('${p.id}')">Desativar</button>
 </div></div></details>`;
-}).join("");
+});
+window.participantesListaVisiveis=4;
+window.participantesListaAberta=false;
+renderizarLinhasParticipantes();
 }
+
+function renderizarLinhasParticipantes(){
+const area=document.getElementById("participantRows");
+const footer=document.getElementById("participantListFooter");
+const botao=document.getElementById("participantMoreButton");
+if(!area || !window.participantesListaRender)return;
+area.innerHTML=window.participantesListaRender.slice(0,window.participantesListaVisiveis).join("");
+if(footer)footer.style.display=window.participantesListaAberta && window.participantesListaRender.length>4?"flex":"none";
+if(botao)botao.textContent=window.participantesListaVisiveis>=window.participantesListaRender.length?"Mostrar menos":"Ver mais";
+}
+
+function alternarListaParticipantes(){
+const area=document.getElementById("participantRows");
+const botao=document.getElementById("toggleParticipantNames");
+if(!area)return;
+window.participantesListaAberta=area.style.display==="none";
+area.style.display=window.participantesListaAberta?"grid":"none";
+if(!window.participantesListaAberta){window.participantesListaVisiveis=4;area.querySelectorAll("details[open]").forEach(d=>d.open=false);}
+if(botao)botao.textContent=window.participantesListaAberta?"Esconder nomes":"Mostrar nomes";
+renderizarLinhasParticipantes();
+}
+
+function verMaisParticipantes(){
+if(!window.participantesListaRender)return;
+if(window.participantesListaVisiveis>=window.participantesListaRender.length)window.participantesListaVisiveis=4;
+else window.participantesListaVisiveis=Math.min(window.participantesListaVisiveis+4,window.participantesListaRender.length);
+renderizarLinhasParticipantes();
+}
+
+document.addEventListener("click",function(event){
+const lista=document.getElementById("memberList");
+if(!lista)return;
+if(event.target.closest(".participant-fold"))return;
+lista.querySelectorAll(".participant-fold[open]").forEach(item=>item.open=false);
+});
+
 
 async function salvarParticipante(){
 const nome=document.getElementById("memberName").value.trim();
@@ -1896,19 +1954,8 @@ const criancas=aula.lesson_type==="criancas";
 const classe=criancas ? "study-children" : "study-youth";
 const tipo=criancas ? "Crianças" : "Jovens";
 
-return `<div class="scale ${classe}">
-<h3>${criancas ? "🟢" : "🔵"} ${tipo}</h3>
-<p>📅 ${escaparHTML(formatarData(aula.lesson_date))}</p>
-<p>👨‍🏫 Professor: ${escaparHTML(nomeProfessor)}</p>
-<p>📖 Assunto: ${escaparHTML(aula.subject || "Não informado")}</p>
-<p>${escaparHTML(aula.description || "")}</p>
-${passado ? "" : `
-
-<div class="actions">
-<button onclick="editarAula('${aula.id}')">Editar</button>
-<button class="secondary" onclick="excluirAula('${aula.id}')">Excluir</button>
-</div>`}
-</div>`;
+if(passado)return `<div class="scale ${classe}"><h3>${criancas ? "🟢" : "🔵"} ${tipo}</h3><p>📅 ${escaparHTML(formatarData(aula.lesson_date))}</p><p>👨‍🏫 Professor: ${escaparHTML(nomeProfessor)}</p><p>📖 Assunto: ${escaparHTML(aula.subject || "Não informado")}</p><p>${escaparHTML(aula.description || "")}</p></div>`;
+return `<details class="admin-agenda-event estudo scale-fold"><summary><div class="upcoming-event-head"><strong>📚 Estudo — ${tipo}</strong><small>📅 ${escaparHTML(formatarData(aula.lesson_date))}</small></div></summary><div class="scale-fold-body"><p>👨‍🏫 Professor: ${escaparHTML(nomeProfessor)}</p><p>📖 Assunto: ${escaparHTML(aula.subject || "Não informado")}</p>${aula.description ? `<p>${escaparHTML(aula.description)}</p>` : ""}<div class="actions"><button onclick="editarAula('${aula.id}')">Editar</button><button class="secondary" onclick="excluirAula('${aula.id}')">Excluir</button></div></div></details>`;
 }
 
 futurasArea.innerHTML=futuras.length ? futuras.map(a=>montarCartao(a,false)).join("") : '<p class="empty">Nenhuma aula futura cadastrada.</p>';
