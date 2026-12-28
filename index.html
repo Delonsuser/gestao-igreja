@@ -1057,6 +1057,52 @@ footer{color:#94a0b2}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
+
+/* REFINO VISUAL DA AGENDA — PARTICIPANTE E ADMINISTRADOR VINCULADO */
+.participant-calendar-day.has-louvor{background:linear-gradient(180deg,#eef5ff 0%,#fff 88%);border-color:#c9dcfa}
+.participant-calendar-day.has-pregacao{background:linear-gradient(180deg,#fff3e8 0%,#fff 88%);border-color:#f5d4b7}
+.participant-calendar-day.has-estudo{background:linear-gradient(180deg,#eefaf2 0%,#fff 88%);border-color:#c9e9d3}
+.participant-calendar-day.has-louvor.has-pregacao{background:linear-gradient(135deg,#eef5ff 0 49%,#fff3e8 51% 100%)}
+.participant-calendar-day.has-louvor.has-estudo{background:linear-gradient(135deg,#eef5ff 0 49%,#eefaf2 51% 100%)}
+.participant-calendar-day.has-pregacao.has-estudo{background:linear-gradient(135deg,#fff3e8 0 49%,#eefaf2 51% 100%)}
+.participant-calendar-day.has-louvor.has-pregacao.has-estudo{background:linear-gradient(135deg,#eef5ff 0 33%,#fff3e8 34% 66%,#eefaf2 67% 100%)}
+.participant-day-number{font-size:14px}
+.participant-calendar-day.has-louvor .participant-day-number{color:#245fae}
+.participant-calendar-day.has-pregacao .participant-day-number{color:#a95617}
+.participant-calendar-day.has-estudo .participant-day-number{color:#247447}
+.participant-calendar-day.today .participant-day-number{background:#172554!important;color:#fff!important}
+.participant-calendar-day.selected{outline:2px solid #345fa8;outline-offset:1px;box-shadow:0 4px 12px #17255418}
+.participant-dot-louvor{background:#2874d0!important}
+.participant-dot-pregacao{background:#e88432!important}
+.participant-dot-estudo{background:#27945a!important}
+.participant-calendar-legend .participant-dot-louvor{background:#2874d0}
+.participant-calendar-legend .participant-dot-pregacao{background:#e88432}
+.participant-calendar-legend .participant-dot-estudo{background:#27945a}
+
+/* Cartões de atividades: data em primeiro plano e cores consistentes */
+.participant-agenda-event.louvor{border-left-color:#2874d0!important;background:linear-gradient(115deg,#f1f6ff,#fff 72%)!important}
+.participant-agenda-event.pregacao{border-left-color:#e88432!important;background:linear-gradient(115deg,#fff5ec,#fff 72%)!important}
+.participant-agenda-event.estudo{border-left-color:#27945a!important;background:linear-gradient(115deg,#effaf3,#fff 72%)!important}
+.participant-kind.louvor{background:#e8f1ff!important;color:#245fae!important}
+.participant-kind.pregacao{background:#fff0e3!important;color:#a95617!important}
+.participant-kind.estudo{background:#e8f7ed!important;color:#207344!important}
+.participant-event-date{display:inline-flex!important;align-items:center;gap:8px;margin:9px 0 4px!important;padding:9px 13px;border-radius:11px;background:#f1f5f9;color:#243451!important;font-size:16px!important;font-weight:850!important;letter-spacing:.1px}
+.participant-agenda-event.louvor .participant-event-date{background:#e8f1ff;color:#245fae!important}
+.participant-agenda-event.pregacao .participant-event-date{background:#fff0e3;color:#a95617!important}
+.participant-agenda-event.estudo .participant-event-date{background:#e8f7ed;color:#207344!important}
+.participant-dashboard .participant-agenda-event strong,.participant-agenda-event strong{font-size:19px!important;font-weight:850!important;color:#172554!important}
+.participant-agenda-event{padding:15px 17px!important;border-radius:15px!important;box-shadow:0 5px 16px rgba(23,37,84,.07)!important}
+.participant-next-card{border-color:#dce6f4!important;background:linear-gradient(135deg,#f1f6ff 0%,#fff 76%)!important}
+.participant-next-card-head h4{color:#172554!important;font-size:22px!important;letter-spacing:-.4px}
+.participant-next-eyebrow{color:#5475a8!important}
+.participant-calendar-detail{background:linear-gradient(180deg,#f8faff,#fff)!important}
+@media(max-width:520px){
+ .participant-calendar-day{min-height:59px}
+ .participant-event-date{font-size:15px!important;padding:8px 11px}
+ .participant-dashboard .participant-agenda-event strong,.participant-agenda-event strong{font-size:18px!important}
+ .participant-next-card-head h4{font-size:20px!important}
+}
+
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -2977,7 +3023,7 @@ const data=`${ano}-${String(mes+1).padStart(2,"0")}-${String(dia).padStart(2,"0"
 const doDia=eventos.filter(e=>e.data===data);
 const tipos=new Set(doDia.map(e=>e.tipo));
 const dots=[tipos.has("Louvor")?'<i class="participant-day-dot participant-dot-louvor"></i>':"",tipos.has("Pregação")?'<i class="participant-day-dot participant-dot-pregacao"></i>':"",tipos.has("Estudo")?'<i class="participant-day-dot participant-dot-estudo"></i>':""].join("");
-html+=`<button type="button" class="participant-calendar-day ${data===hoje?"today":""} ${data===calendarioAdminDia?"selected":""}" onclick="selecionarDiaCalendarioAdmin('${data}')"><span class="participant-day-number">${dia}</span><span class="participant-day-dots">${dots}</span></button>`;
+html+=`<button type="button" class="participant-calendar-day ${tipos.has("Louvor")?"has-louvor ":""}${tipos.has("Pregação")?"has-pregacao ":""}${tipos.has("Estudo")?"has-estudo ":""}${data===hoje?"today":""} ${data===calendarioAdminDia?"selected":""}" onclick="selecionarDiaCalendarioAdmin('${data}')"><span class="participant-day-number">${dia}</span><span class="participant-day-dots">${dots}</span></button>`;
 }
 const total=inicio+ultimo.getDate();
 for(let d=1;d<=(7-total%7)%7;d++) html+=`<div class="participant-calendar-day other"><span class="participant-day-number">${d}</span></div>`;
@@ -3193,7 +3239,7 @@ const data=`${ano}-${String(mes+1).padStart(2,"0")}-${String(dia).padStart(2,"0"
 const doDia=eventos.filter(e=>e.data===data);
 const tipos=new Set(doDia.map(e=>e.tipo));
 const dots=[tipos.has("Louvor")?'<i class="participant-day-dot participant-dot-louvor"></i>':"",tipos.has("Pregação")?'<i class="participant-day-dot participant-dot-pregacao"></i>':"",tipos.has("Estudo")?'<i class="participant-day-dot participant-dot-estudo"></i>':""].join("");
-html+=`<button type="button" class="participant-calendar-day ${data===hoje?"today":""} ${data===calendarioParticipanteDia?"selected":""}" onclick="selecionarDiaCalendarioParticipante('${data}')"><span class="participant-day-number">${dia}</span><span class="participant-day-dots">${dots}</span></button>`;
+html+=`<button type="button" class="participant-calendar-day ${tipos.has("Louvor")?"has-louvor ":""}${tipos.has("Pregação")?"has-pregacao ":""}${tipos.has("Estudo")?"has-estudo ":""}${data===hoje?"today":""} ${data===calendarioParticipanteDia?"selected":""}" onclick="selecionarDiaCalendarioParticipante('${data}')"><span class="participant-day-number">${dia}</span><span class="participant-day-dots">${dots}</span></button>`;
 }
 const total=inicio+ultimo.getDate();
 for(let d=1;d<=(7-total%7)%7;d++) html+=`<div class="participant-calendar-day other"><span class="participant-day-number">${d}</span></div>`;
