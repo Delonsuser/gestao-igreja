@@ -590,6 +590,45 @@ footer{color:#8793a7}
     display: none !important;
 }
 
+
+/* PAINEL ADMINISTRATIVO — CORES POR CATEGORIA E NAVEGAÇÃO */
+#resumoDashboard{grid-template-columns:repeat(3,minmax(0,1fr))}
+#resumoDashboard .dashboard-card-pregacao{background:linear-gradient(145deg,#fff7ed 0%,#ffeddc 100%);border-color:#f5d7b8;color:#9a5422}
+#resumoDashboard .dashboard-card-pregacao:before{background:linear-gradient(135deg,#ffe2c4,#fff2e5)}
+#resumoDashboard .dashboard-card-pregacao strong{color:#b85c1b}
+#resumoDashboard .dashboard-card-estudos{background:linear-gradient(145deg,#f0faf3 0%,#e5f5e9 100%);border-color:#cfe9d6;color:#34734a}
+#resumoDashboard .dashboard-card-estudos:before{background:linear-gradient(135deg,#d7efdf,#eff9f1)}
+#resumoDashboard .dashboard-card-estudos strong{color:#287342}
+#resumoDashboard .dashboard-card-louvor{background:linear-gradient(145deg,#f2f7ff 0%,#eaf2ff 100%);border-color:#d8e6ff;color:#315b96}
+#resumoDashboard .dashboard-card-louvor:before{background:linear-gradient(135deg,#dce9ff,#edf4ff)}
+#resumoDashboard .dashboard-card-louvor strong{color:#24569a}
+.admin-utility-menu{padding:18px 20px}
+.admin-utility-menu>h2{font-size:15px;color:#64748b;margin:0 0 12px}
+.admin-utility-nav{display:flex;flex-wrap:wrap;gap:10px;margin:0}
+.admin-utility-nav .module-button{min-height:0;min-width:190px;flex:0 1 230px;padding:12px 14px;display:grid;grid-template-columns:38px 1fr;column-gap:11px;align-items:center}
+.admin-utility-nav .module-button span{grid-row:span 2;width:38px;height:38px;margin:0;font-size:20px}
+.admin-utility-nav .module-button strong{align-self:end}
+.admin-utility-nav .module-button small{align-self:start;margin-top:2px}
+.admin-bottom-nav{display:grid;position:fixed;z-index:9000;left:0;right:0;bottom:0;padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:rgba(255,255,255,.96);backdrop-filter:blur(16px);border-top:1px solid #e5eaf2;box-shadow:0 -8px 26px rgba(23,37,84,.09);grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.admin-bottom-nav button{min-width:0;padding:6px 2px 5px;background:transparent;color:#778399;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.admin-bottom-nav button span{font-size:20px;line-height:1.15}
+.admin-bottom-nav button small{font-size:10px;font-weight:700;white-space:nowrap}
+.admin-bottom-nav button.active{background:#edf3ff;color:#234f99}
+body.admin-app-active{padding-bottom:94px}
+.calendar-day.event-louvor{background:#eaf2ff;border-color:#c7dcff}
+.calendar-day.event-pregacao{background:#fff0e1;border-color:#f3d1ad}
+.calendar-day.event-estudos{background:#eaf7ee;border-color:#c9e6d1}
+.calendar-day.event-louvor.event-pregacao{background:linear-gradient(135deg,#eaf2ff 0%,#eaf2ff 49%,#fff0e1 51%,#fff0e1 100%)}
+.calendar-day.event-louvor.event-estudos{background:linear-gradient(135deg,#eaf2ff 0%,#eaf2ff 49%,#eaf7ee 51%,#eaf7ee 100%)}
+.calendar-day.event-pregacao.event-estudos{background:linear-gradient(135deg,#fff0e1 0%,#fff0e1 49%,#eaf7ee 51%,#eaf7ee 100%)}
+.calendar-day.event-louvor.event-pregacao.event-estudos{background:linear-gradient(135deg,#eaf2ff 0%,#eaf2ff 33%,#fff0e1 33%,#fff0e1 66%,#eaf7ee 66%,#eaf7ee 100%)}
+.calendar-day.event-louvor .day-number{color:#24569a}
+.calendar-day.event-pregacao .day-number{color:#a65319}
+.calendar-day.event-estudos .day-number{color:#287342}
+.calendar-day.selected{outline:2px solid #315fc0;outline-offset:1px}
+@media(max-width:600px){#resumoDashboard{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#resumoDashboard .dashboard-card{min-height:112px;padding:13px 10px;font-size:12px}#resumoDashboard .dashboard-card strong{font-size:25px;margin-top:12px}#resumoDashboard .dashboard-card small{font-size:10px}.admin-bottom-nav{display:grid}.admin-utility-nav .module-button{flex:1 1 100%}}
+@media(max-width:370px){#resumoDashboard .dashboard-card{font-size:11px;padding:11px 8px}#resumoDashboard .dashboard-card strong{font-size:22px}}
+
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -603,21 +642,14 @@ footer{color:#8793a7}
 
 <main>
 <div class="cards" id="resumoDashboard">
-<div class="card dashboard-card dashboard-card-louvor" role="button" tabindex="0" onclick="abrirModulo('louvor')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirModulo('louvor')}">🎵 Louvor<strong id="louvor">0</strong><small>Ver escalas de Louvor</small></div>
-<div class="card dashboard-card dashboard-card-pregacao" role="button" tabindex="0" onclick="abrirModulo('pregacao')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirModulo('pregacao')}">🎤 Pregação<strong id="pregacoes">0</strong><small>Ver escala de pregação</small></div>
-<div class="card dashboard-card" role="button" tabindex="0" onclick="abrirModulo('participantes')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirModulo('participantes')}">👥 Equipes<strong id="equipes">0</strong><small>Ver participantes</small></div>
-<div class="card dashboard-card" role="button" tabindex="0" onclick="abrirModulo('calendario')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirModulo('calendario')}">📅 Escalas<strong id="total">0</strong><small>Ver programação completa</small></div>
-<div class="card dashboard-card" role="button" tabindex="0" onclick="abrirModulo('calendario')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirModulo('calendario')}">📨 Lembretes<strong id="lembretes">0</strong><small>Ver próximos compromissos</small></div>
+<div class="card dashboard-card dashboard-card-louvor" role="button" tabindex="0" onclick="abrirModulo('louvor')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirModulo('louvor')}">🎵 Louvor<strong id="louvor">0</strong><small>Escalas futuras</small></div>
+<div class="card dashboard-card dashboard-card-pregacao" role="button" tabindex="0" onclick="abrirModulo('pregacao')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirModulo('pregacao')}">🎤 Pregação<strong id="pregacoes">0</strong><small>Pregações futuras</small></div>
+<div class="card dashboard-card dashboard-card-estudos" role="button" tabindex="0" onclick="abrirModulo('estudos')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirModulo('estudos')}">📚 Estudos<strong id="estudos">0</strong><small>Aulas futuras</small></div>
 </div>
 
-<section id="menuModulos" class="panel">
-<h2>O que deseja organizar?</h2>
-<div class="module-nav">
-<button class="module-button" onclick="abrirModulo('calendario')"><span>🗓️</span><strong>Calendário mensal</strong><small>Visualize a programação da igreja</small></button>
-<button class="module-button" onclick="abrirModulo('louvor')"><span>🎵</span><strong>Louvor</strong><small>Escalas e participantes</small></button>
-<button class="module-button" onclick="abrirModulo('pregacao')"><span>🎤</span><strong>Pregação</strong><small>Escala do pregador</small></button>
-<button class="module-button" onclick="abrirModulo('estudos')"><span>📚</span><strong>Estudos</strong><small>Aulas de Jovens e Crianças</small></button>
-<button class="module-button" onclick="abrirModulo('participantes')"><span>👥</span><strong>Participantes</strong><small>Cadastros e funções</small></button>
+<section id="menuModulos" class="panel admin-utility-menu">
+<h2>Outras opções</h2>
+<div class="module-nav admin-utility-nav">
 <button class="module-button" onclick="abrirModulo('minha-agenda-admin')"><span>🗓️</span><strong>Minha área</strong><small>Minha agenda de participante vinculada</small></button>
 <button class="module-button" id="adminManagementNav" style="display:none" onclick="abrirModulo('administradores')"><span>🔐</span><strong>Administradores</strong><small>Gerenciar acessos ao aplicativo</small></button>
 </div>
@@ -800,6 +832,14 @@ footer{color:#8793a7}
 <div id="studyHistory" class="empty">Carregando histórico...</div>
 </section>
 </main>
+
+<nav id="adminBottomNav" class="admin-bottom-nav" aria-label="Navegação principal" style="display:none">
+<button type="button" class="active" data-nav="inicio" onclick="mostrarInicio()"><span>⌂</span><small>Início</small></button>
+<button type="button" data-nav="louvor" onclick="abrirModulo('louvor')"><span>♫</span><small>Louvor</small></button>
+<button type="button" data-nav="pregacao" onclick="abrirModulo('pregacao')"><span>🎤</span><small>Pregação</small></button>
+<button type="button" data-nav="estudos" onclick="abrirModulo('estudos')"><span>📚</span><small>Estudos</small></button>
+<button type="button" data-nav="participantes" onclick="abrirModulo('participantes')"><span>♙</span><small>Participantes</small></button>
+</nav>
 
 <footer>Gestão Igreja • Organização e serviço</footer>
 
@@ -1492,8 +1532,8 @@ const pregacaoFutura=futuras.filter(e=>e.equipe==="Pregação");
 document.getElementById("total").textContent=futuras.length;
 document.getElementById("louvor").textContent=louvorFuturo.length;
 document.getElementById("pregacoes").textContent=pregacaoFutura.length;
-document.getElementById("equipes").textContent=new Set(futuras.map(e=>e.equipe)).size;
-document.getElementById("lembretes").textContent=futuras.length;
+const estudosFuturos=aulasEstudo.filter(a=>a.lesson_date>=hoje);
+document.getElementById("estudos").textContent=estudosFuturos.length;
 
 function cartaoEscala(e){
 const ehPregacao=e.equipe==="Pregação";
@@ -1902,13 +1942,14 @@ for(let dia=1;dia<=totalDias;dia++){
 const data=`${ano}-${String(mes+1).padStart(2,"0")}-${String(dia).padStart(2,"0")}`;
 const eventos=obterEventosDoDia(data);
 const tipos=new Set(eventos.map(e=>e.tipo));
+const classesEventos=[tipos.has("Louvor")?"event-louvor":"",tipos.has("Pregação")?"event-pregacao":"",tipos.has("Estudos")?"event-estudos":""].filter(Boolean).join(" ");
 const dots=[
 tipos.has("Louvor") ? '<i class="day-dot dot-louvor"></i>' : "",
 tipos.has("Pregação") ? '<i class="day-dot dot-pregacao"></i>' : "",
 tipos.has("Estudos") ? '<i class="day-dot dot-estudo"></i>' : ""
 ].join("");
 
-html+=`<button type="button" class="calendar-day ${data===hoje?"today":""} ${data===calendarioDiaSelecionado?"selected":""}" onclick="selecionarDiaCalendario('${data}')">
+html+=`<button type="button" class="calendar-day ${classesEventos} ${data===hoje?"today":""} ${data===calendarioDiaSelecionado?"selected":""}" onclick="selecionarDiaCalendario('${data}')">
 <span class="day-number">${dia}</span><span class="day-dots">${dots}</span>
 ${eventos.length ? `<small style="font-size:10px;color:#64748b">${eventos.length} item(ns)</small>` : ""}
 </button>`;
@@ -1996,7 +2037,14 @@ ${e.descricao ? `<p>${escaparHTML(e.descricao)}</p>` : ""}
 }
 
 /* NAVEGAÇÃO */
+function atualizarNavegacaoAdmin(ativo){
+const nav=document.getElementById("adminBottomNav");
+if(!nav) return;
+nav.querySelectorAll("button[data-nav]").forEach(botao=>botao.classList.toggle("active",botao.dataset.nav===ativo));
+}
+
 function mostrarInicio(){
+if(document.body.classList.contains("admin-app-active")) atualizarNavegacaoAdmin("inicio");
 document.getElementById("menuModulos").style.display="block";
 document.getElementById("resumoDashboard").style.display="grid";
 document.querySelectorAll(".module-section").forEach(secao=>{
@@ -2006,6 +2054,7 @@ renderizarCalendario();
 }
 
 function abrirModulo(modulo){
+if(["louvor","pregacao","estudos","participantes"].includes(modulo)) atualizarNavegacaoAdmin(modulo);
 if(modulo==="calendario"){
 mostrarInicio();
 document.getElementById("calendarPanel").scrollIntoView({behavior:"smooth",block:"start"});
@@ -2039,6 +2088,8 @@ usuarioAdminAtual=authData.user;
 papelAdminAtual=perfil.role;
 document.getElementById("adminManagementNav").style.display=papelAdminAtual==="principal" ? "flex" : "none";
 loginScreen.style.display="none";
+document.body.classList.add("admin-app-active");
+document.getElementById("adminBottomNav").style.display="grid";
 logoutButton.style.display="block";
 shareAppButton.style.display="flex";
 document.querySelector("main").style.display="block";
@@ -2056,6 +2107,8 @@ usuarioAdminAtual=null;
 papelAdminAtual=null;
 document.getElementById("adminManagementNav").style.display="none";
 loginScreen.style.display="flex";
+document.body.classList.remove("admin-app-active");
+document.getElementById("adminBottomNav").style.display="none";
 logoutButton.style.display="none";
 shareAppButton.style.display="none";
 document.getElementById("participantDashboard").style.display="none";
