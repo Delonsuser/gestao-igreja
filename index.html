@@ -484,6 +484,25 @@ footer{color:#8793a7}
 #resumoDashboard .dashboard-card:before{content:"";position:absolute;right:-28px;top:-34px;width:104px;height:104px;border-radius:50%;background:linear-gradient(135deg,#eaf1ff,#f5f8ff);opacity:.95}
 #resumoDashboard .dashboard-card strong{position:relative;z-index:1;margin-top:16px;font-size:34px;letter-spacing:-1.2px;color:#172554}
 #resumoDashboard .dashboard-card small{position:relative;z-index:1;font-size:12px;line-height:1.45}
+/* CARDS DO PAINEL: CORES SUAVES POR CATEGORIA */
+#resumoDashboard .dashboard-card-louvor{
+  background:linear-gradient(145deg,#f2f7ff 0%,#eaf2ff 100%);
+  border-color:#d8e6ff;
+  color:#315b96;
+}
+#resumoDashboard .dashboard-card-louvor:before{
+  background:linear-gradient(135deg,#dce9ff,#edf4ff);
+}
+#resumoDashboard .dashboard-card-louvor strong{color:#24569a}
+#resumoDashboard .dashboard-card-pregacao{
+  background:linear-gradient(145deg,#f2fbf6 0%,#eaf7ef 100%);
+  border-color:#d5eddd;
+  color:#326b4a;
+}
+#resumoDashboard .dashboard-card-pregacao:before{
+  background:linear-gradient(135deg,#d9f0e1,#edf8f1);
+}
+#resumoDashboard .dashboard-card-pregacao strong{color:#24633e}
 #menuModulos{padding:25px 24px 26px;border-radius:22px;background:linear-gradient(180deg,#fff,#fbfcff);box-shadow:0 10px 30px rgba(23,37,84,.06)}
 #menuModulos>h2{font-size:20px;letter-spacing:-.35px;color:#172554;margin:0 0 17px}
 .module-nav{gap:13px;margin-top:0}
@@ -584,8 +603,8 @@ footer{color:#8793a7}
 
 <main>
 <div class="cards" id="resumoDashboard">
-<div class="card dashboard-card" role="button" tabindex="0" onclick="abrirModulo('louvor')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirModulo('louvor')}">🎵 Louvor<strong id="louvor">0</strong><small>Ver escalas de Louvor</small></div>
-<div class="card dashboard-card" role="button" tabindex="0" onclick="abrirModulo('pregacao')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirModulo('pregacao')}">🎤 Pregação<strong id="pregacoes">0</strong><small>Ver escala de pregação</small></div>
+<div class="card dashboard-card dashboard-card-louvor" role="button" tabindex="0" onclick="abrirModulo('louvor')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirModulo('louvor')}">🎵 Louvor<strong id="louvor">0</strong><small>Ver escalas de Louvor</small></div>
+<div class="card dashboard-card dashboard-card-pregacao" role="button" tabindex="0" onclick="abrirModulo('pregacao')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirModulo('pregacao')}">🎤 Pregação<strong id="pregacoes">0</strong><small>Ver escala de pregação</small></div>
 <div class="card dashboard-card" role="button" tabindex="0" onclick="abrirModulo('participantes')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirModulo('participantes')}">👥 Equipes<strong id="equipes">0</strong><small>Ver participantes</small></div>
 <div class="card dashboard-card" role="button" tabindex="0" onclick="abrirModulo('calendario')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirModulo('calendario')}">📅 Escalas<strong id="total">0</strong><small>Ver programação completa</small></div>
 <div class="card dashboard-card" role="button" tabindex="0" onclick="abrirModulo('calendario')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirModulo('calendario')}">📨 Lembretes<strong id="lembretes">0</strong><small>Ver próximos compromissos</small></div>
