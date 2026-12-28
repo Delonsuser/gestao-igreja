@@ -648,7 +648,7 @@ footer{color:#8793a7}
 <button class="secondary module-back" onclick="mostrarInicio()">← Voltar ao início</button>
 <div class="personal-agenda-heading"><div><span class="personal-agenda-kicker">ÁREA PESSOAL</span><h2>🗓️ Minha agenda</h2><p class="study-note">Acompanhe suas participações sem precisar entrar com outro código.</p></div><button type="button" class="secondary" onclick="carregarMinhaAgendaAdmin()">Atualizar</button></div>
 <div id="adminAgendaLinkNotice" class="admin-agenda-notice">Sua conta ainda não está vinculada a um participante. Peça ao administrador principal para fazer o vínculo.</div>
-<div id="adminAgendaContent" style="display:none"><div class="admin-agenda-summary" id="adminAgendaSummary"></div><section class="admin-notify-panel"><div><strong>🔔 Avisos das suas atividades</strong><p class="study-note">Receba neste aparelho os lembretes das escalas e aulas vinculadas ao seu cadastro.</p></div><button type="button" id="adminEnableNotificationsButton" class="notification-button" onclick="ativarNotificacoesAdmin()">Ativar notificações</button><p id="adminNotificationStatus" class="notification-status" aria-live="polite">As notificações ainda não foram configuradas neste aparelho.</p></section><h3>Próximas atividades</h3><div id="adminAgendaList" class="empty">Carregando sua agenda...</div></div>
+<div id="adminAgendaContent" style="display:none"><div class="admin-agenda-summary" id="adminAgendaSummary"></div><section class="admin-notify-panel"><div><strong>🔔 Avisos das suas atividades</strong><p class="study-note">Receba neste aparelho os lembretes das escalas e aulas vinculadas ao seu cadastro.</p></div><button type="button" id="adminEnableNotificationsButton" class="notification-button" onclick="ativarNotificacoesAdmin()">Ativar notificações</button><p id="adminNotificationStatus" class="notification-status" aria-live="polite">As notificações ainda não foram configuradas neste aparelho.</p></section><section id="adminParticipantCalendarSection" class="participant-agenda"><div class="participant-agenda-head"><div><h2>📅 Minha agenda</h2><p>Veja em quais dias você está escalado e selecione uma data para conferir os detalhes.</p></div><span class="calendar-home-label">Somente suas atividades</span></div><div class="participant-calendar-top"><button type="button" onclick="mudarMesCalendarioAdmin(-1)" aria-label="Mês anterior">‹</button><h3 id="adminParticipantCalendarMonthTitle">Mês</h3><button type="button" onclick="mudarMesCalendarioAdmin(1)" aria-label="Próximo mês">›</button></div><div class="participant-calendar-grid" id="adminParticipantCalendarGrid"></div><div class="participant-calendar-legend"><span><i class="participant-day-dot participant-dot-louvor"></i> Louvor</span><span><i class="participant-day-dot participant-dot-pregacao"></i> Pregação</span><span><i class="participant-day-dot participant-dot-estudo"></i> Estudo</span></div><div id="adminParticipantCalendarDetails" class="participant-calendar-detail"><h3>Atividades do dia</h3><p class="empty">Carregando sua agenda...</p></div></section><h3>Próximas atividades</h3><div id="adminAgendaList" class="empty">Carregando sua agenda...</div></div>
 </section>
 
 <!-- ADMINISTRADORES -->
@@ -2061,6 +2061,58 @@ else{botao.disabled=false;botao.textContent="🔔 Ativar notificações";status.
 }catch(error){console.warn("Não foi possível verificar notificações do administrador",error);botao.disabled=false;status.textContent="Toque em Ativar notificações para configurar este aparelho.";}
 }
 
+let agendaAdminCalendarioEventos=[];
+let calendarioAdminMes=new Date();
+let calendarioAdminDia=dataLocalISO();
+let calendarioAdminInicializado=false;
+
+function renderizarCalendarioAdmin(){
+const grid=document.getElementById("adminParticipantCalendarGrid");
+if(!grid) return;
+const eventos=agendaAdminCalendarioEventos;
+const hoje=dataLocalISO();
+if(!calendarioAdminInicializado && eventos.length){
+const proximo=eventos.find(e=>e.data>=hoje);
+if(proximo){calendarioAdminDia=proximo.data;const p=proximo.data.split("-");calendarioAdminMes=new Date(Number(p[0]),Number(p[1])-1,1);}
+calendarioAdminInicializado=true;
+}
+const ano=calendarioAdminMes.getFullYear();
+const mes=calendarioAdminMes.getMonth();
+const primeiro=new Date(ano,mes,1);
+const ultimo=new Date(ano,mes+1,0);
+document.getElementById("adminParticipantCalendarMonthTitle").textContent=primeiro.toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
+const diasSemana=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+let html=diasSemana.map(d=>`<div class="participant-calendar-weekday">${d}</div>`).join("");
+const inicio=primeiro.getDay();
+const diasAnterior=new Date(ano,mes,0).getDate();
+for(let i=0;i<inicio;i++) html+=`<div class="participant-calendar-day other"><span class="participant-day-number">${diasAnterior-inicio+i+1}</span></div>`;
+for(let dia=1;dia<=ultimo.getDate();dia++){
+const data=`${ano}-${String(mes+1).padStart(2,"0")}-${String(dia).padStart(2,"0")}`;
+const doDia=eventos.filter(e=>e.data===data);
+const tipos=new Set(doDia.map(e=>e.tipo));
+const dots=[tipos.has("Louvor")?'<i class="participant-day-dot participant-dot-louvor"></i>':"",tipos.has("Pregação")?'<i class="participant-day-dot participant-dot-pregacao"></i>':"",tipos.has("Estudo")?'<i class="participant-day-dot participant-dot-estudo"></i>':""].join("");
+html+=`<button type="button" class="participant-calendar-day ${data===hoje?"today":""} ${data===calendarioAdminDia?"selected":""}" onclick="selecionarDiaCalendarioAdmin('${data}')"><span class="participant-day-number">${dia}</span><span class="participant-day-dots">${dots}</span></button>`;
+}
+const total=inicio+ultimo.getDate();
+for(let d=1;d<=(7-total%7)%7;d++) html+=`<div class="participant-calendar-day other"><span class="participant-day-number">${d}</span></div>`;
+grid.innerHTML=html;
+const area=document.getElementById("adminParticipantCalendarDetails");
+const dia=eventos.filter(e=>e.data===calendarioAdminDia);
+let detalhes=`<h3>📅 Atividades do dia — ${escaparHTML(formatarDataCompleta(calendarioAdminDia))}</h3>`;
+detalhes+=dia.length?dia.map(e=>cartaoEventoAgendaParticipante(e)).join(""):'<div class="participant-selected-day-empty">Você não tem atividade marcada para este dia. Escolha outra data no calendário.</div>';
+area.innerHTML=detalhes;
+}
+function mudarMesCalendarioAdmin(direcao){
+calendarioAdminMes=new Date(calendarioAdminMes.getFullYear(),calendarioAdminMes.getMonth()+direcao,1);
+calendarioAdminDia=`${calendarioAdminMes.getFullYear()}-${String(calendarioAdminMes.getMonth()+1).padStart(2,"0")}-01`;
+renderizarCalendarioAdmin();
+}
+function selecionarDiaCalendarioAdmin(data){
+calendarioAdminDia=data;
+const p=data.split("-");calendarioAdminMes=new Date(Number(p[0]),Number(p[1])-1,1);
+renderizarCalendarioAdmin();
+}
+
 async function carregarMinhaAgendaAdmin(){
 const notice=document.getElementById("adminAgendaLinkNotice");
 const content=document.getElementById("adminAgendaContent");
@@ -2080,6 +2132,9 @@ const eventos=[];
 (assignRes.data||[]).forEach(a=>{const sc=a.schedule;if(!sc)return;const preg=String(sc.team_id||"").toLowerCase()===TEAM_PREGAÇÃO.toLowerCase() || normalizarChave(a.role_name||"").includes("preg");eventos.push({tipo:preg?"Pregação":"Louvor",data:String(sc.event_date||"").slice(0,10),hora:sc.event_time||"",titulo:a.role_name||(preg?"Pregação":"Participação no Louvor"),descricao:sc.description||""});});
 (lessonRes.data||[]).forEach(a=>eventos.push({tipo:"Estudo",data:String(a.lesson_date||"").slice(0,10),hora:"",titulo:a.subject||(a.lesson_type==="criancas"?"Aula — Crianças":"Aula — Jovens"),descricao:a.description||""}));
 eventos.sort((a,b)=>(a.data+a.hora).localeCompare(b.data+b.hora));
+agendaAdminCalendarioEventos=eventos.filter(e=>/^\d{4}-\d{2}-\d{2}$/.test(e.data||"")).map(e=>({tipo:e.tipo,data:e.data,titulo:e.titulo,horario:e.hora,funcao:e.titulo,descricao:e.descricao}));
+calendarioAdminInicializado=false;calendarioAdminMes=new Date();calendarioAdminDia=dataLocalISO();
+renderizarCalendarioAdmin();
 const hoje=dataLocalISO();const futuras=eventos.filter(e=>e.data>=hoje);
 document.getElementById("adminAgendaSummary").innerHTML=[['Louvor',futuras.filter(e=>e.tipo==='Louvor').length],['Pregação',futuras.filter(e=>e.tipo==='Pregação').length],['Estudos',futuras.filter(e=>e.tipo==='Estudo').length]].map(x=>`<div><strong>${x[1]}</strong><span>${x[0]}</span></div>`).join("");
 list.innerHTML=futuras.length?futuras.map(e=>`<article class="admin-agenda-event ${e.tipo==='Pregação'?'pregacao':e.tipo==='Estudo'?'estudo':''}"><small>${e.tipo==='Louvor'?'🎵':e.tipo==='Pregação'?'🎤':'📚'} ${e.tipo} · ${escaparHTML(formatarData(e.data))}${e.hora?' · '+escaparHTML(String(e.hora).slice(0,5)):''}</small><strong>${escaparHTML(e.titulo)}</strong>${e.descricao?`<small>${escaparHTML(e.descricao)}</small>`:''}</article>`).join(""):'<p class="empty">Você não tem atividades futuras cadastradas.</p>';
