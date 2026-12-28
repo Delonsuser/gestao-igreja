@@ -681,6 +681,47 @@ body:not(.admin-app-active) #adminQuickAccess{display:none!important}
 #calendarUpcoming .admin-agenda-event p:empty{display:none}
 @media(max-width:600px){#calendarUpcoming{grid-template-columns:1fr;gap:7px}#calendarUpcoming .admin-agenda-event{padding:9px 11px}}
 
+/* REFINO VISUAL DOS MÓDULOS — LAYOUT PROFISSIONAL */
+.module-section{
+  --module-accent:#4268a8;--module-soft:#edf3ff;--module-line:#dce7f7;
+  position:relative;max-width:1120px;margin:24px auto 30px;padding:clamp(18px,3vw,30px);
+  border:1px solid #e5eaf2;border-radius:22px;background:linear-gradient(180deg,#fff 0%,#fcfdff 100%);
+  box-shadow:0 12px 34px rgba(31,48,79,.07);overflow:hidden
+}
+.module-section:before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--module-accent),color-mix(in srgb,var(--module-accent) 22%,white))}
+.module-section[data-modulo="louvor"]{--module-accent:#356bb5;--module-soft:#edf4ff;--module-line:#d9e7fb}
+.module-section[data-modulo="pregacao"]{--module-accent:#bd6a2b;--module-soft:#fff4e9;--module-line:#f2dfcc}
+.module-section[data-modulo="estudos"]{--module-accent:#378254;--module-soft:#edf8f0;--module-line:#d9ecdf}
+.module-section[data-modulo="participantes"]{--module-accent:#6556a5;--module-soft:#f3f0ff;--module-line:#e4def8}
+.module-section .module-back{display:inline-flex;align-items:center;gap:7px;margin:0 0 22px;padding:9px 13px;border:1px solid #e1e7f0;border-radius:999px;background:#f7f9fc;color:#52627b;font-size:12px;font-weight:700;box-shadow:none;transition:.18s ease}
+.module-section .module-back:hover{background:#edf2f8;transform:translateX(-2px)}
+.module-section>h2{display:flex;align-items:center;gap:11px;margin:0 0 22px;padding:0 0 17px;border-bottom:1px solid var(--module-line);color:#182747;font-size:clamp(21px,2.4vw,27px);font-weight:800;letter-spacing:-.7px;line-height:1.25}
+.module-section>h2:not(:first-of-type){margin-top:27px}
+.module-section>h2:after{content:"";width:34px;height:4px;margin-left:auto;border-radius:10px;background:var(--module-accent);opacity:.75}
+.module-section>h3{display:flex;align-items:center;gap:9px;margin:24px 0 13px;padding:13px 15px;border:1px solid var(--module-line);border-radius:13px;background:var(--module-soft);color:#263650;font-size:15px;font-weight:800}
+.module-section>label{display:block;margin:15px 0 5px;color:#40516c;font-size:12px;font-weight:800;letter-spacing:.15px}
+.module-section input:not([type=checkbox]),.module-section select,.module-section textarea{margin:5px 0 12px;padding:12px 14px;border:1px solid #dce3ed;border-radius:12px;background:#fff;color:#24334d;font-size:14px;box-shadow:0 1px 2px rgba(25,42,70,.025);transition:border-color .18s,box-shadow .18s,background .18s}
+.module-section input:not([type=checkbox]):hover,.module-section select:hover,.module-section textarea:hover{border-color:#bdcadd;background:#fff}
+.module-section input:not([type=checkbox]):focus,.module-section select:focus,.module-section textarea:focus{border-color:var(--module-accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--module-accent) 13%,transparent);outline:0}
+.module-section textarea{min-height:82px;resize:vertical}
+.module-section .study-note{margin:8px 0 16px;padding:11px 13px;border:1px solid var(--module-line);border-radius:11px;background:var(--module-soft);color:#5b6a80;font-size:12px;line-height:1.55}
+.module-section button:not(.module-back){border-radius:11px;font-weight:750;letter-spacing:.05px;box-shadow:0 4px 10px rgba(24,39,71,.08);transition:transform .16s,box-shadow .16s,filter .16s}
+.module-section button:not(.module-back):hover{transform:translateY(-1px);box-shadow:0 7px 15px rgba(24,39,71,.12);filter:brightness(1.02)}
+.module-section button:not(.module-back):active{transform:translateY(0)}
+.module-section .actions{gap:10px;margin:16px 0 8px}
+.module-section .actions button:first-child,.module-section>button:not(.module-back){background:var(--module-accent);color:#fff}
+.module-section .actions .secondary{background:#f2f5f9;color:#40516c;border:1px solid #e0e6ef;box-shadow:none}
+.module-section hr{border:0!important;border-top:1px solid #e8edf4!important;margin:26px 0!important}
+.module-section .empty{padding:16px;border:1px dashed #d8e0eb;border-radius:13px;background:#fafcff;color:#78869a;font-size:13px;line-height:1.5}
+.module-section #memberSelection{max-height:300px;padding:9px;border:1px solid #e3e9f1;border-radius:13px;background:#fbfcfe}
+.module-section .service-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin:10px 0 17px}
+.module-section .service-option{display:flex;align-items:center;gap:9px;padding:12px;border:1px solid var(--module-line);border-radius:12px;background:var(--module-soft);color:#33435c;font-size:13px;font-weight:700}
+.module-section .service-option input{accent-color:var(--module-accent)}
+.module-section #lista,.module-section #preachingList,.module-section #studyUpcoming,.module-section #studyHistory,.module-section #memberList{display:grid;gap:10px}
+.module-section #lista>*,.module-section #preachingList>*,.module-section #studyUpcoming>*,.module-section #studyHistory>*,.module-section #memberList>*{min-width:0}
+@media(min-width:800px){.module-section[data-modulo="louvor"] #funcaoLouvor,.module-section[data-modulo="louvor"] #data{max-width:420px}.module-section[data-modulo="pregacao"] #preacherSelect,.module-section[data-modulo="pregacao"] #preachingDate,.module-section[data-modulo="estudos"] #studyType,.module-section[data-modulo="estudos"] #studyTeacher,.module-section[data-modulo="estudos"] #studyDate{max-width:520px}}
+@media(max-width:600px){.module-section{margin:14px 8px 24px;padding:17px 14px;border-radius:17px}.module-section>h2{font-size:20px;margin-bottom:17px;padding-bottom:14px}.module-section>h3{padding:11px 12px}.module-section .actions{display:grid;grid-template-columns:1fr}.module-section .actions button{width:100%}}
+
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
