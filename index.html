@@ -638,7 +638,10 @@ body.admin-app-active{padding-bottom:94px}
 
 /* ATALHO FLUTUANTE DO ADMINISTRADOR */
 #menuModulos{display:none!important}
-.admin-quick-access{position:fixed;right:16px;bottom:108px;z-index:8990;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.admin-quick-access{position:fixed;right:16px;bottom:108px;z-index:99999;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+/* O atalho só aparece depois do login administrativo, mesmo com o display inline inicial. */
+body.admin-app-active #adminQuickAccess{display:flex!important;visibility:visible!important;opacity:1!important}
+body:not(.admin-app-active) #adminQuickAccess{display:none!important}
 .admin-quick-button{display:flex;align-items:center;gap:9px;padding:11px 16px;border:1px solid #d8e3f4;border-radius:999px;background:linear-gradient(135deg,#172554,#315a9f);color:#fff;font-size:13px;font-weight:800;box-shadow:0 8px 24px #17255435;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease}
 .admin-quick-button:hover{transform:translateY(-2px);box-shadow:0 12px 28px #17255440}
 .admin-quick-icon{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#ffffff22;font-size:16px}
@@ -1412,9 +1415,12 @@ const remotas=(registros || []).map(r=>{
 const vinculosEscala=(vinculos || []).filter(a=>a.schedule_id===r.id);
 const pessoasEscala=vinculosEscala.map(a=>mapaMembros.get(a.member_id)).filter(Boolean);
 const funcao=vinculosEscala[0]?.role_name || "Ministrar";
+const equipeDetectada=(String(r.team_id||"").toLowerCase()===TEAM_PREGAÇÃO.toLowerCase() || vinculosEscala.some(a=>normalizarChave(a.role_name||"").includes("preg")))
+? "Pregação"
+: (equipesNomes[r.team_id] || "Outro");
 return {
 id:r.id,supabaseId:r.id,syncStatus:"synced",
-equipe:equipesNomes[r.team_id] || "Outro",
+equipe:equipeDetectada,
 data:r.event_date,hora:r.event_time || null,
 pessoas:r.participants || pessoasEscala.map(m=>m.full_name).join(", "),
 participantes:pessoasEscala.map(m=>({id:m.id,full_name:m.full_name})),
@@ -1561,14 +1567,22 @@ document.getElementById("preachingCancelButton").style.display="none";
 }
 
 /* PAINEL E LISTAS */
+function identificarTipoEscala(escala){
+const equipe=normalizarChave(escala?.equipe || "");
+const funcao=normalizarChave(escala?.funcao || "");
+const descricao=normalizarChave(escala?.descricao || "");
+if(equipe.includes("preg") || funcao.includes("preg") || descricao.startsWith("pregacao")) return "Pregação";
+if(equipe.includes("louvor") || funcao.includes("ministrar") || funcao.includes("tocar") || funcao.includes("louvor")) return "Louvor";
+return escala?.equipe || "Outro";
+}
 function atualizar(){
 const lista=document.getElementById("lista");
 const listaPregacao=document.getElementById("preachingList");
 const hoje=dataLocalISO();
 
 const futuras=escalas.filter(e=>e.data>=hoje).sort((a,b)=>a.data.localeCompare(b.data));
-const louvorFuturo=futuras.filter(e=>e.equipe==="Louvor");
-const pregacaoFutura=futuras.filter(e=>e.equipe==="Pregação");
+const louvorFuturo=futuras.filter(e=>identificarTipoEscala(e)==="Louvor");
+const pregacaoFutura=futuras.filter(e=>identificarTipoEscala(e)==="Pregação");
 
 document.getElementById("total").textContent=futuras.length;
 document.getElementById("louvor").textContent=louvorFuturo.length;
@@ -1577,7 +1591,7 @@ const estudosFuturos=aulasEstudo.filter(a=>a.lesson_date>=hoje);
 document.getElementById("estudos").textContent=estudosFuturos.length;
 
 function cartaoEscala(e){
-const ehPregacao=e.equipe==="Pregação";
+const ehPregacao=identificarTipoEscala(e)==="Pregação";
 const descricaoLimpa=limparDescricaoEscala(e.descricao);
 return `<div class="scale">
 <strong>${escaparHTML(e.equipe)}</strong>
@@ -2144,7 +2158,8 @@ await carregarParticipantes();
 await carregarEscalas();
 await carregarAulas();
 const quick=document.getElementById("adminQuickAccess");
-if(quick) quick.style.display="flex";
+if(quick){quick.style.display="flex";quick.style.visibility="visible";quick.style.opacity="1";}
+await atualizarProximaEscalaAdmin();
 mostrarAvisoProximaEscala();
 }
 
