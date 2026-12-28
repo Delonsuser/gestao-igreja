@@ -846,6 +846,23 @@ body:not(.admin-app-active) #adminQuickAccess{display:none!important}
 #calendarUpcoming .upcoming-info-date small{color:#8290a3;font-size:10px;font-weight:700}
 @media(max-width:600px){#calendarUpcoming{grid-template-columns:1fr;gap:8px}#calendarUpcoming .upcoming-info-card{padding:11px 12px}}
 
+
+/* Ajustes de leitura: nome do encarregado em destaque e detalhes compactos */
+#calendarUpcoming .upcoming-info-main span{color:#263b5c;font-size:15px;line-height:1.3;font-weight:800}
+#calendarUpcoming .upcoming-info-main strong{font-size:12px;letter-spacing:.1px}
+#calendarDayDetails{padding:10px 12px;margin-top:10px;border-radius:12px}
+#calendarDayDetails h3{margin:0 0 8px;font-size:14px}
+#calendarDayDetails .calendar-event-compact{margin:7px 0 0;padding:9px 11px;border:1px solid #e4eaf2;border-left:4px solid #94a3b8;border-radius:10px;background:#fff}
+#calendarDayDetails .calendar-event-compact.louvor{border-left-color:#3977c8;background:linear-gradient(110deg,#f0f6ff,#fff 80%)}
+#calendarDayDetails .calendar-event-compact.pregacao{border-left-color:#df853b;background:linear-gradient(110deg,#fff5ec,#fff 80%)}
+#calendarDayDetails .calendar-event-compact.estudo{border-left-color:#459565;background:linear-gradient(110deg,#f1faf3,#fff 80%)}
+#calendarDayDetails .calendar-event-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px 9px}
+#calendarDayDetails .calendar-event-top strong{color:#263653;font-size:12px;font-weight:850}
+#calendarDayDetails .calendar-event-top span{padding:3px 7px;border-radius:20px;background:#ffffffc9;color:#64748b;font-size:10px;font-weight:750}
+#calendarDayDetails .calendar-event-person{margin-top:4px;color:#243b60;font-size:16px;line-height:1.3;font-weight:850;overflow-wrap:anywhere}
+#calendarDayDetails .calendar-event-description{margin:5px 0 0;color:#718096;font-size:11px;line-height:1.4}
+@media(max-width:600px){#calendarDayDetails{padding:9px;margin-top:9px}#calendarDayDetails .calendar-event-compact{padding:8px 9px}#calendarDayDetails .calendar-event-person{font-size:15px}#calendarUpcoming .upcoming-info-main span{font-size:15px}}
+
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -2322,13 +2339,17 @@ return;
 }
 
 conteudo+=eventos.map(e=>{
-const cor=e.tipo==="Louvor" ? "#2563eb" : e.tipo==="Pregação" ? "#ea580c" : "#16a34a";
-return `<div class="scale" style="border-left:5px solid ${cor}">
+const classe=e.tipo==="Louvor" ? "louvor" : e.tipo==="Pregação" ? "pregacao" : "estudo";
+const responsavel=e.pessoas || "Responsável não informado";
+const funcao=e.tipo==="Estudos" ? "Professor" : (e.funcao || (e.tipo==="Pregação" ? "Pregação" : "Participação"));
+return `<article class="calendar-event-compact ${classe}">
+<div class="calendar-event-top">
 <strong>${escaparHTML(e.titulo)}</strong>
-${e.tipo!=="Pregação" && e.funcao ? `<p>Função: ${escaparHTML(e.funcao)}</p>` : ""}
-<p>👥 ${escaparHTML(e.pessoas || "Participantes não informados")}</p>
-${e.descricao ? `<p>${escaparHTML(e.descricao)}</p>` : ""}
-</div>`;
+<span>${escaparHTML(funcao)}</span>
+</div>
+<div class="calendar-event-person">${escaparHTML(responsavel)}</div>
+${e.descricao ? `<p class="calendar-event-description">${escaparHTML(e.descricao)}</p>` : ""}
+</article>`;
 }).join("");
 
 area.innerHTML=conteudo;
