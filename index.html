@@ -1103,6 +1103,21 @@ footer{color:#94a0b2}
  .participant-next-card-head h4{font-size:20px!important}
 }
 
+
+/* CALENDARIO DA AREA PESSOAL — MESMO PADRAO VISUAL DO CALENDARIO ADMINISTRATIVO */
+.participant-calendar-day.has-louvor{background:#eaf2ff!important;border-color:#c7dcff!important}
+.participant-calendar-day.has-pregacao{background:#fff0e1!important;border-color:#f3d1ad!important}
+.participant-calendar-day.has-estudo{background:#eaf7ee!important;border-color:#c9e6d1!important}
+.participant-calendar-day.has-louvor.has-pregacao{background:linear-gradient(135deg,#eaf2ff 0%,#eaf2ff 49%,#fff0e1 51%,#fff0e1 100%)!important}
+.participant-calendar-day.has-louvor.has-estudo{background:linear-gradient(135deg,#eaf2ff 0%,#eaf2ff 49%,#eaf7ee 51%,#eaf7ee 100%)!important}
+.participant-calendar-day.has-pregacao.has-estudo{background:linear-gradient(135deg,#fff0e1 0%,#fff0e1 49%,#eaf7ee 51%,#eaf7ee 100%)!important}
+.participant-calendar-day.has-louvor.has-pregacao.has-estudo{background:linear-gradient(135deg,#eaf2ff 0%,#eaf2ff 33%,#fff0e1 33%,#fff0e1 66%,#eaf7ee 66%,#eaf7ee 100%)!important}
+.participant-calendar-day.has-louvor .participant-day-number{color:#24569a}
+.participant-calendar-day.has-pregacao .participant-day-number{color:#a65319}
+.participant-calendar-day.has-estudo .participant-day-number{color:#287342}
+.participant-calendar-day.today .participant-day-number{background:#172554!important;color:#fff!important}
+.participant-calendar-day.selected{outline:2px solid #315fc0!important;outline-offset:1px;box-shadow:0 4px 12px #17255418}
+.participant-day-dots{opacity:.9}
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
