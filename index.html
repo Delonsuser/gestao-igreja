@@ -636,27 +636,33 @@ body.admin-app-active{padding-bottom:94px}
 @media(max-width:370px){#resumoDashboard .dashboard-card{font-size:11px;padding:11px 8px}#resumoDashboard .dashboard-card strong{font-size:22px}}
 
 
-/* ATALHO FLUTUANTE DO ADMINISTRADOR */
-#menuModulos{display:none!important}
-.admin-quick-access{position:fixed;right:16px;bottom:108px;z-index:99999;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
-/* O atalho só aparece depois do login administrativo, mesmo com o display inline inicial. */
-body.admin-app-active #adminQuickAccess{display:flex!important;visibility:visible!important;opacity:1!important}
+/* BOTÃO FLUTUANTE ARRASTÁVEL DO ADMINISTRADOR */
+.admin-quick-access{position:fixed;left:auto;right:14px;top:calc(50% - 29px);bottom:auto;z-index:100500;width:58px;height:58px;display:block;overflow:visible;touch-action:none}
+body.admin-app-active #adminQuickAccess{display:block!important;visibility:visible!important;opacity:1!important}
 body:not(.admin-app-active) #adminQuickAccess{display:none!important}
-.admin-quick-button{display:flex;align-items:center;gap:9px;padding:11px 16px;border:1px solid #d8e3f4;border-radius:999px;background:linear-gradient(135deg,#172554,#315a9f);color:#fff;font-size:13px;font-weight:800;box-shadow:0 8px 24px #17255435;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease}
-.admin-quick-button:hover{transform:translateY(-2px);box-shadow:0 12px 28px #17255440}
-.admin-quick-icon{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#ffffff22;font-size:16px}
-.admin-quick-menu{display:grid;gap:7px;width:220px;padding:9px;border:1px solid #e2eaf5;border-radius:17px;background:rgba(255,255,255,.97);box-shadow:0 12px 32px #17255422;opacity:0;transform:translateY(10px) scale(.96);transform-origin:bottom right;pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+.admin-quick-button{position:absolute;inset:0;width:58px;height:58px;min-width:58px;padding:0!important;margin:0!important;display:grid;place-items:center;border:1px solid #ffffffa8;border-radius:20px;background:linear-gradient(145deg,#263d78 0%,#172554 58%,#101c3c 100%);color:#fff;box-shadow:0 10px 28px #101c3c45, inset 0 1px 0 #ffffff35;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;transition:box-shadow .2s ease,filter .2s ease,transform .2s ease}
+.admin-quick-button:active{cursor:grabbing;transform:scale(.96)}
+.admin-quick-button:hover{filter:brightness(1.08);box-shadow:0 13px 32px #101c3c55,inset 0 1px 0 #ffffff45}
+.admin-quick-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:13px;background:linear-gradient(145deg,#ffffff30,#ffffff12);font-size:22px;color:#fff}
+.admin-quick-access.dock-left .admin-quick-menu,.admin-quick-access.dock-left .admin-next-toast{left:0;right:auto;transform-origin:bottom left}
+.admin-quick-menu{position:absolute;right:0;bottom:calc(100% + 12px);display:grid;gap:7px;width:224px;padding:10px;border:1px solid #e2eaf5;border-radius:18px;background:rgba(255,255,255,.98);box-shadow:0 14px 36px #1725542b;opacity:0;transform:translateY(9px) scale(.96);transform-origin:bottom right;pointer-events:none;transition:opacity .2s ease,transform .2s ease;touch-action:pan-y}
 .admin-quick-menu.open{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
-.admin-quick-menu button{display:flex;align-items:center;gap:11px;width:100%;padding:11px;border:0;border-radius:12px;background:#f7f9fd;color:#1e3155;text-align:left}
+.admin-quick-menu button{display:flex;align-items:center;gap:11px;width:100%;padding:11px;border:0;border-radius:12px;background:#f5f7fc;color:#1e3155;text-align:left}
 .admin-quick-menu button>span:first-child{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:#eaf1ff;font-size:18px}
 .admin-quick-menu button strong,.admin-quick-menu button small{display:block}
 .admin-quick-menu button strong{font-size:13px}.admin-quick-menu button small{margin-top:2px;color:#718096;font-size:10px}
-.admin-next-toast{width:250px;padding:13px 15px;border:1px solid #d9e6f7;border-radius:15px;background:linear-gradient(135deg,#fff,#f2f7ff);box-shadow:0 9px 26px #17255420;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .35s ease,transform .35s ease}
-.admin-next-toast.show{opacity:1;transform:translateY(0)}
-.admin-next-toast.hide{opacity:0;transform:translateY(8px)}
-.admin-next-kicker{display:block;margin-bottom:5px;color:#647da5;font-size:9px;font-weight:900;letter-spacing:1px}
-.admin-next-toast strong{display:block;color:#1d3155;font-size:13px;line-height:1.35}.admin-next-toast small{display:block;margin-top:5px;color:#64748b;font-size:11px}
+.admin-next-toast{position:absolute;right:0;bottom:calc(100% + 12px);width:260px;max-width:calc(100vw - 28px);padding:14px 16px;border:1px solid #d9e6f7;border-radius:17px;background:linear-gradient(135deg,#fff 0%,#f2f7ff 100%);box-shadow:0 11px 30px #17255424;opacity:0;transform:translateY(10px) scale(.97);pointer-events:none;transition:opacity .32s ease,transform .32s ease;touch-action:pan-y}
+.admin-next-toast.show{opacity:1;transform:translateY(0) scale(1)}
+.admin-next-toast.hide{opacity:0;transform:translateY(7px) scale(.98)}
+.admin-next-kicker{display:block;margin-bottom:6px;color:#647da5;font-size:9px;font-weight:900;letter-spacing:1px}
+.admin-next-toast strong{display:block;color:#1d3155;font-size:13px;line-height:1.4}.admin-next-toast small{display:block;margin-top:6px;color:#64748b;font-size:11px}
 .admin-quick-access.menu-open .admin-next-toast{display:none}
+.admin-quick-access.opens-down .admin-quick-menu,.admin-quick-access.opens-down .admin-next-toast{top:calc(100% + 12px);bottom:auto;transform-origin:top right}
+.admin-quick-access.opens-down.dock-left .admin-quick-menu,.admin-quick-access.opens-down.dock-left .admin-next-toast{transform-origin:top left}
+.admin-quick-access.opens-down .admin-quick-menu.open{transform:translateY(0) scale(1)}
+.admin-quick-access.opens-down .admin-next-toast.show{transform:translateY(0) scale(1)}
+@media(max-width:600px){.admin-quick-access{width:54px;height:54px}.admin-quick-button{width:54px;height:54px;min-width:54px;border-radius:18px}.admin-next-toast{width:min(260px,calc(100vw - 28px))}}
+
 /* CORES NOS PRÓXIMOS COMPROMISSOS */
 #calendarUpcoming .admin-agenda-event{margin:10px 0;padding:15px 16px;border:1px solid #e4eaf3;border-left:5px solid #cbd5e1;border-radius:14px;background:#fff;box-shadow:0 5px 15px #1725540b}
 #calendarUpcoming .admin-agenda-event.louvor{border-color:#d7e5ff;border-left-color:#2874d0;background:linear-gradient(115deg,#eff5ff,#fff 75%)}
@@ -677,9 +683,9 @@ body:not(.admin-app-active) #adminQuickAccess{display:none!important}
 
 <main>
 <div class="cards" id="resumoDashboard">
-<div class="card dashboard-card dashboard-card-louvor" role="button" tabindex="0" onclick="abrirModulo('louvor')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirModulo('louvor')}"><span class="dashboard-card-title"><span>🎵</span> Louvor</span><strong id="louvor">0</strong><small>Escalas futuras</small></div>
-<div class="card dashboard-card dashboard-card-pregacao" role="button" tabindex="0" onclick="abrirModulo('pregacao')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirModulo('pregacao')}"><span class="dashboard-card-title"><span>🎤</span> Pregação</span><strong id="pregacoes">0</strong><small>Pregações futuras</small></div>
-<div class="card dashboard-card dashboard-card-estudos" role="button" tabindex="0" onclick="abrirModulo('estudos')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirModulo('estudos')}"><span class="dashboard-card-title"><span>📚</span> Estudos</span><strong id="estudos">0</strong><small>Aulas futuras</small></div>
+<div class="card dashboard-card dashboard-card-louvor" role="button" tabindex="0" onclick="abrirCalendarioFiltrado('Louvor')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirCalendarioFiltrado('Louvor')}"><span class="dashboard-card-title"><span>🎵</span> Louvor</span><strong id="louvor">0</strong><small>Escalas cadastradas</small></div>
+<div class="card dashboard-card dashboard-card-pregacao" role="button" tabindex="0" onclick="abrirCalendarioFiltrado('Pregação')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirCalendarioFiltrado('Pregação')}"><span class="dashboard-card-title"><span>🎤</span> Pregação</span><strong id="pregacoes">0</strong><small>Pregações cadastradas</small></div>
+<div class="card dashboard-card dashboard-card-estudos" role="button" tabindex="0" onclick="abrirCalendarioFiltrado('Estudos')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirCalendarioFiltrado('Estudos')}"><span class="dashboard-card-title"><span>📚</span> Estudos</span><strong id="estudos">0</strong><small>Aulas cadastradas</small></div>
 </div>
 
 <section id="menuModulos" class="admin-utility-menu" aria-hidden="true" style="display:none"><button id="adminManagementNav" style="display:none" type="button">Administradores</button></section>
@@ -863,16 +869,16 @@ body:not(.admin-app-active) #adminQuickAccess{display:none!important}
 </main>
 
 <div id="adminQuickAccess" class="admin-quick-access" style="display:none">
+  <button type="button" id="adminQuickButton" class="admin-quick-button" aria-expanded="false" aria-label="Abrir opções do administrador" title="Arraste para mover ou toque para abrir" onclick="alternarMenuAdmin()"><span class="admin-quick-icon">☰</span></button>
+  <div id="adminQuickMenu" class="admin-quick-menu" aria-hidden="true">
+    <button type="button" onclick="abrirAtalhoAdmin('minha-agenda-admin')"><span>🗓️</span><span><strong>Minha área</strong><small>Ver minha agenda</small></span></button>
+    <button type="button" id="adminQuickManagement" style="display:none" onclick="abrirAtalhoAdmin('administradores')"><span>🔐</span><span><strong>Administradores</strong><small>Gerenciar acessos</small></span></button>
+  </div>
   <div id="adminNextShiftToast" class="admin-next-toast" aria-live="polite">
     <span class="admin-next-kicker">SUA PRÓXIMA ESCALA</span>
     <strong id="adminNextShiftTitle">Consultando sua agenda...</strong>
     <small id="adminNextShiftDate"></small>
   </div>
-  <div id="adminQuickMenu" class="admin-quick-menu" aria-hidden="true">
-    <button type="button" onclick="abrirAtalhoAdmin('minha-agenda-admin')"><span>🗓️</span><span><strong>Minha área</strong><small>Ver minha agenda</small></span></button>
-    <button type="button" id="adminQuickManagement" style="display:none" onclick="abrirAtalhoAdmin('administradores')"><span>🔐</span><span><strong>Administradores</strong><small>Gerenciar acessos</small></span></button>
-  </div>
-  <button type="button" id="adminQuickButton" class="admin-quick-button" aria-expanded="false" aria-label="Abrir opções do administrador" onclick="alternarMenuAdmin()"><span class="admin-quick-icon">☰</span><span>Opções</span></button>
 </div>
 
 <nav id="adminBottomNav" class="admin-bottom-nav" aria-label="Navegação principal" style="display:none">
@@ -1419,7 +1425,7 @@ const equipeDetectada=(String(r.team_id||"").toLowerCase()===TEAM_PREGAÇÃO.toL
 ? "Pregação"
 : (equipesNomes[r.team_id] || "Outro");
 return {
-id:r.id,supabaseId:r.id,syncStatus:"synced",
+id:r.id,supabaseId:r.id,syncStatus:"synced",team_id:r.team_id || null,
 equipe:equipeDetectada,
 data:r.event_date,hora:r.event_time || null,
 pessoas:r.participants || pessoasEscala.map(m=>m.full_name).join(", "),
@@ -1568,12 +1574,13 @@ document.getElementById("preachingCancelButton").style.display="none";
 
 /* PAINEL E LISTAS */
 function identificarTipoEscala(escala){
-const equipe=normalizarChave(escala?.equipe || "");
-const funcao=normalizarChave(escala?.funcao || "");
-const descricao=normalizarChave(escala?.descricao || "");
-if(equipe.includes("preg") || funcao.includes("preg") || descricao.startsWith("pregacao")) return "Pregação";
-if(equipe.includes("louvor") || funcao.includes("ministrar") || funcao.includes("tocar") || funcao.includes("louvor")) return "Louvor";
-return escala?.equipe || "Outro";
+const equipe=normalizarChave(escala?.equipe || escala?.team_name || "");
+const funcao=normalizarChave(escala?.funcao || escala?.role_name || "");
+const descricao=normalizarChave(escala?.descricao || escala?.description || "");
+const teamId=String(escala?.team_id || "").toLowerCase();
+if(teamId===TEAM_PREGAÇÃO.toLowerCase() || equipe.includes("preg") || funcao.includes("preg") || descricao.startsWith("pregacao") || descricao.startsWith("pregar")) return "Pregação";
+if(teamId===TEAM_LOUVOR.toLowerCase() || equipe.includes("louvor") || funcao.includes("ministrar") || funcao.includes("tocar") || funcao.includes("louvor")) return "Louvor";
+return escala?.equipe || escala?.team_name || "Outro";
 }
 function atualizar(){
 const lista=document.getElementById("lista");
@@ -1581,14 +1588,13 @@ const listaPregacao=document.getElementById("preachingList");
 const hoje=dataLocalISO();
 
 const futuras=escalas.filter(e=>e.data>=hoje).sort((a,b)=>a.data.localeCompare(b.data));
-const louvorFuturo=futuras.filter(e=>identificarTipoEscala(e)==="Louvor");
-const pregacaoFutura=futuras.filter(e=>identificarTipoEscala(e)==="Pregação");
+const louvorCadastrado=escalas.filter(e=>identificarTipoEscala(e)==="Louvor");
+const pregacaoCadastrada=escalas.filter(e=>identificarTipoEscala(e)==="Pregação");
 
 document.getElementById("total").textContent=futuras.length;
-document.getElementById("louvor").textContent=louvorFuturo.length;
-document.getElementById("pregacoes").textContent=pregacaoFutura.length;
-const estudosFuturos=aulasEstudo.filter(a=>a.lesson_date>=hoje);
-document.getElementById("estudos").textContent=estudosFuturos.length;
+document.getElementById("louvor").textContent=louvorCadastrado.length;
+document.getElementById("pregacoes").textContent=pregacaoCadastrada.length;
+document.getElementById("estudos").textContent=aulasEstudo.length;
 
 function cartaoEscala(e){
 const ehPregacao=identificarTipoEscala(e)==="Pregação";
@@ -1777,12 +1783,8 @@ if(participantesDisponiveis.some(p=>p.id===valorAtual && obterFuncoes(p).include
 
 async function carregarAulas(){
 const status=document.getElementById("studyStatus");
-const limite=new Date();
-limite.setFullYear(limite.getFullYear()-1);
-
 const {data,error}=await supabaseClient.from("study_lessons")
 .select("id, lesson_type, teacher_id, lesson_date, subject, description, reminders_sent")
-.gte("lesson_date",dataLocalISO(limite))
 .order("lesson_date",{ascending:true});
 
 if(error){
@@ -1803,8 +1805,11 @@ function renderizarAulas(){
 const futurasArea=document.getElementById("studyUpcoming");
 const historicoArea=document.getElementById("studyHistory");
 const hoje=dataLocalISO();
+const limiteHistorico=new Date();
+limiteHistorico.setFullYear(limiteHistorico.getFullYear()-1);
+const inicioHistorico=dataLocalISO(limiteHistorico);
 const futuras=aulasEstudo.filter(a=>a.lesson_date>=hoje);
-const historico=aulasEstudo.filter(a=>a.lesson_date<hoje);
+const historico=aulasEstudo.filter(a=>a.lesson_date<hoje && a.lesson_date>=inicioHistorico);
 
 function montarCartao(aula,passado){
 const professor=participantesDisponiveis.find(p=>p.id===aula.teacher_id);
@@ -1935,8 +1940,9 @@ const filtro=document.getElementById("calendarFilter")?.value || "todos";
 const eventos=[];
 
 if(filtro==="todos" || filtro==="Louvor" || filtro==="Pregação"){
-escalas.filter(e=>e.data===data && (filtro==="todos" || e.equipe===filtro)).forEach(e=>{
-eventos.push({tipo:e.equipe,data:e.data,titulo:e.equipe,descricao:e.descricao || "",pessoas:e.pessoas || "",funcao:e.funcao || "",id:e.id});
+escalas.filter(e=>e.data===data && (filtro==="todos" || identificarTipoEscala(e)===filtro)).forEach(e=>{
+const tipo=identificarTipoEscala(e);
+eventos.push({tipo,data:e.data,titulo:tipo,descricao:e.descricao || "",pessoas:e.pessoas || "",funcao:e.funcao || "",id:e.id});
 });
 }
 
@@ -1979,8 +1985,8 @@ const d=String(a.lesson_date || "");
 return d.startsWith(`${ano}-${String(mes+1).padStart(2,"0")}`);
 });
 
-document.getElementById("monthLouvor").textContent=eventosMesEscalas.filter(e=>e.equipe==="Louvor").length;
-document.getElementById("monthPregacao").textContent=eventosMesEscalas.filter(e=>e.equipe==="Pregação").length;
+document.getElementById("monthLouvor").textContent=eventosMesEscalas.filter(e=>identificarTipoEscala(e)==="Louvor").length;
+document.getElementById("monthPregacao").textContent=eventosMesEscalas.filter(e=>identificarTipoEscala(e)==="Pregação").length;
 document.getElementById("monthEstudos").textContent=eventosMesAulas.length;
 
 const diasSemana=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
@@ -2069,7 +2075,7 @@ const hoje=dataLocalISO();
 const eventos=[];
 
 escalas.filter(e=>e.data>=hoje).forEach(e=>{
-eventos.push({data:e.data,tipo:e.equipe,pessoas:e.pessoas,descricao:e.descricao,funcao:e.funcao});
+eventos.push({data:e.data,tipo:identificarTipoEscala(e),pessoas:e.pessoas,descricao:e.descricao,funcao:e.funcao});
 });
 
 aulasEstudo.filter(a=>a.lesson_date>=hoje).forEach(a=>{
@@ -2093,6 +2099,15 @@ return `<article class="admin-agenda-event ${classe}"><strong>${escaparHTML(e.ti
 ${e.descricao ? `<p>${escaparHTML(e.descricao)}</p>` : ""}
 </article>`;
 }).join("");
+}
+
+/* ABRIR CALENDÁRIO COM FILTRO PELO CARD */
+function abrirCalendarioFiltrado(tipo){
+const filtro=document.getElementById("calendarFilter");
+if(filtro) filtro.value=tipo;
+mostrarInicio();
+renderizarCalendario();
+document.getElementById("calendarPanel")?.scrollIntoView({behavior:"smooth",block:"start"});
 }
 
 /* NAVEGAÇÃO */
@@ -2158,7 +2173,8 @@ await carregarParticipantes();
 await carregarEscalas();
 await carregarAulas();
 const quick=document.getElementById("adminQuickAccess");
-if(quick){quick.style.display="flex";quick.style.visibility="visible";quick.style.opacity="1";}
+if(quick){quick.style.display="block";quick.style.visibility="visible";quick.style.opacity="1";}
+restaurarPosicaoBotaoAdmin();
 await atualizarProximaEscalaAdmin();
 mostrarAvisoProximaEscala();
 }
@@ -2189,9 +2205,76 @@ function mostrarAvisoProximaEscala(){
   const toast=document.getElementById("adminNextShiftToast");
   if(!toast || !document.body.classList.contains("admin-app-active"))return;
   clearTimeout(adminToastTimer);toast.classList.remove("hide");toast.classList.add("show");
-  adminToastTimer=setTimeout(()=>{toast.classList.remove("show");toast.classList.add("hide");},5200);
+  adminToastTimer=setTimeout(()=>{toast.classList.remove("show");toast.classList.add("hide");},5600);
 }
+let adminQuickDrag=null;
+let ignorarCliqueAdminQuick=false;
+const CHAVE_POSICAO_ADMIN_QUICK="gestaoIgrejaAdminQuickPosition";
+function posicionarBotaoAdmin(side="right",ratio=0.5){
+  const holder=document.getElementById("adminQuickAccess");
+  if(!holder)return;
+  const altura=window.innerHeight;
+  const y=Math.max(12,Math.min(altura-70,ratio*altura));
+  holder.style.top=(y-29)+"px";
+  holder.style.bottom="auto";
+  holder.style.left=side==="left"?"8px":"auto";
+  holder.style.right=side==="right"?"8px":"auto";
+  holder.classList.toggle("dock-left",side==="left");
+  holder.classList.toggle("opens-down",y<210);
+}
+function restaurarPosicaoBotaoAdmin(){
+  let pos=null;
+  try{pos=JSON.parse(localStorage.getItem(CHAVE_POSICAO_ADMIN_QUICK)||"null");}catch(e){}
+  posicionarBotaoAdmin(pos?.side==="left"?"left":"right",Number.isFinite(pos?.ratio)?pos.ratio:0.5);
+}
+function iniciarArrasteBotaoAdmin(event){
+  const holder=document.getElementById("adminQuickAccess");
+  const button=document.getElementById("adminQuickButton");
+  if(!holder||!button||event.button===2)return;
+  const rect=holder.getBoundingClientRect();
+  adminQuickDrag={pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,offsetX:event.clientX-rect.left,offsetY:event.clientY-rect.top,moved:false};
+  try{button.setPointerCapture(event.pointerId);}catch(e){}
+}
+function moverBotaoAdmin(event){
+  if(!adminQuickDrag||event.pointerId!==adminQuickDrag.pointerId)return;
+  const dx=event.clientX-adminQuickDrag.startX;
+  const dy=event.clientY-adminQuickDrag.startY;
+  if(!adminQuickDrag.moved && Math.hypot(dx,dy)<7)return;
+  adminQuickDrag.moved=true;
+  const holder=document.getElementById("adminQuickAccess");
+  if(!holder)return;
+  const w=holder.offsetWidth||58,h=holder.offsetHeight||58;
+  const left=Math.max(0,Math.min(window.innerWidth-w,event.clientX-adminQuickDrag.offsetX));
+  const top=Math.max(8,Math.min(window.innerHeight-h-8,event.clientY-adminQuickDrag.offsetY));
+  holder.style.left=left+"px";holder.style.right="auto";holder.style.top=top+"px";holder.style.bottom="auto";
+  holder.classList.remove("dock-left","opens-down");
+}
+function finalizarArrasteBotaoAdmin(event){
+  if(!adminQuickDrag||event.pointerId!==adminQuickDrag.pointerId)return;
+  const drag=adminQuickDrag;adminQuickDrag=null;
+  if(!drag.moved)return;
+  const holder=document.getElementById("adminQuickAccess");
+  if(!holder)return;
+  const rect=holder.getBoundingClientRect();
+  const side=(rect.left+rect.width/2)<window.innerWidth/2?"left":"right";
+  const ratio=Math.max(0.06,Math.min(0.94,(rect.top+29)/window.innerHeight));
+  posicionarBotaoAdmin(side,ratio);
+  try{localStorage.setItem(CHAVE_POSICAO_ADMIN_QUICK,JSON.stringify({side,ratio}));}catch(e){}
+  ignorarCliqueAdminQuick=true;
+  setTimeout(()=>{ignorarCliqueAdminQuick=false;},250);
+}
+const botaoQuickAdmin=document.getElementById("adminQuickButton");
+if(botaoQuickAdmin){
+  botaoQuickAdmin.addEventListener("pointerdown",iniciarArrasteBotaoAdmin);
+  botaoQuickAdmin.addEventListener("pointermove",moverBotaoAdmin);
+  botaoQuickAdmin.addEventListener("pointerup",finalizarArrasteBotaoAdmin);
+  botaoQuickAdmin.addEventListener("pointercancel",finalizarArrasteBotaoAdmin);
+}
+window.addEventListener("resize",restaurarPosicaoBotaoAdmin);
+restaurarPosicaoBotaoAdmin();
+
 function alternarMenuAdmin(){
+  if(ignorarCliqueAdminQuick){ignorarCliqueAdminQuick=false;return;}
   const menu=document.getElementById("adminQuickMenu");const button=document.getElementById("adminQuickButton");const holder=document.getElementById("adminQuickAccess");
   if(!menu||!button||!holder)return;
   const abrir=!menu.classList.contains("open");menu.classList.toggle("open",abrir);holder.classList.toggle("menu-open",abrir);menu.setAttribute("aria-hidden",String(!abrir));button.setAttribute("aria-expanded",String(abrir));
